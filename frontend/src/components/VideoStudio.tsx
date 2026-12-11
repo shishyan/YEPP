@@ -336,6 +336,28 @@ function drawThumbnailPoster(canvas: HTMLCanvasElement, video: VideoProject) {
   );
 }
 
+function getTitleLengthBadge(len: number): {
+  label: string;
+  className: string;
+} {
+  if (len <= 55) {
+    return {
+      label: "Mobile Optimal",
+      className: "border-emerald-200 bg-emerald-50/70 text-emerald-700",
+    };
+  }
+  if (len <= 70) {
+    return {
+      label: "Desktop OK",
+      className: "border-amber-200 bg-amber-50/70 text-amber-700",
+    };
+  }
+  return {
+    label: "Truncated",
+    className: "border-rose-200 bg-rose-50/70 text-rose-700",
+  };
+}
+
 interface RetentionPoint {
   sec: number;
   pct: number;
@@ -416,6 +438,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [playheadSec, setPlayheadSec] = useState(0);
   const [seekToSec, setSeekToSec] = useState<number | null>(null);
+  const [selectedTitleOverride, setSelectedTitleOverride] = useState<string | null>(null);
   const thumbCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Character Vault drawer state
@@ -555,12 +578,33 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
     return () => clearTimeout(t);
   }, [seekToSec]);
 
+  const effectiveActiveVideo = useMemo(() => {
+    if (!activeVideo) return null;
+    const nextTitle = selectedTitleOverride ?? activeVideo.title;
+    return nextTitle === activeVideo.title
+      ? activeVideo
+      : { ...activeVideo, title: nextTitle };
+  }, [activeVideo, selectedTitleOverride]);
+
+  const titleVariants = useMemo(() => {
+    if (!activeVideo) return [];
+    const raw =
+      activeVideo.title_variants && activeVideo.title_variants.length > 0
+        ? activeVideo.title_variants
+        : [activeVideo.title];
+    return raw.slice(0, 3);
+  }, [activeVideo]);
+
   useEffect(() => {
     setPlayheadSec(0);
-    if (activeVideo && thumbCanvasRef.current) {
-      drawThumbnailPoster(thumbCanvasRef.current, activeVideo);
+    setSelectedTitleOverride(null);
+  }, [activeVideo?.id]);
+
+  useEffect(() => {
+    if (effectiveActiveVideo && thumbCanvasRef.current) {
+      drawThumbnailPoster(thumbCanvasRef.current, effectiveActiveVideo);
     }
-  }, [activeVideo]);
+  }, [effectiveActiveVideo]);
 
   const retentionData = useMemo(() => {
     if (!activeVideo) return null;
@@ -589,17 +633,17 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-100">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">
             Faceless Video Studio
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-slate-600">
             Synthesize YPP-compliant multi-scene films, Shorts, whiteboards & animated podcasts with live 60fps Canvas preview.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setVaultOpen(true)}
-          className="studio-btn-secondary border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
+          className="studio-btn-secondary border-teal-200 bg-teal-50/60 text-teal-700 hover:bg-teal-100/70"
         >
           <Users className="h-4 w-4" />
           Character Vault ({characters.length})
@@ -607,10 +651,14 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+        <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-3 text-sm text-rose-700">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
           <span className="flex-1">{error}</span>
-          <button type="button" onClick={() => setError(null)} className="text-rose-300 hover:text-white">
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="text-rose-600 hover:text-rose-900"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -622,17 +670,17 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
         <div className="space-y-5 xl:col-span-4">
           <form onSubmit={handleCreateVideo} className="studio-card space-y-4 p-4">
             <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                <Sparkles className="h-4 w-4 text-emerald-400" />
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <Sparkles className="h-4 w-4 text-teal-600" />
                 New Video Blueprint
               </h2>
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+              <span className="rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                 Zero-CTA Guard
               </span>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-slate-700">
                 Topic or Hook
               </label>
               <textarea
@@ -647,7 +695,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">Format</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Format</label>
                 <select
                   value={format}
                   onChange={(e) => setFormat(e.target.value as VideoFormat)}
@@ -661,7 +709,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">Visual Style</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Visual Style</label>
                 <select
                   value={style}
                   onChange={(e) => setStyle(e.target.value as VisualStyle)}
@@ -678,7 +726,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-slate-700">
                   Duration ({durationMinutes.toFixed(1)} min)
                 </label>
                 <input
@@ -688,11 +736,11 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                   step={0.5}
                   value={durationMinutes}
                   onChange={(e) => setDurationMinutes(parseFloat(e.target.value))}
-                  className="mt-2 h-2 w-full cursor-pointer accent-emerald-500"
+                  className="mt-2 h-2 w-full cursor-pointer accent-teal-600"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">Voice Profile</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Voice Profile</label>
                 <select
                   value={voiceId}
                   onChange={(e) => setVoiceId(e.target.value)}
@@ -708,7 +756,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-slate-700">
                 Character DNA Anchor (Optional)
               </label>
               <select
@@ -726,19 +774,19 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
             </div>
 
             <div className="flex items-center justify-between pt-1">
-              <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
                 <input
                   type="checkbox"
                   checked={enforceZeroCta}
                   onChange={(e) => setEnforceZeroCta(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-600 bg-slate-900 accent-emerald-500"
+                  className="h-4 w-4 rounded border-slate-300 bg-white accent-teal-600"
                 />
                 Enforce Zero-CTA YPP Rule
               </label>
               <button
                 type="button"
                 onClick={() => setShowCustomScript((v) => !v)}
-                className="text-xs font-medium text-amber-400 hover:text-amber-300"
+                className="text-xs font-semibold text-amber-700 hover:text-amber-800"
               >
                 {showCustomScript ? "Hide custom script" : "+ Custom script"}
               </button>
@@ -772,14 +820,14 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
           {/* Saved Projects List */}
           <div className="studio-card p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-200">
+              <h3 className="text-sm font-semibold text-slate-900">
                 Studio Projects ({videos.length})
               </h3>
-              {loadingList && <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-400" />}
+              {loadingList && <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500" />}
             </div>
 
             {videos.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-800 p-4 text-center text-xs text-slate-500">
+              <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-xs text-slate-500">
                 No projects yet. Generate your first faceless video above.
               </p>
             ) : (
@@ -792,13 +840,13 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                       onClick={() => setActiveVideo(v)}
                       className={`group flex cursor-pointer items-start justify-between gap-2 rounded-lg border p-2.5 transition ${
                         selected
-                          ? "border-emerald-500/60 bg-emerald-500/10"
-                          : "border-slate-800 bg-[#020617]/60 hover:border-slate-700"
+                          ? "border-teal-500 bg-teal-50/60"
+                          : "border-slate-200 bg-slate-50/70 hover:border-slate-300 hover:bg-white"
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-slate-100">{v.title}</p>
-                        <p className="mt-0.5 text-[11px] text-slate-400">
+                        <p className="truncate text-xs font-semibold text-slate-900">{v.title}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-600">
                           {v.aspect_ratio} · {v.format.replace(/_/g, " ")} ·{" "}
                           {Math.round(v.duration_sec)}s
                         </p>
@@ -809,7 +857,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                           e.stopPropagation();
                           void handleDeleteVideo(v.id);
                         }}
-                        className="rounded p-1 text-slate-500 opacity-60 transition hover:bg-rose-500/15 hover:text-rose-400 group-hover:opacity-100"
+                        className="rounded p-1 text-slate-400 opacity-70 transition hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
                         title="Delete project"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -824,17 +872,17 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
 
         {/* Right: Canvas Player + Pre-Flight + Scenes */}
         <div className="space-y-5 xl:col-span-8">
-          {activeVideo ? (
+          {effectiveActiveVideo ? (
             <>
               <CanvasVideoPlayer
-                project={activeVideo}
+                project={effectiveActiveVideo}
                 seekToSec={seekToSec}
                 onTimeUpdate={setPlayheadSec}
               />
 
               {/* Interactive 3-Track OpenReel Timeline + Predicted Retention % Curve */}
               {(() => {
-                const totalDur = Math.max(1, activeVideo.duration_sec || 1);
+                const totalDur = Math.max(1, effectiveActiveVideo.duration_sec || 1);
                 const playheadPct = Math.max(0, Math.min(100, (playheadSec / totalDur) * 100));
                 const svgW = 800;
                 const svgH = 92;
@@ -859,27 +907,27 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                   <div className="studio-card space-y-3 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <Layers className="h-4 w-4 text-emerald-400" />
-                        <h3 className="text-sm font-semibold text-slate-100">
+                        <Layers className="h-4 w-4 text-teal-600" />
+                        <h3 className="text-sm font-semibold text-slate-900">
                           Interactive 3-Track OpenReel Timeline & Retention Curve
                         </h3>
                       </div>
                       <div className="flex items-center gap-2 text-xs">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-semibold text-emerald-300">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 font-semibold text-emerald-700">
                           <Activity className="h-3 w-3" />
                           Predicted Avg Retention: {retentionData?.avgRetention ?? 78}%
                         </span>
-                        <span className="font-mono text-[11px] text-slate-400">
+                        <span className="font-mono text-[11px] text-slate-600">
                           {playheadSec.toFixed(1)}s / {totalDur.toFixed(1)}s
                         </span>
                       </div>
                     </div>
 
                     {/* Predicted Viewer Retention % Curve (SVG) */}
-                    <div className="rounded-xl border border-slate-800 bg-[#020617]/80 p-2.5">
-                      <div className="mb-1 flex items-center justify-between text-[10px] font-medium text-slate-400">
+                    <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-2.5">
+                      <div className="mb-1 flex items-center justify-between text-[10px] font-medium text-slate-600">
                         <span>Predicted Viewer Retention % (Hook Hold + Scene Pattern-Interrupt Lifts)</span>
-                        <span className="text-emerald-400">Click any timeline clip below to seek</span>
+                        <span className="font-semibold text-teal-700">Click any timeline clip below to seek</span>
                       </div>
                       <svg
                         viewBox={`0 0 ${svgW} ${svgH}`}
@@ -888,10 +936,12 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                       >
                         <defs>
                           <linearGradient id="retentionAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#10b981" stopOpacity="0.35" />
-                            <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
+                            <stop offset="0%" stopColor="#0d9488" stopOpacity="0.28" />
+                            <stop offset="100%" stopColor="#0d9488" stopOpacity="0.02" />
                           </linearGradient>
                         </defs>
+
+                        <rect x="0" y="0" width={svgW} height={svgH} fill="#f8fafc" rx="6" />
 
                         {/* Horizontal percentage reference lines */}
                         {[100, 75, 50].map((lvl) => {
@@ -903,11 +953,11 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                                 y1={y}
                                 x2={svgW - padX}
                                 y2={y}
-                                stroke="#1e293b"
+                                stroke="#e2e8f0"
                                 strokeDasharray="4 4"
                                 strokeWidth="1"
                               />
-                              <text x={padX + 2} y={y - 2} fill="#64748b" fontSize="9">
+                              <text x={padX + 2} y={y - 2} fill="#475569" fontSize="9">
                                 {lvl}%
                               </text>
                             </g>
@@ -915,14 +965,14 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                         })}
 
                         {/* Scene boundary ticks */}
-                        {activeVideo.scenes.map((sc) => (
+                        {effectiveActiveVideo.scenes.map((sc) => (
                           <line
                             key={`ret-sc-${sc.index}`}
                             x1={mapX(sc.start_sec)}
                             y1={padY}
                             x2={mapX(sc.start_sec)}
                             y2={padY + plotH}
-                            stroke="#334155"
+                            stroke="#e2e8f0"
                             strokeDasharray="2 3"
                             strokeWidth="1"
                           />
@@ -933,7 +983,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                           <path
                             d={linePath}
                             fill="none"
-                            stroke="#10b981"
+                            stroke="#0d9488"
                             strokeWidth="2.2"
                             strokeLinejoin="round"
                           />
@@ -947,9 +997,9 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                               cx={mapX(p.sec)}
                               cy={mapY(p.pct)}
                               r="3.2"
-                              fill="#fbbf24"
-                              stroke="#020617"
-                              strokeWidth="1"
+                              fill="#f59e0b"
+                              stroke="#ffffff"
+                              strokeWidth="1.2"
                             />
                           ))}
 
@@ -959,21 +1009,21 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                           y1={padY - 2}
                           x2={mapX(playheadSec)}
                           y2={padY + plotH + 2}
-                          stroke="#f59e0b"
+                          stroke="#d97706"
                           strokeWidth="2"
                         />
                       </svg>
                     </div>
 
                     {/* 3-Track Interactive NLE Timeline */}
-                    <div className="space-y-2 rounded-xl border border-slate-800 bg-[#020617]/80 p-3">
+                    <div className="space-y-2 rounded-xl border border-slate-200 bg-[#f8fafc] p-3">
                       {/* Track 1: Visuals & Motion */}
                       <div className="flex items-center gap-2">
-                        <span className="w-28 shrink-0 text-[11px] font-semibold text-slate-300">
+                        <span className="w-28 shrink-0 text-[11px] font-semibold text-slate-800">
                           Visuals & Motion
                         </span>
-                        <div className="relative h-9 flex-1 overflow-hidden rounded-lg border border-slate-800 bg-slate-950/90">
-                          {activeVideo.scenes.map((scene) => {
+                        <div className="relative h-9 flex-1 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                          {effectiveActiveVideo.scenes.map((scene) => {
                             const left = (scene.start_sec / totalDur) * 100;
                             const width = Math.max(
                               2,
@@ -990,21 +1040,21 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                                 title={`Jump to Scene ${scene.index + 1}: ${scene.title} (${scene.start_sec.toFixed(1)}s)`}
                                 className={`absolute top-0.5 bottom-0.5 flex flex-col justify-center overflow-hidden rounded border px-1.5 text-left transition ${
                                   isActive
-                                    ? "border-emerald-400 bg-emerald-500/25 text-emerald-100"
-                                    : "border-slate-700/80 bg-slate-800/80 text-slate-300 hover:border-emerald-500/60 hover:bg-slate-800"
+                                    ? "border-teal-500 bg-teal-50 text-teal-900 shadow-sm"
+                                    : "border-slate-200 bg-slate-50 text-slate-800 hover:border-teal-400 hover:bg-teal-50/40"
                                 }`}
                               >
                                 <span className="truncate text-[10px] font-semibold">
                                   S{scene.index + 1} · {scene.title}
                                 </span>
-                                <span className="truncate text-[9px] text-slate-400">
+                                <span className="truncate text-[9px] text-slate-500">
                                   {scene.motion_vector}
                                 </span>
                               </button>
                             );
                           })}
                           <div
-                            className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-amber-400"
+                            className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-amber-500"
                             style={{ left: `${playheadPct}%` }}
                           />
                         </div>
@@ -1012,11 +1062,11 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
 
                       {/* Track 2: Transient Stamps */}
                       <div className="flex items-center gap-2">
-                        <span className="w-28 shrink-0 text-[11px] font-semibold text-amber-300">
+                        <span className="w-28 shrink-0 text-[11px] font-semibold text-amber-700">
                           Transient Stamps
                         </span>
-                        <div className="relative h-7 flex-1 overflow-hidden rounded-lg border border-slate-800 bg-slate-950/90">
-                          {activeVideo.scenes
+                        <div className="relative h-7 flex-1 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                          {effectiveActiveVideo.scenes
                             .filter((s) => Boolean(s.transient_stamp))
                             .map((scene) => {
                               const sStart = scene.stamp_start_sec ?? scene.start_sec + 0.25;
@@ -1031,14 +1081,14 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                                   onClick={() => handleJumpToTime(scene.start_sec)}
                                   style={{ left: `${left}%`, width: `${width}%` }}
                                   title={`Stamp "${scene.transient_stamp}" @ ${sStart.toFixed(1)}s`}
-                                  className="absolute top-1 bottom-1 truncate rounded border border-amber-400/60 bg-amber-500/25 px-1.5 text-left text-[10px] font-bold text-amber-200 hover:bg-amber-500/40"
+                                  className="absolute top-1 bottom-1 truncate rounded border border-amber-300 bg-amber-50/80 px-1.5 text-left text-[10px] font-bold text-amber-800 hover:bg-amber-100"
                                 >
                                   {scene.transient_stamp}
                                 </button>
                               );
                             })}
                           <div
-                            className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-amber-400"
+                            className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-amber-500"
                             style={{ left: `${playheadPct}%` }}
                           />
                         </div>
@@ -1046,11 +1096,11 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
 
                       {/* Track 3: Karaoke Captions */}
                       <div className="flex items-center gap-2">
-                        <span className="w-28 shrink-0 text-[11px] font-semibold text-sky-300">
+                        <span className="w-28 shrink-0 text-[11px] font-semibold text-sky-700">
                           Karaoke Captions
                         </span>
-                        <div className="relative h-7 flex-1 overflow-hidden rounded-lg border border-slate-800 bg-slate-950/90">
-                          {activeVideo.scenes.map((scene) => {
+                        <div className="relative h-7 flex-1 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                          {effectiveActiveVideo.scenes.map((scene) => {
                             const left = (scene.start_sec / totalDur) * 100;
                             const width = Math.max(
                               2,
@@ -1066,14 +1116,14 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                                 onClick={() => handleJumpToTime(scene.start_sec)}
                                 style={{ left: `${left}%`, width: `${width}%` }}
                                 title={`Seek captions to Scene ${scene.index + 1} (${wordCount} words)`}
-                                className="absolute top-1 bottom-1 truncate rounded border border-sky-500/40 bg-sky-500/15 px-1.5 text-left text-[10px] font-medium text-sky-200 hover:bg-sky-500/30"
+                                className="absolute top-1 bottom-1 truncate rounded border border-sky-200 bg-sky-50/80 px-1.5 text-left text-[10px] font-medium text-sky-800 hover:bg-sky-100"
                               >
                                 {wordCount}w · {scene.narration}
                               </button>
                             );
                           })}
                           <div
-                            className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-amber-400"
+                            className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-amber-500"
                             style={{ left: `${playheadPct}%` }}
                           />
                         </div>
@@ -1083,16 +1133,16 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                 );
               })()}
 
-              {/* Live 16:9 Movie-Poster Thumbnail Canvas Generator */}
+              {/* Live 16:9 Movie-Poster Thumbnail Canvas Generator + Test & Compare Title Switcher */}
               <div className="studio-card space-y-3 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <ImageIcon className="h-4 w-4 text-amber-400" />
+                    <ImageIcon className="h-4 w-4 text-amber-600" />
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-100">
+                      <h3 className="text-sm font-semibold text-slate-900">
                         16:9 Thumbnail Poster Preview (1280×720)
                       </h3>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-slate-600">
                         50/50 theatrical crimson-indigo + 3D gold headline & style-matched hero with clean lower-right duration safe zone
                       </p>
                     </div>
@@ -1107,12 +1157,102 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                   </button>
                 </div>
 
-                <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#020617] p-2">
+                {/* YouTube Studio "Test & Compare" Title Switcher */}
+                <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-700">
+                        YouTube Studio &ldquo;Test &amp; Compare&rdquo; Title Switcher
+                      </span>
+                      <p className="mt-0.5 text-xs font-bold text-slate-900">
+                        {effectiveActiveVideo.title}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {(() => {
+                        const len = effectiveActiveVideo.title.length;
+                        const badge = getTitleLengthBadge(len);
+                        return (
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.className}`}
+                          >
+                            {len} chars · {badge.label}
+                          </span>
+                        );
+                      })()}
+                      <button
+                        type="button"
+                        onClick={() => copyText("title", effectiveActiveVideo.title)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:border-teal-400 hover:text-teal-700"
+                      >
+                        {copiedKey === "title" ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-600" /> Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" /> Copy Title
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+                    {titleVariants.map((variant, idx) => {
+                      const isSelected = effectiveActiveVideo.title === variant;
+                      const len = variant.length;
+                      const badge = getTitleLengthBadge(len);
+                      const label = String.fromCharCode(65 + idx);
+                      return (
+                        <button
+                          key={`${effectiveActiveVideo.id}-title-var-${idx}`}
+                          type="button"
+                          onClick={() => setSelectedTitleOverride(variant)}
+                          className={`flex flex-col justify-between gap-2 rounded-lg border p-2.5 text-left transition ${
+                            isSelected
+                              ? "border-teal-500 bg-teal-50/70 ring-1 ring-teal-500/30"
+                              : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/80"
+                          }`}
+                        >
+                          <div className="flex items-start gap-2">
+                            <span
+                              className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                                isSelected
+                                  ? "bg-teal-600 text-white"
+                                  : "bg-slate-200 text-slate-700"
+                              }`}
+                            >
+                              {label}
+                            </span>
+                            <span className="line-clamp-2 text-xs font-semibold leading-snug text-slate-900">
+                              {variant}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-1 pt-0.5">
+                            <span
+                              className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${badge.className}`}
+                            >
+                              {len} chars · {badge.label}
+                            </span>
+                            {isSelected && (
+                              <span className="text-[10px] font-bold text-teal-700">
+                                Active
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
                   <canvas
                     ref={thumbCanvasRef}
                     width={1280}
                     height={720}
-                    className="aspect-video w-full rounded-lg shadow-xl"
+                    className="aspect-video w-full rounded-lg shadow-md"
                   />
                 </div>
               </div>
@@ -1121,56 +1261,58 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="studio-card space-y-3 p-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                      <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                      <ShieldCheck className="h-4 w-4 text-teal-600" />
                       YPP Pre-Flight Safety Check
                     </h3>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        activeVideo.preflight.zero_cta_passed
-                          ? "bg-emerald-500/15 text-emerald-300"
-                          : "bg-amber-500/15 text-amber-300"
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                        effectiveActiveVideo.preflight.zero_cta_passed
+                          ? "border-emerald-200 bg-emerald-50/70 text-emerald-700"
+                          : "border-amber-200 bg-amber-50/70 text-amber-700"
                       }`}
                     >
-                      Swap Uniqueness: {activeVideo.preflight.swap_test_uniqueness_score}/10
+                      Swap Uniqueness: {effectiveActiveVideo.preflight.swap_test_uniqueness_score}/10
                     </span>
                   </div>
 
                   <div className="space-y-2 text-xs">
-                    <div className="flex items-center justify-between rounded-lg bg-[#020617]/70 px-3 py-2">
-                      <span className="text-slate-300">Zero-CTA Purity</span>
-                      {activeVideo.preflight.zero_cta_passed ? (
-                        <span className="flex items-center gap-1 font-semibold text-emerald-400">
+                    <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                      <span className="text-slate-700">Zero-CTA Purity</span>
+                      {effectiveActiveVideo.preflight.zero_cta_passed ? (
+                        <span className="flex items-center gap-1 font-semibold text-emerald-700">
                           <CheckCircle2 className="h-3.5 w-3.5" /> Passed
                         </span>
                       ) : (
-                        <span className="font-semibold text-rose-400">
-                          {activeVideo.preflight.zero_cta_violations.length} violation(s)
+                        <span className="font-semibold text-rose-700">
+                          {effectiveActiveVideo.preflight.zero_cta_violations.length} violation(s)
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center justify-between rounded-lg bg-[#020617]/70 px-3 py-2">
-                      <span className="text-slate-300">Title Hygiene</span>
+                    <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                      <span className="text-slate-700">Title Hygiene</span>
                       <span
                         className={`font-semibold ${
-                          activeVideo.preflight.title_hygiene_ok
-                            ? "text-emerald-400"
-                            : "text-amber-400"
+                          effectiveActiveVideo.preflight.title_hygiene_ok
+                            ? "text-emerald-700"
+                            : "text-amber-700"
                         }`}
                       >
-                        {activeVideo.preflight.title_hygiene_ok ? "Clean & Search-Ready" : "Review Title"}
+                        {effectiveActiveVideo.preflight.title_hygiene_ok
+                          ? "Clean & Search-Ready"
+                          : "Review Title"}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between rounded-lg bg-[#020617]/70 px-3 py-2">
-                      <span className="text-slate-300">Synthetic Media Disclosure</span>
-                      <span className="font-semibold text-amber-300">
-                        {activeVideo.preflight.synthetic_disclosure_required
+                    <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                      <span className="text-slate-700">Synthetic Media Disclosure</span>
+                      <span className="font-semibold text-amber-700">
+                        {effectiveActiveVideo.preflight.synthetic_disclosure_required
                           ? "Check Altered Content box"
                           : "Not required"}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-400">
-                      {activeVideo.preflight.duration_diversity_note}
+                    <p className="text-[11px] text-slate-600">
+                      {effectiveActiveVideo.preflight.duration_diversity_note}
                     </p>
                   </div>
                 </div>
@@ -1178,14 +1320,14 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                 {/* Thumbnail Prompt & YouTube Metadata */}
                 <div className="studio-card space-y-3 p-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                      <Palette className="h-4 w-4 text-amber-400" />
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                      <Palette className="h-4 w-4 text-amber-600" />
                       Movie-Poster Thumbnail & SEO
                     </h3>
                     <button
                       type="button"
-                      onClick={() => copyText("thumb", activeVideo.thumbnail_prompt)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300"
+                      onClick={() => copyText("thumb", effectiveActiveVideo.thumbnail_prompt)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800"
                     >
                       {copiedKey === "thumb" ? (
                         <>
@@ -1198,54 +1340,56 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                       )}
                     </button>
                   </div>
-                  <p className="rounded-lg border border-slate-800 bg-[#020617]/80 p-2.5 font-mono text-[11px] leading-relaxed text-slate-300">
-                    {activeVideo.thumbnail_prompt}
+                  <p className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-[11px] leading-relaxed text-slate-700">
+                    {effectiveActiveVideo.thumbnail_prompt}
                   </p>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-400">YouTube Description</span>
+                    <span className="text-xs font-medium text-slate-700">YouTube Description</span>
                     <button
                       type="button"
-                      onClick={() => copyText("desc", activeVideo.description)}
-                      className="text-xs text-slate-300 hover:text-emerald-400"
+                      onClick={() => copyText("desc", effectiveActiveVideo.description)}
+                      className="text-xs font-medium text-slate-700 hover:text-teal-700"
                     >
                       {copiedKey === "desc" ? "Copied!" : "Copy description"}
                     </button>
                   </div>
-                  <p className="line-clamp-3 text-xs text-slate-400">{activeVideo.description}</p>
+                  <p className="line-clamp-3 text-xs text-slate-600">
+                    {effectiveActiveVideo.description}
+                  </p>
                 </div>
               </div>
 
               {/* Scene Timeline Cards */}
               <div className="studio-card p-4">
-                <h3 className="mb-3 text-sm font-semibold text-slate-100">
-                  Scene Breakdown ({activeVideo.scenes.length} Scenes)
+                <h3 className="mb-3 text-sm font-semibold text-slate-900">
+                  Scene Breakdown ({effectiveActiveVideo.scenes.length} Scenes)
                 </h3>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  {activeVideo.scenes.map((scene) => (
+                  {effectiveActiveVideo.scenes.map((scene) => (
                     <div
                       key={scene.index}
-                      className="rounded-xl border border-slate-800 bg-[#020617]/70 p-3"
+                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-emerald-400">
+                        <span className="text-xs font-semibold text-teal-700">
                           Scene {scene.index + 1} · {scene.title}
                         </span>
-                        <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+                        <span className="rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] text-slate-700">
                           {scene.start_sec.toFixed(1)}s–{scene.end_sec.toFixed(1)}s
                         </span>
                       </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-200">
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-800">
                         {scene.narration}
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
-                        <span className="rounded bg-slate-800/90 px-2 py-0.5 text-slate-400">
+                        <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-600">
                           {scene.motion_vector}
                         </span>
-                        <span className="rounded bg-slate-800/90 px-2 py-0.5 text-slate-400">
+                        <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-600">
                           {scene.geometry_kind}
                         </span>
                         {scene.transient_stamp && (
-                          <span className="rounded bg-amber-500/20 px-2 py-0.5 font-semibold text-amber-300">
+                          <span className="rounded border border-amber-200 bg-amber-50/70 px-2 py-0.5 font-semibold text-amber-700">
                             Stamp: {scene.transient_stamp}
                           </span>
                         )}
@@ -1257,11 +1401,11 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
             </>
           ) : (
             <div className="studio-card flex min-h-[460px] flex-col items-center justify-center p-8 text-center">
-              <Film className="mb-3 h-10 w-10 text-emerald-500/60" />
-              <h3 className="text-base font-semibold text-slate-200">
+              <Film className="mb-3 h-10 w-10 text-teal-600/60" />
+              <h3 className="text-base font-semibold text-slate-900">
                 Ready to Synthesize Your Next Faceless Video
               </h3>
-              <p className="mt-1 max-w-md text-xs text-slate-400">
+              <p className="mt-1 max-w-md text-xs text-slate-600">
                 Enter a topic on the left, pick a visual style and format, and click Generate Video Project to launch the live 60fps Canvas preview & Colab L4 render pack.
               </p>
             </div>
@@ -1271,14 +1415,14 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
 
       {/* Character Vault Drawer */}
       {vaultOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm">
-          <div className="flex h-full w-full max-w-lg flex-col border-l border-slate-800 bg-[#0f172a] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/35 backdrop-blur-sm">
+          <div className="flex h-full w-full max-w-lg flex-col border-l border-slate-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
               <div className="flex items-center gap-2">
-                <UserCheck className="h-5 w-5 text-emerald-400" />
+                <UserCheck className="h-5 w-5 text-teal-600" />
                 <div>
-                  <h2 className="text-sm font-bold text-slate-100">Character DNA Vault</h2>
-                  <p className="text-xs text-slate-400">
+                  <h2 className="text-sm font-bold text-slate-900">Character DNA Vault</h2>
+                  <p className="text-xs text-slate-600">
                     Lock recurring presenters with deterministic seeds & palettes
                   </p>
                 </div>
@@ -1286,15 +1430,18 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
               <button
                 type="button"
                 onClick={() => setVaultOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="flex-1 space-y-5 overflow-y-auto p-5">
-              <form onSubmit={handleCreateCharacter} className="space-y-3 rounded-xl border border-slate-800 bg-[#020617]/70 p-4">
-                <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              <form
+                onSubmit={handleCreateCharacter}
+                className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
+              >
+                <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-teal-700">
                   <Plus className="h-3.5 w-3.5" /> Mint New Character
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
@@ -1359,18 +1506,18 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
               </form>
 
               <div className="space-y-2.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
                   Saved Characters ({characters.length})
                 </h3>
                 {characters.map((ch) => (
                   <div
                     key={ch.id}
-                    className="rounded-xl border border-slate-800 bg-[#020617]/80 p-3.5"
+                    className="rounded-xl border border-slate-200 bg-slate-50 p-3.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <p className="text-sm font-semibold text-slate-100">{ch.name}</p>
-                        <p className="text-xs text-emerald-400">
+                        <p className="text-sm font-semibold text-slate-900">{ch.name}</p>
+                        <p className="text-xs text-teal-700">
                           {ch.role} · seed #{ch.seed}
                         </p>
                       </div>
@@ -1387,17 +1534,17 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                         Bind to Video
                       </button>
                     </div>
-                    <p className="mt-2 text-xs text-slate-300">{ch.visual_dna}</p>
+                    <p className="mt-2 text-xs text-slate-700">{ch.visual_dna}</p>
                     <div className="mt-2.5 flex items-center gap-1.5">
                       {ch.palette.map((hex, i) => (
                         <span
                           key={`${ch.id}-pal-${i}`}
-                          className="inline-block h-4 w-4 rounded-full border border-slate-700"
+                          className="inline-block h-4 w-4 rounded-full border border-slate-300"
                           style={{ backgroundColor: hex }}
                           title={hex}
                         />
                       ))}
-                      <span className="ml-2 text-[11px] text-slate-400">
+                      <span className="ml-2 text-[11px] text-slate-600">
                         {ch.style} · {ch.voice_id}
                       </span>
                     </div>

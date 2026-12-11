@@ -74,6 +74,7 @@ export interface PreFlightChecklist {
 export interface VideoProject {
   id: string;
   title: string;
+  title_variants?: string[];
   description: string;
   topic: string;
   format: VideoFormat;
@@ -260,6 +261,7 @@ export interface PromptGenerateResponse {
 
 export type StudioTab =
   | "dashboard"
+  | "ytlens"
   | "video"
   | "auditor"
   | "research"

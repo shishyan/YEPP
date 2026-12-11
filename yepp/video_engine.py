@@ -151,10 +151,19 @@ def _synthesize_storyboard(req: VideoCreateRequest, char: CharacterRecord | None
             }
         )
 
+    clean_topic = req.topic.strip().rstrip(".?!")
+    short_topic = clean_topic if len(clean_topic) <= 44 else clean_topic[:41].rstrip() + "..."
+    variants = [
+        f"The Hidden Trap Behind {short_topic}"[:65],
+        f"How {short_topic} Really Works (Visual Proof)"[:65],
+        f"{short_topic}: What 90% Miss"[:65],
+    ]
+    pick = int(hashlib.md5(clean_topic.encode()).hexdigest()[:4], 16) % len(variants)
     return {
-        "title": f"{req.topic} — The Structural Breakdown",
-        "description": f"An analytical visual breakdown of {req.topic}. Built with YEPP! clean storytelling architecture (Zero-CTA compliant).",
-        "thumbnail_prompt": f"50/50 cinematic poster for '{req.topic}': left side monumental high-contrast 3-word gold title, right side dramatic {req.style} subject with warm rim light, zero UI icons.",
+        "title": variants[pick],
+        "title_variants": variants,
+        "description": f"Visual case study on {clean_topic}. Built with YEPP! clean storytelling architecture (Zero-CTA compliant).",
+        "thumbnail_prompt": f"50/50 cinematic poster for '{clean_topic}': left side monumental high-contrast 3-word gold title, right side dramatic {req.style} subject with warm rim light, zero UI icons.",
         "scenes": scenes,
         "target_sec": target_sec,
     }
@@ -298,6 +307,7 @@ def create_video_project(req: VideoCreateRequest) -> VideoProject:
     project = VideoProject(
         id=vid_id,
         title=synth["title"],
+        title_variants=list(synth.get("title_variants") or [synth["title"]]),
         description=synth["description"],
         topic=req.topic,
         format=req.format,

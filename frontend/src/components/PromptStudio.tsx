@@ -135,16 +135,16 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-100">
-          7-Platform AI Prompt Compiler & MCP Server
+        <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          7-Platform AI Prompt Compiler &amp; MCP Server
         </h1>
-        <p className="text-sm text-slate-400">
-          Compile platform-native prompts for Claude, ChatGPT, Gemini, NotebookLM, Google Flow, Antigravity & Make.com—or connect YEPP! directly via MCP.
+        <p className="text-sm text-slate-600">
+          Compile platform-native prompts for Claude, ChatGPT, Gemini, NotebookLM, Google Flow, Antigravity &amp; Make.com—or connect YEPP! directly via MCP.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+        <div className="rounded-xl border border-rose-300 bg-rose-50/70 px-4 py-2.5 text-xs font-medium text-rose-800">
           {error}
         </div>
       )}
@@ -152,13 +152,13 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Prompt Compiler */}
         <form onSubmit={handleCompile} className="studio-card space-y-4 p-5 xl:col-span-5">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-            <Wand2 className="h-4 w-4 text-emerald-400" />
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <Wand2 className="h-4 w-4 text-teal-600" />
             Prompt Specification
           </h2>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">
+            <label className="mb-1.5 block text-xs font-medium text-slate-700">
               Target Platform (7 Supported)
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -171,12 +171,18 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
                     onClick={() => setPlatform(p.id)}
                     className={`flex items-center justify-between rounded-lg border px-2.5 py-2 text-left text-xs transition ${
                       active
-                        ? "border-emerald-500 bg-emerald-500/15 text-emerald-200"
-                        : "border-slate-800 bg-[#020617]/75 text-slate-300 hover:border-slate-700"
+                        ? "border-teal-600 bg-teal-50/70 text-teal-800"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white"
                     }`}
                   >
                     <span className="font-semibold">{p.label}</span>
-                    <span className="text-[10px] text-slate-400">{p.badge}</span>
+                    <span
+                      className={`text-[10px] ${
+                        active ? "text-teal-700" : "text-slate-500"
+                      }`}
+                    >
+                      {p.badge}
+                    </span>
                   </button>
                 );
               })}
@@ -185,7 +191,7 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">Goal</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Goal</label>
               <select
                 value={goal}
                 onChange={(e) => setGoal(e.target.value as PromptGoal)}
@@ -199,7 +205,7 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-slate-700">
                 Aspect Ratio
               </label>
               <select
@@ -215,7 +221,7 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">Topic / Subject</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Topic / Subject</label>
             <textarea
               rows={2}
               value={topic}
@@ -226,8 +232,8 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">
-              Tone & Guardrails
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Tone &amp; Guardrails
             </label>
             <input
               type="text"
@@ -257,8 +263,8 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
           <div className="studio-card p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Cpu className="h-4 w-4 text-amber-400" />
-                <h2 className="text-sm font-semibold text-slate-100">
+                <Cpu className="h-4 w-4 text-amber-600" />
+                <h2 className="text-sm font-semibold text-slate-900">
                   Compiled Prompt Output
                 </h2>
               </div>
@@ -270,7 +276,7 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
                 >
                   {copiedKey === "prompt" ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-400" /> Copied
+                      <Check className="h-3.5 w-3.5 text-teal-600" /> Copied
                     </>
                   ) : (
                     <>
@@ -283,15 +289,15 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
 
             {result ? (
               <div className="space-y-3">
-                <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-xl border border-slate-800 bg-[#020617] p-4 font-mono text-xs leading-relaxed text-emerald-200">
+                <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-800">
                   {result.compiled_prompt}
                 </pre>
                 {result.usage_notes.length > 0 && (
-                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
-                    <p className="mb-1.5 text-xs font-semibold text-amber-300">
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+                    <p className="mb-1.5 text-xs font-semibold text-amber-800">
                       Platform Usage Notes
                     </p>
-                    <ul className="space-y-1 text-xs text-slate-300">
+                    <ul className="space-y-1 text-xs text-slate-700">
                       {result.usage_notes.map((n, idx) => (
                         <li key={idx}>• {n}</li>
                       ))}
@@ -300,7 +306,7 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
                 )}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center text-xs text-slate-500">
+              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-8 text-center text-xs text-slate-500">
                 Select any of the 7 platforms and click Compile Prompt to generate tailored system/tool instructions.
               </div>
             )}
@@ -310,16 +316,16 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
           <div className="studio-card p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Plug className="h-4 w-4 text-emerald-400" />
+                <Plug className="h-4 w-4 text-teal-600" />
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-100">
+                  <h3 className="text-sm font-semibold text-slate-900">
                     Connect YEPP! MCP Server
                   </h3>
-                  <p className="font-mono text-[11px] text-emerald-400">{resolvedMcpUrl}</p>
+                  <p className="font-mono text-[11px] font-medium text-teal-700">{resolvedMcpUrl}</p>
                 </div>
               </div>
 
-              <div className="inline-flex rounded-lg border border-slate-800 bg-[#020617] p-0.5">
+              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
                 {(["antigravity", "claude", "cursor"] as McpClientTab[]).map((tab) => (
                   <button
                     key={tab}
@@ -327,8 +333,8 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
                     onClick={() => setMcpTab(tab)}
                     className={`rounded-md px-2.5 py-1 text-xs font-semibold capitalize transition ${
                       mcpTab === tab
-                        ? "bg-emerald-500 text-slate-950"
-                        : "text-slate-400 hover:text-slate-200"
+                        ? "bg-teal-600 text-white shadow-sm"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     {tab}
@@ -337,15 +343,15 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
               </div>
             </div>
 
-            <div className="mb-2 flex items-center justify-between text-xs text-slate-400">
+            <div className="mb-2 flex items-center justify-between text-xs text-slate-600">
               <span className="flex items-center gap-1.5">
-                <Terminal className="h-3.5 w-3.5" />
+                <Terminal className="h-3.5 w-3.5 text-slate-500" />
                 {mcpConfigs[mcpTab].title}
               </span>
               <button
                 type="button"
                 onClick={() => copyText("mcp", mcpConfigs[mcpTab].snippet)}
-                className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300"
+                className="inline-flex items-center gap-1 font-medium text-teal-700 hover:text-teal-800"
               >
                 {copiedKey === "mcp" ? (
                   <>
@@ -359,11 +365,11 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
               </button>
             </div>
 
-            <pre className="overflow-auto rounded-xl border border-slate-800 bg-[#020617] p-3.5 font-mono text-xs text-slate-200">
+            <pre className="overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-xs text-slate-800">
               {mcpConfigs[mcpTab].snippet}
             </pre>
             <p className="mt-2 text-[11px] text-slate-500">
-              File path: <code className="text-slate-300">{mcpConfigs[mcpTab].pathHint}</code>
+              File path: <code className="font-semibold text-slate-700">{mcpConfigs[mcpTab].pathHint}</code>
             </p>
           </div>
         </div>

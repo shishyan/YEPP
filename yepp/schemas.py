@@ -89,6 +89,7 @@ class VideoCreateRequest(BaseModel):
 class VideoProject(BaseModel):
     id: str
     title: str
+    title_variants: list[str] = Field(default_factory=list)
     description: str
     topic: str
     format: VideoFormat

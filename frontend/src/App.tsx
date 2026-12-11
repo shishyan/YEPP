@@ -9,6 +9,7 @@ import {
   Package,
   ShieldCheck,
   Sparkles,
+  Tv,
   Wand2,
   X,
 } from "lucide-react";
@@ -21,6 +22,7 @@ import { PromptStudio } from "./components/PromptStudio";
 import { ResearchHub } from "./components/ResearchHub";
 import { VideoStudio } from "./components/VideoStudio";
 import { YeppAuditor } from "./components/YeppAuditor";
+import { YouTubeLens } from "./components/YouTubeLens";
 import type { HealthResponse, StudioTab } from "./types";
 
 const NAV_ITEMS: Array<{
@@ -29,7 +31,8 @@ const NAV_ITEMS: Array<{
   subtitle: string;
   icon: React.FC<{ className?: string }>;
 }> = [
-  { id: "dashboard", label: "Command Center", subtitle: "Charts & YPP Runway", icon: LayoutDashboard },
+  { id: "dashboard", label: "Command Center", subtitle: "Charts & YPP Gates", icon: LayoutDashboard },
+  { id: "ytlens", label: "YouTube Critique", subtitle: "Reviewer & CTR Lab", icon: Tv },
   { id: "video", label: "Video Studio", subtitle: "Canvas, Audio & PNG", icon: Film },
   { id: "auditor", label: "YEPP! Auditor", subtitle: "7-Dim Radar & CSV", icon: ShieldCheck },
   { id: "research", label: "Research Hub", subtitle: "Niches, Outliers, Trends", icon: Compass },
@@ -45,7 +48,6 @@ export function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthOffline, setHealthOffline] = useState(false);
 
-  // Cross-tab handoffs
   const [remixTopic, setRemixTopic] = useState<string | null>(null);
   const [focusVideoId, setFocusVideoId] = useState<string | null>(null);
 
@@ -88,28 +90,28 @@ export function App() {
   };
 
   const SidebarContent = (
-    <div className="flex h-full flex-col justify-between p-4">
+    <div className="flex h-full flex-col justify-between p-4 text-white">
       <div className="space-y-6">
         {/* Brand */}
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-amber-400 text-slate-950 shadow-lg shadow-emerald-500/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-teal-700 shadow-lg shadow-black/15">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-base font-extrabold tracking-tight text-white">YEPP!</span>
-                <span className="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
-                  v2.0
+                <span className="rounded bg-amber-300 px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-teal-950">
+                  v2.5
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">Faceless Creator OS</p>
+              <p className="text-[11px] font-medium text-teal-100">Faceless Creator OS</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setMobileNavOpen(false)}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+            className="rounded-lg p-1 text-teal-100 hover:bg-white/15 hover:text-white lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -127,18 +129,24 @@ export function App() {
                 onClick={() => handleSelectTab(item.id)}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
                   active
-                    ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 shadow-sm"
-                    : "border border-transparent text-slate-300 hover:bg-slate-800/60 hover:text-white"
+                    ? "bg-white text-teal-950 shadow-md shadow-black/10"
+                    : "text-teal-50/95 hover:bg-white/15 hover:text-white"
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    active ? "text-emerald-400" : "text-slate-400"
+                    active ? "text-teal-600" : "text-emerald-200"
                   }`}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold">{item.label}</p>
-                  <p className="truncate text-[10px] text-slate-400">{item.subtitle}</p>
+                  <p className="truncate text-xs font-bold">{item.label}</p>
+                  <p
+                    className={`truncate text-[10px] ${
+                      active ? "text-teal-700" : "text-teal-100/80"
+                    }`}
+                  >
+                    {item.subtitle}
+                  </p>
                 </div>
               </button>
             );
@@ -146,32 +154,32 @@ export function App() {
         </nav>
       </div>
 
-      {/* Backend Health Status Footer */}
-      <div className="rounded-xl border border-slate-800 bg-[#020617]/80 p-3 text-xs">
+      {/* Frosted Studio Engine Status Footer */}
+      <div className="rounded-xl border border-white/20 bg-white/10 p-3 text-xs backdrop-blur-sm">
         <div className="flex items-center justify-between">
-          <span className="font-semibold text-slate-300">Studio Engine</span>
+          <span className="font-semibold text-white">Studio Engine</span>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
               health?.ok && !healthOffline
-                ? "bg-emerald-500/15 text-emerald-300"
-                : "bg-amber-500/15 text-amber-300"
+                ? "bg-emerald-300 text-teal-950"
+                : "bg-amber-300 text-teal-950"
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                health?.ok && !healthOffline ? "bg-emerald-400" : "bg-amber-400"
+                health?.ok && !healthOffline ? "bg-teal-900" : "bg-amber-900"
               }`}
             />
             {health?.ok && !healthOffline ? "ONLINE" : "CONNECTING"}
           </span>
         </div>
         {health ? (
-          <div className="mt-2 space-y-0.5 font-mono text-[10px] text-slate-400">
+          <div className="mt-2 space-y-0.5 font-mono text-[10px] text-teal-50">
             <p>v{health.version} · {health.llm_mode}</p>
-            <p className="truncate">MCP: {health.mcp_endpoint}</p>
+            <p className="truncate text-teal-100/85">MCP: {health.mcp_endpoint}</p>
           </div>
         ) : (
-          <p className="mt-1.5 text-[10px] text-slate-500">
+          <p className="mt-1.5 text-[10px] text-teal-100/80">
             Proxy: /api → 127.0.0.1:8787
           </p>
         )}
@@ -180,9 +188,9 @@ export function App() {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#020617] text-slate-100">
-      {/* Desktop Left Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-slate-800/80 bg-[#0f172a]/70 lg:block">
+    <div className="flex min-h-screen bg-[#fafafa] text-slate-900">
+      {/* Desktop Colorful Teal-Green Left Sidebar */}
+      <aside className="hidden w-64 shrink-0 bg-gradient-to-b from-[#0d9488] via-[#0f766e] to-[#065f46] shadow-xl shadow-teal-950/15 lg:block">
         <div className="sticky top-0 h-screen overflow-y-auto">{SidebarContent}</div>
       </aside>
 
@@ -190,33 +198,32 @@ export function App() {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm"
             onClick={() => setMobileNavOpen(false)}
           />
-          <aside className="relative z-10 h-full w-72 border-r border-slate-800 bg-[#0f172a]">
+          <aside className="relative z-10 h-full w-72 bg-gradient-to-b from-[#0d9488] via-[#0f766e] to-[#065f46]">
             {SidebarContent}
           </aside>
         </div>
       )}
 
-      {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Mobile Header */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-800/80 bg-[#020617]/90 px-4 py-3 backdrop-blur-md lg:hidden">
+      {/* Right Main #fafafa Content Area */}
+      <div className="flex min-w-0 flex-1 flex-col bg-[#fafafa]">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
           <button
             type="button"
             onClick={() => setMobileNavOpen(true)}
-            className="rounded-lg border border-slate-800 bg-[#0f172a] p-2 text-slate-200"
+            className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-700"
             aria-label="Open navigation"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="text-sm font-bold text-slate-100">
+          <span className="text-sm font-bold text-slate-900">
             YEPP! · {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
           </span>
           <span
             className={`h-2.5 w-2.5 rounded-full ${
-              health?.ok && !healthOffline ? "bg-emerald-400" : "bg-amber-400"
+              health?.ok && !healthOffline ? "bg-emerald-500" : "bg-amber-500"
             }`}
           />
         </header>
@@ -224,6 +231,12 @@ export function App() {
         <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
           {activeTab === "dashboard" && (
             <CommandCenter
+              onNavigateTab={handleSelectTab}
+              onRemixToVideo={handleRemixToVideo}
+            />
+          )}
+          {activeTab === "ytlens" && (
+            <YouTubeLens
               onNavigateTab={handleSelectTab}
               onRemixToVideo={handleRemixToVideo}
             />

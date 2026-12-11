@@ -26,12 +26,12 @@ import type {
 } from "./types";
 
 const KEYS = {
-  videos: "yepp_studio_v2_videos",
-  characters: "yepp_studio_v2_characters",
-  audits: "yepp_studio_v2_audits",
-  coach: "yepp_studio_v2_coach",
-  autopilot: "yepp_studio_v2_autopilot",
-  products: "yepp_studio_v2_products",
+  videos: "yepp_studio_v3_videos",
+  characters: "yepp_studio_v3_characters",
+  audits: "yepp_studio_v3_audits",
+  coach: "yepp_studio_v3_coach",
+  autopilot: "yepp_studio_v3_autopilot",
+  products: "yepp_studio_v3_products",
 };
 
 const STYLE_PALETTES: Record<VisualStyle, string[]> = {
@@ -209,8 +209,15 @@ function synthesizeVideo(req: VideoCreateRequest): VideoProject {
     srtBlocks.push(`${i + 1}\n${formatSrtTs(start)} --> ${formatSrtTs(end)}\n${narration}\n`);
   }
 
-  const title = `${req.topic} — The Structural Breakdown`;
-  const description = `An analytical visual breakdown of ${req.topic}. Built with YEPP! clean storytelling architecture (Zero-CTA compliant).`;
+  const cleanTopic = req.topic.trim().replace(/[.?!]+$/, "");
+  const shortTopic = cleanTopic.length <= 42 ? cleanTopic : `${cleanTopic.slice(0, 39).trim()}...`;
+  const title_variants = [
+    `The Hidden Trap Behind ${shortTopic}`.slice(0, 65),
+    `How ${shortTopic} Really Works`.slice(0, 65),
+    `${shortTopic}: What 90% Miss`.slice(0, 65),
+  ];
+  const title = title_variants[hashNum(cleanTopic) % title_variants.length];
+  const description = `Visual case study on ${cleanTopic}. Built with YEPP! clean storytelling architecture (Zero-CTA compliant).`;
   const ctaCheck = assertZeroCta(`${title}\n${description}\n${scenes.map((s) => s.narration).join("\n")}`);
   const id = uid("vid");
   const w = aspect === "9:16" ? 1080 : 1920;
@@ -219,6 +226,7 @@ function synthesizeVideo(req: VideoCreateRequest): VideoProject {
   return {
     id,
     title,
+    title_variants,
     description,
     topic: req.topic,
     format: req.format,

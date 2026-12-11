@@ -9,6 +9,7 @@ import {
   ChevronUp,
   ClipboardCheck,
   Download,
+  Eye,
   FileJson,
   FileSpreadsheet,
   FileText,
@@ -57,28 +58,28 @@ function formatDuration(sec: number): string {
 
 function getScoreColor(score: number): string {
   if (score >= 75) return "#10b981";
-  if (score >= 52) return "#f59e0b";
-  return "#f43f5e";
+  if (score >= 52) return "#d97706";
+  return "#e11d48";
 }
 
 function getRiskStyle(riskTier: string, overallScore: number) {
   const tier = riskTier.toLowerCase();
   if (tier.includes("low") || overallScore >= 75) {
     return {
-      badge: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
+      badge: "border-emerald-300 bg-emerald-50/70 text-emerald-700",
       bar: "bg-emerald-500",
       icon: ShieldCheck,
     };
   }
   if (tier.includes("moderate") || overallScore >= 52) {
     return {
-      badge: "border-amber-500/40 bg-amber-500/15 text-amber-300",
+      badge: "border-amber-300 bg-amber-50/70 text-amber-700",
       bar: "bg-amber-500",
       icon: AlertTriangle,
     };
   }
   return {
-    badge: "border-rose-500/40 bg-rose-500/15 text-rose-300",
+    badge: "border-rose-300 bg-rose-50/70 text-rose-700",
     bar: "bg-rose-500",
     icon: ShieldAlert,
   };
@@ -330,6 +331,54 @@ export const YeppAuditor: React.FC = () => {
   const RiskIcon = risk?.icon ?? ShieldCheck;
   const clampedScore = report ? Math.min(100, Math.max(0, report.overall_score)) : 0;
 
+  const reviewerLens = useMemo(() => {
+    if (!report) return null;
+    const topWinner = report.top_winners[0];
+    const totalSampleViews = Math.max(
+      topWinner?.views ?? 0,
+      Math.round(report.avg_views * Math.max(1, report.total_videos_analyzed))
+    );
+    const topWinnerSharePct =
+      topWinner && totalSampleViews > 0
+        ? Math.min(100, Math.round((topWinner.views / totalSampleViews) * 100))
+        : 0;
+    const concentrationStatus: "pass" | "warn" =
+      topWinnerSharePct >= 60 ? "warn" : "pass";
+
+    const dim2 =
+      report.dimensions.find((d) => d.key === "template_diversity") ??
+      report.dimensions[1];
+    const dim4 =
+      report.dimensions.find((d) => d.key === "title_hygiene") ??
+      report.dimensions[3];
+    const dim5 =
+      report.dimensions.find((d) => d.key === "synthetic_disclosure") ??
+      report.dimensions[4];
+    const dim7 =
+      report.dimensions.find((d) => d.key === "policy_zero_cta") ??
+      report.dimensions[6];
+
+    const metaDims = [dim4, dim5, dim7].filter(
+      (d): d is DimensionScore => Boolean(d)
+    );
+    const metaStatus: "pass" | "warn" | "fail" = metaDims.some(
+      (d) => d.status === "fail"
+    )
+      ? "fail"
+      : metaDims.some((d) => d.status === "warn")
+      ? "warn"
+      : "pass";
+
+    return {
+      topWinner,
+      topWinnerSharePct,
+      concentrationStatus,
+      dim2,
+      metaDims,
+      metaStatus,
+    };
+  }, [report]);
+
   // Chart 1: 7-Axis Radar Geometry
   const radarGeometry = useMemo(() => {
     if (!report || report.dimensions.length === 0) return null;
@@ -440,12 +489,12 @@ export const YeppAuditor: React.FC = () => {
       const mult = median > 0 ? item.views / median : 0;
 
       let category: "dead" | "outlier" | "normal" = "normal";
-      let fill = "#38bdf8";
+      let fill = "#0284c7";
       let label = "Normal";
 
       if (item.views < 100) {
         category = "dead";
-        fill = "#f43f5e";
+        fill = "#e11d48";
         label = item.is_short ? "Dead-Short Drag (<100)" : "Low Reach (<100)";
       } else if (median > 0 && item.views >= median * 2) {
         category = "outlier";
@@ -518,10 +567,10 @@ export const YeppAuditor: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-100">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900">
           YEPP! 7-Dimension Compliance &amp; Performance Auditor
         </h1>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-slate-600">
           Inspect any YouTube @handle against the 7 YPP authenticity &amp; repetitious-content dimensions, median velocity, and remediation priorities.
         </p>
       </div>
@@ -547,12 +596,12 @@ export const YeppAuditor: React.FC = () => {
             />
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-700/80 bg-[#020617]/70 px-3 py-2 text-xs text-slate-300">
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700">
             <input
               type="checkbox"
               checked={useLiveYtdlp}
               onChange={(e) => setUseLiveYtdlp(e.target.checked)}
-              className="h-4 w-4 accent-emerald-500"
+              className="h-4 w-4 accent-teal-600"
             />
             Live yt-dlp scan
           </label>
@@ -580,7 +629,7 @@ export const YeppAuditor: React.FC = () => {
                 key={h}
                 type="button"
                 onClick={() => void runAudit(h)}
-                className="rounded-md border border-slate-800 bg-[#020617]/80 px-2.5 py-1 text-xs text-slate-300 transition hover:border-emerald-500/40 hover:text-emerald-300"
+                className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-teal-500/50 hover:bg-teal-50/60 hover:text-teal-700"
               >
                 {h}
               </button>
@@ -591,8 +640,8 @@ export const YeppAuditor: React.FC = () => {
               onClick={() => setDrawerOpen((o) => !o)}
               className={`ml-1 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition ${
                 drawerOpen
-                  ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
-                  : "border-slate-700 bg-[#020617]/80 text-slate-300 hover:border-amber-500/40 hover:text-amber-300"
+                  ? "border-amber-300 bg-amber-50/80 text-amber-800"
+                  : "border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 hover:bg-amber-50/70 hover:text-amber-700"
               }`}
             >
               <FileSpreadsheet className="h-3.5 w-3.5" />
@@ -606,8 +655,8 @@ export const YeppAuditor: React.FC = () => {
           </div>
 
           {history.length > 0 && (
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <History className="h-3.5 w-3.5" />
+            <div className="flex items-center gap-2 text-xs text-slate-600">
+              <History className="h-3.5 w-3.5 text-slate-500" />
               <select
                 value={report?.id ?? ""}
                 onChange={(e) => {
@@ -618,7 +667,7 @@ export const YeppAuditor: React.FC = () => {
                     setHoveredUploadIdx(null);
                   }
                 }}
-                className="rounded-md border border-slate-700 bg-[#020617] px-2 py-1 text-xs text-slate-200"
+                className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:border-teal-600 focus:outline-none"
               >
                 {history.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -632,14 +681,14 @@ export const YeppAuditor: React.FC = () => {
 
         {/* Collapsible Custom CSV / Title List Audit Drawer */}
         {drawerOpen && (
-          <div className="mt-4 space-y-3 rounded-xl border border-amber-500/30 bg-[#020617]/85 p-4">
+          <div className="mt-4 space-y-3 rounded-xl border border-amber-300/80 bg-amber-50/70 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
+                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-800">
                   <FileSpreadsheet className="h-4 w-4" />
                   Custom Catalog Audit (Title | Views | DurationSec)
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-slate-600">
                   Paste one upload per line to stress-test TubeShield compliance offline without yt-dlp.
                 </p>
               </div>
@@ -649,7 +698,7 @@ export const YeppAuditor: React.FC = () => {
                   setCustomCsvText(RISKY_SAMPLE_CSV);
                   setCustomError(null);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/25"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100/70"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 Load Risky Sample
@@ -658,7 +707,7 @@ export const YeppAuditor: React.FC = () => {
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
               <div className="md:col-span-1">
-                <label className="mb-1 block text-[11px] font-medium text-slate-400">
+                <label className="mb-1 block text-[11px] font-medium text-slate-700">
                   Channel Handle Label
                 </label>
                 <input
@@ -668,9 +717,9 @@ export const YeppAuditor: React.FC = () => {
                   placeholder="@CustomChannel"
                   className="studio-input text-xs"
                 />
-                <p className="mt-2 text-[11px] text-slate-500">
+                <p className="mt-2 text-[11px] text-slate-600">
                   Parsed rows:{" "}
-                  <span className="font-mono font-semibold text-emerald-400">
+                  <span className="font-mono font-semibold text-teal-700">
                     {parsedCustomVideos.length}
                   </span>
                 </p>
@@ -690,11 +739,11 @@ export const YeppAuditor: React.FC = () => {
             </div>
 
             {customError && (
-              <p className="text-xs text-rose-300">{customError}</p>
+              <p className="text-xs font-medium text-rose-700">{customError}</p>
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-slate-600">
                 Durations &le; 60s are automatically classified as Shorts.
               </span>
               <button
@@ -716,8 +765,8 @@ export const YeppAuditor: React.FC = () => {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-          <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+        <div className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50/70 px-4 py-3 text-sm text-rose-800">
+          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
           <span>{error}</span>
         </div>
       )}
@@ -729,14 +778,14 @@ export const YeppAuditor: React.FC = () => {
             <div className="studio-card flex flex-col justify-between gap-4 p-5 lg:col-span-5">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-medium uppercase tracking-wider text-slate-400">
+                  <p className="truncate text-xs font-medium uppercase tracking-wider text-slate-500">
                     {report.channel_handle} · {report.source.replace(/_/g, " ")}
                   </p>
                   <div className="mt-1 flex items-baseline gap-2">
-                    <span className="text-4xl font-extrabold text-slate-100">
+                    <span className="text-4xl font-extrabold text-slate-900">
                       {report.overall_score.toFixed(1)}
                     </span>
-                    <span className="text-sm font-semibold text-slate-400">/ 100</span>
+                    <span className="text-sm font-semibold text-slate-500">/ 100</span>
                   </div>
                   {risk && (
                     <span
@@ -755,7 +804,7 @@ export const YeppAuditor: React.FC = () => {
                       cy="50"
                       r="42"
                       fill="none"
-                      stroke="#1e293b"
+                      stroke="#e2e8f0"
                       strokeWidth="10"
                     />
                     <circle
@@ -769,33 +818,33 @@ export const YeppAuditor: React.FC = () => {
                       strokeDasharray={`${(clampedScore / 100) * 263.89} 263.89`}
                     />
                   </svg>
-                  <span className="absolute text-sm font-bold text-slate-100">
+                  <span className="absolute text-sm font-bold text-slate-900">
                     {Math.round(report.overall_score)}%
                   </span>
                 </div>
               </div>
 
               {/* 1-Click Export Report */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3">
-                <span className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                  <Download className="h-3.5 w-3.5 text-emerald-400" />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
+                <span className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
+                  <Download className="h-3.5 w-3.5 text-teal-600" />
                   1-Click Export Report
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleExportMarkdown}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-300"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-teal-500/50 hover:bg-teal-50/60 hover:text-teal-700"
                   >
-                    <FileText className="h-3.5 w-3.5 text-emerald-400" />
+                    <FileText className="h-3.5 w-3.5 text-teal-600" />
                     Export .md
                   </button>
                   <button
                     type="button"
                     onClick={handleExportJson}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-amber-500/50 hover:text-amber-300"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-amber-400 hover:bg-amber-50/70 hover:text-amber-700"
                   >
-                    <FileJson className="h-3.5 w-3.5 text-amber-400" />
+                    <FileJson className="h-3.5 w-3.5 text-amber-600" />
                     Export .json
                   </button>
                 </div>
@@ -804,8 +853,8 @@ export const YeppAuditor: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7">
               <div className="studio-card p-4">
-                <p className="text-xs text-slate-400">Videos Analyzed</p>
-                <p className="mt-1 text-2xl font-bold text-slate-100">
+                <p className="text-xs font-medium text-slate-500">Videos Analyzed</p>
+                <p className="mt-1 text-2xl font-bold text-slate-900">
                   {report.total_videos_analyzed}
                 </p>
                 <p className="mt-1 text-[11px] text-slate-500">
@@ -813,22 +862,22 @@ export const YeppAuditor: React.FC = () => {
                 </p>
               </div>
               <div className="studio-card p-4">
-                <p className="text-xs text-slate-400">Median Views</p>
-                <p className="mt-1 text-2xl font-bold text-emerald-400">
+                <p className="text-xs font-medium text-slate-500">Median Views</p>
+                <p className="mt-1 text-2xl font-bold text-teal-700">
                   {formatNumber(report.median_views)}
                 </p>
                 <p className="mt-1 text-[11px] text-slate-500">Baseline per upload</p>
               </div>
               <div className="studio-card p-4">
-                <p className="text-xs text-slate-400">Average Views</p>
-                <p className="mt-1 text-2xl font-bold text-amber-400">
+                <p className="text-xs font-medium text-slate-500">Average Views</p>
+                <p className="mt-1 text-2xl font-bold text-amber-700">
                   {formatNumber(report.avg_views)}
                 </p>
                 <p className="mt-1 text-[11px] text-slate-500">Mean across sample</p>
               </div>
               <div className="studio-card p-4">
-                <p className="text-xs text-slate-400">Pass Dimensions</p>
-                <p className="mt-1 text-2xl font-bold text-slate-100">
+                <p className="text-xs font-medium text-slate-500">Pass Dimensions</p>
+                <p className="mt-1 text-2xl font-bold text-slate-900">
                   {report.dimensions.filter((d) => d.status === "pass").length}/
                   {report.dimensions.length}
                 </p>
@@ -837,27 +886,155 @@ export const YeppAuditor: React.FC = () => {
             </div>
           </div>
 
+          {/* YouTube Manual Reviewer's Lens Callout */}
+          {reviewerLens && (
+            <div className="studio-card border-teal-200 bg-teal-50/60 p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600 text-white shadow-sm">
+                    <Eye className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900">
+                      YouTube Manual Reviewer&apos;s Lens
+                    </h2>
+                    <p className="text-xs text-slate-600">
+                      Three core signals a human YPP Trust &amp; Safety reviewer inspects when auditing {report.channel_handle}.
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full border border-teal-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-teal-700">
+                  Human YPP Pre-Check
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                {/* Check 1: Main Theme & Watch-Hour Concentration */}
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-900">
+                      1. Main Theme &amp; Watch-Hour Concentration
+                    </span>
+                    <span
+                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        reviewerLens.concentrationStatus === "pass"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : "border-amber-200 bg-amber-50 text-amber-700"
+                      }`}
+                    >
+                      {reviewerLens.concentrationStatus === "pass" ? "Pass" : "Warn"}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+                    Top winner accounts for{" "}
+                    <span className="font-mono font-bold text-slate-900">
+                      {reviewerLens.topWinnerSharePct}%
+                    </span>{" "}
+                    of sample views &mdash; verify it&apos;s not a single viral reupload carrying the channel.
+                  </p>
+                </div>
+
+                {/* Check 2: Template / Swap-Test Authenticity */}
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-900">
+                      2. Template / Swap-Test Authenticity
+                    </span>
+                    <span
+                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        reviewerLens.dim2?.status === "pass"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : reviewerLens.dim2?.status === "fail"
+                          ? "border-rose-200 bg-rose-50 text-rose-700"
+                          : "border-amber-200 bg-amber-50 text-amber-700"
+                      }`}
+                    >
+                      {reviewerLens.dim2?.status === "pass"
+                        ? "Pass"
+                        : reviewerLens.dim2?.status === "fail"
+                        ? "Fail"
+                        : "Warn"}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+                    {reviewerLens.dim2 ? (
+                      <>
+                        <span className="font-mono font-semibold text-teal-700">
+                          Dim 2 ({reviewerLens.dim2.score.toFixed(1)}/
+                          {reviewerLens.dim2.max_score.toFixed(0)}):
+                        </span>{" "}
+                        {reviewerLens.dim2.finding}
+                      </>
+                    ) : (
+                      "Dimension 2 swap-test authenticity signal unavailable."
+                    )}
+                  </p>
+                </div>
+
+                {/* Check 3: Metadata & Synthetic Disclosure Readiness */}
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-900">
+                      3. Metadata &amp; Synthetic Disclosure Readiness
+                    </span>
+                    <span
+                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        reviewerLens.metaStatus === "pass"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : reviewerLens.metaStatus === "fail"
+                          ? "border-rose-200 bg-rose-50 text-rose-700"
+                          : "border-amber-200 bg-amber-50 text-amber-700"
+                      }`}
+                    >
+                      {reviewerLens.metaStatus === "pass"
+                        ? "Pass"
+                        : reviewerLens.metaStatus === "fail"
+                        ? "Fail"
+                        : "Warn"}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {reviewerLens.metaDims.map((d) => (
+                      <span
+                        key={d.key}
+                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                          d.status === "pass"
+                            ? "border-emerald-200 bg-emerald-50/70 text-emerald-700"
+                            : d.status === "fail"
+                            ? "border-rose-200 bg-rose-50/70 text-rose-700"
+                            : "border-amber-200 bg-amber-50/70 text-amber-700"
+                        }`}
+                      >
+                        {shortDimensionLabel(d)}: {d.score.toFixed(1)}/{d.max_score.toFixed(0)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Visual Analytics Row: Chart 1 (7-Axis Radar) + Chart 3 (Long-Form vs Shorts Donut) */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Chart 1: 7-Axis SVG Radar / Spider Polygon Chart */}
             <div className="studio-card p-5 lg:col-span-7">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                    <Radar className="h-4 w-4 text-emerald-400" />
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                    <Radar className="h-4 w-4 text-teal-600" />
                     7-Axis YPP Compliance Radar
                   </h2>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-600">
                     Channel profile vs. dashed 7.5/10 YPP-Safe Benchmark polygon.
                   </p>
                 </div>
-                <div className="flex items-center gap-3 text-[11px] text-slate-400">
+                <div className="flex items-center gap-3 text-[11px] text-slate-600">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
                     Score
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="inline-block w-4 border-t-2 border-dashed border-amber-400" />
+                    <span className="inline-block w-4 border-t-2 border-dashed border-amber-600" />
                     7.5 Safe Line
                   </span>
                 </div>
@@ -875,13 +1052,13 @@ export const YeppAuditor: React.FC = () => {
                         <polygon
                           points={ring.pointsAttr}
                           fill="none"
-                          stroke="#1e293b"
+                          stroke="#e2e8f0"
                           strokeWidth="1"
                         />
                         <text
                           x={ring.labelPos.x + 4}
                           y={ring.labelPos.y - 3}
-                          fill="#64748b"
+                          fill="#475569"
                           fontSize="9"
                         >
                           {ring.value}
@@ -897,7 +1074,7 @@ export const YeppAuditor: React.FC = () => {
                         y1={radarGeometry.cy}
                         x2={ax.outer.x}
                         y2={ax.outer.y}
-                        stroke="#1e293b"
+                        stroke="#e2e8f0"
                         strokeWidth="1"
                       />
                     ))}
@@ -905,8 +1082,8 @@ export const YeppAuditor: React.FC = () => {
                     {/* 7.5/10 YPP-Safe Benchmark Polygon */}
                     <polygon
                       points={radarGeometry.benchmarkAttr}
-                      fill="rgba(245, 158, 11, 0.05)"
-                      stroke="#f59e0b"
+                      fill="rgba(217, 119, 6, 0.08)"
+                      stroke="#d97706"
                       strokeWidth="1.5"
                       strokeDasharray="5 4"
                     />
@@ -914,8 +1091,8 @@ export const YeppAuditor: React.FC = () => {
                     {/* Actual Score Polygon */}
                     <polygon
                       points={radarGeometry.dataPolygonAttr}
-                      fill="rgba(16, 185, 129, 0.22)"
-                      stroke="#10b981"
+                      fill="rgba(13, 148, 136, 0.18)"
+                      stroke="#0d9488"
                       strokeWidth="2.5"
                       strokeLinejoin="round"
                     />
@@ -926,8 +1103,8 @@ export const YeppAuditor: React.FC = () => {
                         ax.dim.status === "pass"
                           ? "#10b981"
                           : ax.dim.status === "warn"
-                          ? "#f59e0b"
-                          : "#f43f5e";
+                          ? "#d97706"
+                          : "#e11d48";
                       const isHovered = hoveredDimIdx === idx;
                       return (
                         <g
@@ -941,7 +1118,7 @@ export const YeppAuditor: React.FC = () => {
                             cy={ax.valuePt.y}
                             r={isHovered ? 7 : 4.5}
                             fill={dotColor}
-                            stroke="#020617"
+                            stroke="#ffffff"
                             strokeWidth="2"
                           />
                           <circle
@@ -955,7 +1132,7 @@ export const YeppAuditor: React.FC = () => {
                             y={ax.labelPt.y}
                             textAnchor={ax.textAnchor}
                             dominantBaseline="middle"
-                            fill={isHovered ? "#f8fafc" : "#cbd5e1"}
+                            fill={isHovered ? "#0f172a" : "#475569"}
                             fontSize="10.5"
                             fontWeight={isHovered ? "700" : "500"}
                           >
@@ -967,24 +1144,24 @@ export const YeppAuditor: React.FC = () => {
                   </svg>
 
                   {/* Interactive Hover Tooltip */}
-                  <div className="mt-2 min-h-[44px] rounded-lg border border-slate-800 bg-[#020617]/80 px-3 py-2 text-xs">
+                  <div className="mt-2 min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
                     {hoveredDimIdx !== null && radarGeometry.axes[hoveredDimIdx] ? (
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <span className="font-semibold text-slate-100">
+                          <span className="font-semibold text-slate-900">
                             {radarGeometry.axes[hoveredDimIdx].dim.name}
                           </span>
-                          <span className="ml-2 text-slate-400">
+                          <span className="ml-2 text-slate-600">
                             — {radarGeometry.axes[hoveredDimIdx].dim.finding}
                           </span>
                         </div>
                         <span
-                          className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold uppercase ${
+                          className={`rounded-full border px-2 py-0.5 font-mono text-[11px] font-bold uppercase ${
                             radarGeometry.axes[hoveredDimIdx].dim.status === "pass"
-                              ? "bg-emerald-500/15 text-emerald-300"
+                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                               : radarGeometry.axes[hoveredDimIdx].dim.status === "warn"
-                              ? "bg-amber-500/15 text-amber-300"
-                              : "bg-rose-500/15 text-rose-300"
+                              ? "border-amber-200 bg-amber-50 text-amber-700"
+                              : "border-rose-200 bg-rose-50 text-rose-700"
                           }`}
                         >
                           {radarGeometry.axes[hoveredDimIdx].dim.score.toFixed(1)}/
@@ -1005,11 +1182,11 @@ export const YeppAuditor: React.FC = () => {
             {/* Chart 3: Long-Form vs. Shorts Split Donut */}
             <div className="studio-card flex flex-col justify-between p-5 lg:col-span-5">
               <div>
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                  <PieChart className="h-4 w-4 text-sky-400" />
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <PieChart className="h-4 w-4 text-sky-600" />
                   Long-Form vs. Shorts Format Split
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-600">
                   Catalog balance between long-form anchors and 9:16 vertical Shorts.
                 </p>
               </div>
@@ -1023,7 +1200,7 @@ export const YeppAuditor: React.FC = () => {
                         cy="50"
                         r="38"
                         fill="none"
-                        stroke="#1e293b"
+                        stroke="#e2e8f0"
                         strokeWidth="12"
                       />
                       {splitDonut.total > 0 && (
@@ -1033,7 +1210,7 @@ export const YeppAuditor: React.FC = () => {
                             cy="50"
                             r="38"
                             fill="none"
-                            stroke="#38bdf8"
+                            stroke="#0284c7"
                             strokeWidth="12"
                             strokeDasharray={`${splitDonut.longLen} ${splitDonut.circumference}`}
                             strokeDashoffset={0}
@@ -1043,7 +1220,7 @@ export const YeppAuditor: React.FC = () => {
                             cy="50"
                             r="38"
                             fill="none"
-                            stroke="#f59e0b"
+                            stroke="#d97706"
                             strokeWidth="12"
                             strokeDasharray={`${splitDonut.shortLen} ${splitDonut.circumference}`}
                             strokeDashoffset={-splitDonut.longLen}
@@ -1052,42 +1229,42 @@ export const YeppAuditor: React.FC = () => {
                       )}
                     </svg>
                     <div className="absolute text-center">
-                      <p className="text-2xl font-extrabold text-slate-100">
+                      <p className="text-2xl font-extrabold text-slate-900">
                         {splitDonut.total}
                       </p>
-                      <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                      <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
                         Uploads
                       </p>
                     </div>
                   </div>
 
                   <div className="w-full max-w-[200px] space-y-3">
-                    <div className="rounded-lg border border-slate-800 bg-[#020617]/75 p-3">
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="flex items-center gap-2 font-medium text-slate-200">
-                          <span className="h-2.5 w-2.5 rounded-full bg-sky-400" />
+                        <span className="flex items-center gap-2 font-medium text-slate-800">
+                          <span className="h-2.5 w-2.5 rounded-full bg-sky-600" />
                           Long-Form
                         </span>
-                        <span className="font-mono font-bold text-sky-300">
+                        <span className="font-mono font-bold text-sky-700">
                           {splitDonut.longPct}%
                         </span>
                       </div>
-                      <p className="mt-1 text-[11px] text-slate-400">
+                      <p className="mt-1 text-[11px] text-slate-600">
                         {splitDonut.longCount} video{splitDonut.longCount === 1 ? "" : "s"} (&gt;60s)
                       </p>
                     </div>
 
-                    <div className="rounded-lg border border-slate-800 bg-[#020617]/75 p-3">
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="flex items-center gap-2 font-medium text-slate-200">
-                          <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                        <span className="flex items-center gap-2 font-medium text-slate-800">
+                          <span className="h-2.5 w-2.5 rounded-full bg-amber-600" />
                           Vertical Shorts
                         </span>
-                        <span className="font-mono font-bold text-amber-300">
+                        <span className="font-mono font-bold text-amber-700">
                           {splitDonut.shortPct}%
                         </span>
                       </div>
-                      <p className="mt-1 text-[11px] text-slate-400">
+                      <p className="mt-1 text-[11px] text-slate-600">
                         {splitDonut.shortCount} short{splitDonut.shortCount === 1 ? "" : "s"} (&le;60s)
                       </p>
                     </div>
@@ -1095,7 +1272,7 @@ export const YeppAuditor: React.FC = () => {
                 </div>
               )}
 
-              <div className="rounded-lg border border-slate-800/80 bg-[#020617]/70 px-3 py-2 text-[11px] text-slate-400">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
                 Healthy channels pair steady long-form retention anchors with selective Shorts discovery clips.
               </div>
             </div>
@@ -1105,29 +1282,29 @@ export const YeppAuditor: React.FC = () => {
           <div className="studio-card p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                  <BarChart3 className="h-4 w-4 text-emerald-400" />
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <BarChart3 className="h-4 w-4 text-teal-600" />
                   Recent Uploads Performance vs. Median Baseline
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-600">
                   Up to 16 recent uploads benchmarked against channel median ({formatNumber(report.median_views)} views).
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-700">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
                   &ge; 2x Median Breakout
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-sky-400" />
+                  <span className="h-2.5 w-2.5 rounded-sm bg-sky-600" />
                   Normal
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-rose-500" />
+                  <span className="h-2.5 w-2.5 rounded-sm bg-rose-600" />
                   &lt;100 Dead-Short Drag
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="inline-block w-4 border-t-2 border-dashed border-amber-400" />
+                  <span className="inline-block w-4 border-t-2 border-dashed border-amber-600" />
                   Median Baseline
                 </span>
               </div>
@@ -1148,14 +1325,14 @@ export const YeppAuditor: React.FC = () => {
                           y1={tk.y}
                           x2={uploadsBarGeometry.width - uploadsBarGeometry.padRight}
                           y2={tk.y}
-                          stroke="#1e293b"
+                          stroke="#e2e8f0"
                           strokeDasharray="3 3"
                         />
                         <text
                           x={uploadsBarGeometry.padLeft - 8}
                           y={tk.y + 3}
                           textAnchor="end"
-                          fill="#64748b"
+                          fill="#475569"
                           fontSize="10"
                         >
                           {formatNumber(tk.val)}
@@ -1178,7 +1355,7 @@ export const YeppAuditor: React.FC = () => {
                             y={uploadsBarGeometry.padTop}
                             width={bar.barW + 8}
                             height={uploadsBarGeometry.innerH}
-                            fill={isHovered ? "rgba(148, 163, 184, 0.08)" : "transparent"}
+                            fill={isHovered ? "rgba(13, 148, 136, 0.08)" : "transparent"}
                             rx="4"
                           />
                           <rect
@@ -1187,8 +1364,8 @@ export const YeppAuditor: React.FC = () => {
                             width={bar.barW}
                             height={bar.barH}
                             fill={bar.fill}
-                            fillOpacity={isHovered ? 1 : 0.85}
-                            stroke={isHovered ? "#f8fafc" : "none"}
+                            fillOpacity={isHovered ? 1 : 0.88}
+                            stroke={isHovered ? "#0f172a" : "none"}
                             strokeWidth={isHovered ? 1.5 : 0}
                             rx="4"
                           />
@@ -1196,7 +1373,8 @@ export const YeppAuditor: React.FC = () => {
                             x={bar.x + bar.barW / 2}
                             y={uploadsBarGeometry.height - 14}
                             textAnchor="middle"
-                            fill={isHovered ? "#f8fafc" : "#94a3b8"}
+                            fill={isHovered ? "#0f172a" : "#475569"}
+                            fontWeight={isHovered ? "700" : "500"}
                             fontSize="9.5"
                           >
                             #{bar.idx + 1}
@@ -1211,7 +1389,7 @@ export const YeppAuditor: React.FC = () => {
                       y1={uploadsBarGeometry.medianY}
                       x2={uploadsBarGeometry.width - uploadsBarGeometry.padRight}
                       y2={uploadsBarGeometry.medianY}
-                      stroke="#f59e0b"
+                      stroke="#d97706"
                       strokeWidth="1.75"
                       strokeDasharray="6 4"
                     />
@@ -1221,16 +1399,15 @@ export const YeppAuditor: React.FC = () => {
                       width="104"
                       height="16"
                       rx="4"
-                      fill="#020617"
-                      fillOpacity="0.9"
-                      stroke="#f59e0b"
-                      strokeOpacity="0.5"
+                      fill="#f8fafc"
+                      stroke="#d97706"
+                      strokeOpacity="0.7"
                     />
                     <text
                       x={uploadsBarGeometry.width - uploadsBarGeometry.padRight - 56}
                       y={Math.max(15, uploadsBarGeometry.medianY - 7)}
                       textAnchor="middle"
-                      fill="#fbbf24"
+                      fill="#b45309"
                       fontSize="9.5"
                       fontWeight="600"
                     >
@@ -1240,32 +1417,32 @@ export const YeppAuditor: React.FC = () => {
                 </div>
 
                 {/* Interactive Bar Hover Readout */}
-                <div className="mt-2 min-h-[44px] rounded-lg border border-slate-800 bg-[#020617]/80 px-3 py-2 text-xs">
+                <div className="mt-2 min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
                   {hoveredUploadIdx !== null && uploadsBarGeometry.bars[hoveredUploadIdx] ? (
                     (() => {
                       const b = uploadsBarGeometry.bars[hoveredUploadIdx];
                       return (
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="min-w-0 flex-1">
-                            <span className="font-semibold text-slate-100">
+                            <span className="font-semibold text-slate-900">
                               #{b.idx + 1} {b.item.title}
                             </span>
-                            <span className="ml-2 text-slate-400">
+                            <span className="ml-2 text-slate-600">
                               ({b.item.is_short ? "Short" : "Long-Form"} ·{" "}
                               {formatDuration(b.item.duration_sec)})
                             </span>
                           </div>
                           <div className="flex items-center gap-3 font-mono text-xs">
-                            <span className="font-bold text-slate-100">
+                            <span className="font-bold text-slate-900">
                               {b.item.views.toLocaleString()} views
                             </span>
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                              className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${
                                 b.category === "outlier"
-                                  ? "bg-emerald-500/15 text-emerald-300"
+                                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                                   : b.category === "dead"
-                                  ? "bg-rose-500/15 text-rose-300"
-                                  : "bg-sky-500/15 text-sky-300"
+                                  ? "border-rose-200 bg-rose-50 text-rose-700"
+                                  : "border-sky-200 bg-sky-50 text-sky-700"
                               }`}
                             >
                               {uploadsBarGeometry.median > 0
@@ -1285,7 +1462,7 @@ export const YeppAuditor: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="rounded-lg border border-slate-800 bg-[#020617]/70 p-6 text-center text-xs text-slate-500">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
                 No upload items available in this audit report.
               </div>
             )}
@@ -1293,7 +1470,7 @@ export const YeppAuditor: React.FC = () => {
 
           {/* 7-Dimension Scorecard Bars */}
           <div className="studio-card p-5">
-            <h2 className="mb-4 text-sm font-semibold text-slate-100">
+            <h2 className="mb-4 text-sm font-semibold text-slate-900">
               7-Dimension TubeShield YPP Scorecard
             </h2>
             <div className="space-y-4">
@@ -1307,30 +1484,30 @@ export const YeppAuditor: React.FC = () => {
                     : "bg-rose-500";
                 const statusPill =
                   dim.status === "pass"
-                    ? "bg-emerald-500/15 text-emerald-300"
+                    ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
                     : dim.status === "warn"
-                    ? "bg-amber-500/15 text-amber-300"
-                    : "bg-rose-500/15 text-rose-300";
+                    ? "border border-amber-200 bg-amber-50 text-amber-700"
+                    : "border border-rose-200 bg-rose-50 text-rose-700";
                 return (
                   <div
                     key={dim.key}
-                    className="rounded-xl border border-slate-800 bg-[#020617]/70 p-3.5"
+                    className="rounded-xl border border-slate-200 bg-slate-50 p-3.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-slate-100">{dim.name}</span>
+                        <span className="text-sm font-semibold text-slate-900">{dim.name}</span>
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${statusPill}`}
                         >
                           {dim.status}
                         </span>
                       </div>
-                      <span className="font-mono text-sm font-bold text-slate-200">
+                      <span className="font-mono text-sm font-bold text-slate-800">
                         {dim.score.toFixed(1)} / {dim.max_score.toFixed(0)}
                       </span>
                     </div>
 
-                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${barColor}`}
                         style={{ width: `${pct}%` }}
@@ -1338,12 +1515,12 @@ export const YeppAuditor: React.FC = () => {
                     </div>
 
                     <div className="mt-2.5 grid grid-cols-1 gap-2 text-xs md:grid-cols-2">
-                      <p className="text-slate-300">
-                        <span className="font-semibold text-slate-400">Finding: </span>
+                      <p className="text-slate-700">
+                        <span className="font-semibold text-slate-900">Finding: </span>
                         {dim.finding}
                       </p>
-                      <p className="text-emerald-300/90">
-                        <span className="font-semibold text-emerald-400">Fix: </span>
+                      <p className="text-teal-700">
+                        <span className="font-semibold text-teal-800">Fix: </span>
                         {dim.recommendation}
                       </p>
                     </div>
@@ -1355,8 +1532,8 @@ export const YeppAuditor: React.FC = () => {
 
           {/* Good vs Bad */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="studio-card border-emerald-500/20 p-5">
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-emerald-300">
+            <div className="studio-card border-emerald-200 p-5">
+              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-emerald-700">
                 <ThumbsUp className="h-4 w-4" />
                 The Good — What&apos;s Working
               </h3>
@@ -1364,17 +1541,17 @@ export const YeppAuditor: React.FC = () => {
                 {report.whats_working.map((item, idx) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-2 rounded-lg bg-emerald-500/5 px-3 py-2 text-xs text-slate-200"
+                    className="flex items-start gap-2 rounded-lg border border-emerald-200/70 bg-emerald-50/70 px-3 py-2 text-xs text-slate-800"
                   >
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="studio-card border-amber-500/20 p-5">
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-amber-300">
+            <div className="studio-card border-amber-200 p-5">
+              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-amber-700">
                 <ThumbsDown className="h-4 w-4" />
                 The Bad — Needs Attention
               </h3>
@@ -1382,9 +1559,9 @@ export const YeppAuditor: React.FC = () => {
                 {report.needs_attention.map((item, idx) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-2 rounded-lg bg-amber-500/5 px-3 py-2 text-xs text-slate-200"
+                    className="flex items-start gap-2 rounded-lg border border-amber-200/70 bg-amber-50/70 px-3 py-2 text-xs text-slate-800"
                   >
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -1395,30 +1572,30 @@ export const YeppAuditor: React.FC = () => {
           {/* Top 3 Winners + Remediation Checklist */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="studio-card p-5 lg:col-span-6">
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-100">
-                <Award className="h-4 w-4 text-amber-400" />
+              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <Award className="h-4 w-4 text-amber-600" />
                 Top 3 Winners
               </h3>
               <div className="space-y-2.5">
                 {report.top_winners.slice(0, 3).map((w, i) => (
                   <div
                     key={w.id}
-                    className="flex items-start justify-between gap-3 rounded-xl border border-slate-800 bg-[#020617]/70 p-3"
+                    className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-500/20 text-[11px] font-bold text-amber-300">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 text-[11px] font-bold text-amber-800">
                           #{i + 1}
                         </span>
-                        <p className="truncate text-xs font-semibold text-slate-100">{w.title}</p>
+                        <p className="truncate text-xs font-semibold text-slate-900">{w.title}</p>
                       </div>
-                      <p className="mt-1 text-[11px] text-slate-400">
+                      <p className="mt-1 text-[11px] text-slate-600">
                         {w.is_short ? "Short" : "Long-Form"} · {Math.round(w.duration_sec)}s
                         {w.contains_synthetic_media ? " · AI Disclosed" : ""}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-bold text-emerald-400">
+                      <p className="text-sm font-bold text-teal-700">
                         {formatNumber(w.views)}
                       </p>
                       <p className="text-[10px] text-slate-500">views</p>
@@ -1429,8 +1606,8 @@ export const YeppAuditor: React.FC = () => {
             </div>
 
             <div className="studio-card p-5 lg:col-span-6">
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-100">
-                <ClipboardCheck className="h-4 w-4 text-emerald-400" />
+              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <ClipboardCheck className="h-4 w-4 text-teal-600" />
                 Remediation Checklist
               </h3>
               <div className="space-y-2">
@@ -1442,8 +1619,8 @@ export const YeppAuditor: React.FC = () => {
                       key={key}
                       className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-2.5 text-xs transition ${
                         done
-                          ? "border-emerald-500/30 bg-emerald-500/10 text-slate-400 line-through"
-                          : "border-slate-800 bg-[#020617]/70 text-slate-200 hover:border-slate-700"
+                          ? "border-emerald-200 bg-emerald-50/70 text-slate-500 line-through"
+                          : "border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-300"
                       }`}
                     >
                       <input
@@ -1452,7 +1629,7 @@ export const YeppAuditor: React.FC = () => {
                         onChange={() =>
                           setCheckedItems((prev) => ({ ...prev, [key]: !prev[key] }))
                         }
-                        className="mt-0.5 h-4 w-4 accent-emerald-500"
+                        className="mt-0.5 h-4 w-4 accent-teal-600"
                       />
                       <span>{task}</span>
                     </label>
@@ -1463,7 +1640,7 @@ export const YeppAuditor: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="studio-card p-10 text-center text-sm text-slate-400">
+        <div className="studio-card p-10 text-center text-sm text-slate-600">
           Enter any YouTube @handle above and run your 7-dimension TubeShield YPP audit.
         </div>
       )}

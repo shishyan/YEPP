@@ -985,10 +985,10 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            <h3 className="text-sm font-semibold text-slate-100">{project.title}</h3>
+            <span className="inline-flex h-2 w-2 rounded-full bg-teal-600" />
+            <h3 className="text-sm font-semibold text-slate-900">{project.title}</h3>
           </div>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-0.5 text-xs text-slate-600">
             {project.aspect_ratio} · {project.format.replace(/_/g, " ")} ·{" "}
             {project.style.replace(/_/g, " ")} · {project.scenes.length} scenes
           </p>
@@ -1007,7 +1007,7 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({
             className="studio-btn-secondary px-2.5 py-1.5 text-xs"
             title="Download OpenReel Video v1.2.0 project"
           >
-            <FileJson className="h-3.5 w-3.5 text-emerald-400" />
+            <FileJson className="h-3.5 w-3.5 text-teal-600" />
             .openreel.json
           </button>
           <button
@@ -1015,7 +1015,7 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({
             onClick={() => downloadTextFile(`${project.id}.srt`, project.srt_content)}
             className="studio-btn-secondary px-2.5 py-1.5 text-xs"
           >
-            <FileText className="h-3.5 w-3.5 text-amber-400" />
+            <FileText className="h-3.5 w-3.5 text-amber-600" />
             .srt
           </button>
           <button
@@ -1025,7 +1025,7 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({
             }
             className="studio-btn-secondary px-2.5 py-1.5 text-xs"
           >
-            <FileCode2 className="h-3.5 w-3.5 text-sky-400" />
+            <FileCode2 className="h-3.5 w-3.5 text-sky-600" />
             colab_l4_render.py
           </button>
           <button
@@ -1033,8 +1033,8 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({
             onClick={handleExportWebm}
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
               isRecording
-                ? "bg-rose-500 text-white hover:bg-rose-400"
-                : "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-emerald-500/25"
+                ? "bg-rose-600 text-white hover:bg-rose-500"
+                : "border border-teal-200 bg-teal-50/70 text-teal-700 hover:bg-teal-100/80"
             }`}
           >
             <Film className="h-3.5 w-3.5" />
@@ -1044,24 +1044,24 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({
       </div>
 
       {/* Canvas Stage */}
-      <div className="relative flex items-center justify-center rounded-xl border border-slate-800 bg-[#020617] p-2">
+      <div className="relative flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2">
         <canvas
           ref={canvasRef}
           width={canvasWidth}
           height={canvasHeight}
-          className={`rounded-lg shadow-2xl ${
+          className={`rounded-lg shadow-lg ${
             isPortrait ? "max-h-[500px] w-auto" : "aspect-video w-full max-w-4xl"
           }`}
         />
       </div>
 
       {/* Transport & Scrubber */}
-      <div className="mt-3 space-y-2">
+      <div className="mt-3 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
         <div className="relative flex items-center gap-3">
           <button
             type="button"
             onClick={togglePlay}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500 text-slate-950 transition hover:bg-emerald-400"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-600 text-white shadow-sm transition hover:bg-teal-500"
             aria-label={isPlaying ? "Pause preview" : "Play preview"}
           >
             {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}
@@ -1070,7 +1070,7 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({
           <button
             type="button"
             onClick={() => handleSeek(0)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 text-slate-200 hover:bg-slate-700"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
             title="Restart"
           >
             <RotateCcw className="h-4 w-4" />
@@ -1084,12 +1084,12 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({
               step={0.05}
               value={currentTime}
               onChange={(e) => handleSeek(parseFloat(e.target.value))}
-              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-800 accent-emerald-500"
+              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-teal-600"
             />
-            <div className="mt-1 flex items-center justify-between text-[11px] font-mono text-slate-400">
+            <div className="mt-1 flex items-center justify-between text-[11px] font-mono text-slate-600">
               <span>{formatClock(currentTime)}</span>
               {activeScene && (
-                <span className="truncate px-2 text-slate-300">
+                <span className="truncate px-2 font-sans font-medium text-slate-800">
                   Scene {activeScene.index + 1}: {activeScene.title}
                 </span>
               )}
@@ -1106,8 +1106,8 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({
             }}
             className={`flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition ${
               voiceEnabled
-                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                : "border-slate-700 bg-slate-800 text-slate-400"
+                ? "border-emerald-200 bg-emerald-50/70 text-emerald-700"
+                : "border-slate-300 bg-white text-slate-600 hover:text-slate-900"
             }`}
             title="Toggle Web Speech preview voiceover"
           >
@@ -1124,8 +1124,8 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({
             }}
             className={`flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition ${
               ambientEnabled
-                ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
-                : "border-slate-700 bg-slate-800 text-slate-400"
+                ? "border-amber-200 bg-amber-50/70 text-amber-700"
+                : "border-slate-300 bg-white text-slate-600 hover:text-slate-900"
             }`}
             title="Toggle procedural WebAudio ambient soundtrack"
           >
@@ -1135,8 +1135,8 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({
         </div>
 
         {recordStatus && (
-          <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-200">
-            <Download className="h-3.5 w-3.5 shrink-0" />
+          <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-1.5 text-xs text-amber-800">
+            <Download className="h-3.5 w-3.5 shrink-0 text-amber-700" />
             <span>{recordStatus}</span>
           </div>
         )}

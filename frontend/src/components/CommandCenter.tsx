@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Sparkles,
   TrendingUp,
+  Tv,
 } from "lucide-react";
 import type { StudioTab } from "../types";
 
@@ -24,10 +25,10 @@ interface CommandCenterProps {
 
 interface NichePoint {
   niche: string;
-  saturation: number; // 0-100
-  rpm: number; // USD
-  monthlyViewsM: number; // Millions
-  yppSafety: number; // 0-100
+  saturation: number;
+  rpm: number;
+  monthlyViewsM: number;
+  yppSafety: number;
   bestFormat: string;
   sampleTopic: string;
 }
@@ -63,6 +64,11 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
   const [simRpm, setSimRpm] = useState<number>(11.5);
   const [productConvPct, setProductConvPct] = useState<number>(0.45);
 
+  // YPP Dual-Gate Progress Tracker
+  const [curSubs, setCurSubs] = useState<number>(840);
+  const [curWatchHours, setCurWatchHours] = useState<number>(3250);
+  const [curShortsViewsM, setCurShortsViewsM] = useState<number>(3.8);
+
   const revenueCurve = useMemo(() => {
     const mult = scenario === "conservative" ? 0.65 : scenario === "breakout" ? 1.75 : 1.0;
     return MONTHS.map((month, i) => {
@@ -73,7 +79,6 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
     });
   }, [scenario]);
 
-  // Stacked Area SVG Geometry
   const areaChart = useMemo(() => {
     const w = 680;
     const h = 230;
@@ -111,9 +116,8 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
     return { w, h, padX, padY, iw, ih, maxTotal, pts, adPath, totalAreaPath, totalLinePath };
   }, [revenueCurve]);
 
-  // Simulator 24-month compounding projection
   const simProjection = useMemo(() => {
-    const antiFarmPenalty = uploadsPerDay > 2 ? 0.35 : 1.0; // >2/day risks YPP throttling / farm flag
+    const antiFarmPenalty = uploadsPerDay > 2 ? 0.35 : 1.0;
     const monthlyUploads = uploadsPerDay * 30;
     const monthlyViews = monthlyUploads * avgViewsPerVid * antiFarmPenalty;
     const monthlyAd = (monthlyViews / 1000) * simRpm;
@@ -123,10 +127,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
     const points = Array.from({ length: 12 }, (_, m) => {
       const monthNum = (m + 1) * 2;
       const comp = Math.pow(1.06, m) * antiFarmPenalty;
-      return {
-        label: `M${monthNum}`,
-        val: Math.round(monthlyTotal * comp),
-      };
+      return { label: `M${monthNum}`, val: Math.round(monthlyTotal * comp) };
     });
     const maxVal = Math.max(1000, ...points.map((p) => p.val));
     return {
@@ -142,32 +143,39 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
 
   const activeHover = hoverMonthIdx !== null ? areaChart.pts[hoverMonthIdx] : areaChart.pts[areaChart.pts.length - 1];
 
+  const fanFundingUnlocked = curSubs >= 500 && (curWatchHours >= 3000 || curShortsViewsM >= 3);
+  const fullYppUnlocked = curSubs >= 1000 && (curWatchHours >= 4000 || curShortsViewsM >= 10);
+
   return (
     <div className="space-y-6">
       {/* Hero Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-500/25 bg-gradient-to-r from-emerald-500/10 via-[#0f172a] to-amber-500/10 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 via-white to-emerald-50 p-5 shadow-sm">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-full bg-teal-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
               <ShieldCheck className="h-3.5 w-3.5" />
-              YEPP! v2.0 SURVIVAL OS
+              YEPP! v2.5 LIGHT STUDIO
             </span>
-            <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
-              Zero-CTA · Swap-Test Ready · Cloud L4
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+              Zero-CTA · Swap-Test Ready · YouTube Critique Lab
             </span>
           </div>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white">
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
             Creator &amp; Existential YPP Command Center
           </h1>
-          <p className="mt-1 text-sm text-slate-300">
-            Real-time monetization telemetry, 12-niche opportunity mapping, and anti-farm runway simulation — built to outperform Digital Maker AI while keeping channels 100% YPP-safe.
+          <p className="mt-1 text-sm text-slate-600">
+            Real-time YPP eligibility gates, 12-niche RPM mapping, and anti-farm runway telemetry — built from a real YouTube reviewer &amp; packaging viewpoint.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => onNavigateTab("video")} className="studio-btn-primary">
-            <Film className="h-4 w-4" />
-            Create Video
+          <button type="button" onClick={() => onNavigateTab("ytlens")} className="studio-btn-primary">
+            <Tv className="h-4 w-4" />
+            YouTube Critique
+          </button>
+          <button type="button" onClick={() => onNavigateTab("video")} className="studio-btn-secondary">
+            <Film className="h-4 w-4 text-teal-700" />
+            Video Studio
           </button>
           <button type="button" onClick={() => onNavigateTab("auditor")} className="studio-btn-amber">
             <ShieldCheck className="h-4 w-4" />
@@ -179,34 +187,125 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
       {/* KPI Strip */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <div className="studio-card p-4">
-          <p className="text-xs text-slate-400">Network YPP Index</p>
+          <p className="text-xs font-medium text-slate-500">Network YPP Index</p>
           <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-2xl font-extrabold text-emerald-400">91.4</span>
-            <span className="text-xs text-slate-500">/ 100</span>
+            <span className="text-2xl font-extrabold text-teal-700">91.4</span>
+            <span className="text-xs text-slate-400">/ 100</span>
           </div>
-          <p className="mt-1 text-[11px] text-emerald-300">Low Risk · YPP-Ready</p>
+          <p className="mt-1 text-[11px] font-semibold text-emerald-700">Low Risk · YPP-Ready</p>
         </div>
         <div className="studio-card p-4">
-          <p className="text-xs text-slate-400">Month-12 Projection</p>
-          <p className="mt-1 text-2xl font-extrabold text-white">
+          <p className="text-xs font-medium text-slate-500">Month-12 Projection</p>
+          <p className="mt-1 text-2xl font-extrabold text-slate-900">
             ${areaChart.pts[areaChart.pts.length - 1].total.toLocaleString()}
           </p>
-          <p className="mt-1 text-[11px] text-amber-300">AdSense + Digital Products</p>
+          <p className="mt-1 text-[11px] font-medium text-amber-700">AdSense + Digital Products</p>
         </div>
         <div className="studio-card p-4">
-          <p className="text-xs text-slate-400">Tracked Niches</p>
-          <p className="mt-1 text-2xl font-extrabold text-sky-400">12 / 42+</p>
-          <p className="mt-1 text-[11px] text-slate-400">Live RPM &amp; Saturation Map</p>
+          <p className="text-xs font-medium text-slate-500">Tracked Niches</p>
+          <p className="mt-1 text-2xl font-extrabold text-sky-700">12 / 42+</p>
+          <p className="mt-1 text-[11px] text-slate-500">Live RPM &amp; Saturation Map</p>
         </div>
         <div className="studio-card p-4">
-          <p className="text-xs text-slate-400">Autopilot Guard</p>
-          <p className="mt-1 text-2xl font-extrabold text-emerald-400">&le; 2/day</p>
-          <p className="mt-1 text-[11px] text-slate-400">24h Human Review Buffer</p>
+          <p className="text-xs font-medium text-slate-500">Autopilot Guard</p>
+          <p className="mt-1 text-2xl font-extrabold text-emerald-700">&le; 2/day</p>
+          <p className="mt-1 text-[11px] text-slate-500">24h Human Review Buffer</p>
         </div>
         <div className="studio-card col-span-2 p-4 lg:col-span-1">
-          <p className="text-xs text-slate-400">Zero-CTA Purity</p>
-          <p className="mt-1 text-2xl font-extrabold text-amber-400">100%</p>
-          <p className="mt-1 text-[11px] text-slate-400">Auto-Scrubbed Scripts</p>
+          <p className="text-xs font-medium text-slate-500">Zero-CTA Purity</p>
+          <p className="mt-1 text-2xl font-extrabold text-amber-600">100%</p>
+          <p className="mt-1 text-[11px] text-slate-500">Auto-Scrubbed Scripts</p>
+        </div>
+      </div>
+
+      {/* YPP Dual-Gate Eligibility Progress Tracker */}
+      <div className="studio-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <ShieldCheck className="h-4 w-4 text-teal-600" />
+              YouTube Partner Program (YPP) Dual-Gate Eligibility Tracker
+            </h2>
+            <p className="text-xs text-slate-500">
+              Shorts views do <strong>not</strong> count toward the 4,000h public watch-hour gate — track Long-Form Watch Hours and 90-Day Shorts Views separately.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${fanFundingUnlocked ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-slate-50 text-slate-600"}`}>
+              Tier 1 (500 / 3Kh): {fanFundingUnlocked ? "UNLOCKED" : "IN PROGRESS"}
+            </span>
+            <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${fullYppUnlocked ? "border-teal-200 bg-teal-50 text-teal-700" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
+              Tier 2 AdSense (1K / 4Kh): {fullYppUnlocked ? "ELIGIBLE" : "BUILDING"}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <div className="flex justify-between text-xs font-semibold">
+              <span className="text-slate-700">Subscribers</span>
+              <span className="font-mono text-teal-700">{curSubs.toLocaleString()} / 1,000</span>
+            </div>
+            <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all"
+                style={{ width: `${Math.min(100, (curSubs / 1000) * 100)}%` }}
+              />
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={2000}
+              step={20}
+              value={curSubs}
+              onChange={(e) => setCurSubs(Number(e.target.value))}
+              className="mt-2 w-full accent-teal-600"
+            />
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <div className="flex justify-between text-xs font-semibold">
+              <span className="text-slate-700">Long-Form Watch Hours (365d)</span>
+              <span className="font-mono text-emerald-700">{curWatchHours.toLocaleString()} / 4,000h</span>
+            </div>
+            <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+              <div
+                className="h-full rounded-full bg-emerald-500 transition-all"
+                style={{ width: `${Math.min(100, (curWatchHours / 4000) * 100)}%` }}
+              />
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={6000}
+              step={50}
+              value={curWatchHours}
+              onChange={(e) => setCurWatchHours(Number(e.target.value))}
+              className="mt-2 w-full accent-emerald-600"
+            />
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <div className="flex justify-between text-xs font-semibold">
+              <span className="text-slate-700">Public Shorts Views (90d)</span>
+              <span className="font-mono text-amber-700">{curShortsViewsM.toFixed(1)}M / 10.0M</span>
+            </div>
+            <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+              <div
+                className="h-full rounded-full bg-amber-500 transition-all"
+                style={{ width: `${Math.min(100, (curShortsViewsM / 10) * 100)}%` }}
+              />
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={12}
+              step={0.2}
+              value={curShortsViewsM}
+              onChange={(e) => setCurShortsViewsM(Number(e.target.value))}
+              className="mt-2 w-full accent-amber-500"
+            />
+          </div>
         </div>
       </div>
 
@@ -216,15 +315,15 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
         <div className="studio-card p-5 xl:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                <TrendingUp className="h-4 w-4 text-emerald-400" />
+              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <TrendingUp className="h-4 w-4 text-teal-600" />
                 12-Month Dual-Engine Revenue Forecast
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Stacked YouTube AdSense vs. Owned Digital Product Funnels
               </p>
             </div>
-            <div className="inline-flex rounded-lg border border-slate-800 bg-[#020617] p-0.5 text-[11px]">
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px]">
               {(["conservative", "baseline", "breakout"] as const).map((sc) => (
                 <button
                   key={sc}
@@ -232,8 +331,8 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                   onClick={() => setScenario(sc)}
                   className={`rounded-md px-2.5 py-1 font-semibold capitalize transition ${
                     scenario === sc
-                      ? "bg-emerald-500 text-slate-950"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-teal-600 text-white shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   {sc}
@@ -242,16 +341,16 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
             </div>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#020617]/70 px-3.5 py-2 text-xs">
-            <span className="font-semibold text-slate-200">{activeHover.month} Breakdown:</span>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs">
+            <span className="font-semibold text-slate-800">{activeHover.month} Breakdown:</span>
             <div className="flex flex-wrap items-center gap-4">
-              <span className="text-emerald-400">
+              <span className="text-teal-700">
                 AdSense: <strong>${activeHover.adSense.toLocaleString()}</strong>
               </span>
-              <span className="text-amber-400">
+              <span className="text-amber-700">
                 Products: <strong>${activeHover.digitalProducts.toLocaleString()}</strong>
               </span>
-              <span className="text-white">
+              <span className="text-slate-900">
                 Total: <strong>${activeHover.total.toLocaleString()}/mo</strong>
               </span>
             </div>
@@ -264,12 +363,12 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
           >
             <defs>
               <linearGradient id="yeppAdGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity="0.55" />
-                <stop offset="100%" stopColor="#10b981" stopOpacity="0.08" />
+                <stop offset="0%" stopColor="#0d9488" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#0d9488" stopOpacity="0.06" />
               </linearGradient>
               <linearGradient id="yeppProdGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.6" />
-                <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.15" />
+                <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.50" />
+                <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.12" />
               </linearGradient>
             </defs>
 
@@ -282,7 +381,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                     y1={y}
                     x2={areaChart.w - areaChart.padX}
                     y2={y}
-                    stroke="#1e293b"
+                    stroke="#e2e8f0"
                     strokeDasharray="3 4"
                   />
                   <text x={4} y={y + 3} fill="#64748b" fontSize="10">
@@ -294,7 +393,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
 
             <path d={areaChart.adPath} fill="url(#yeppAdGrad)" />
             <path d={areaChart.totalAreaPath} fill="url(#yeppProdGrad)" />
-            <path d={areaChart.totalLinePath} fill="none" stroke="#f59e0b" strokeWidth="2.5" />
+            <path d={areaChart.totalLinePath} fill="none" stroke="#d97706" strokeWidth="2.5" />
 
             {areaChart.pts.map((p, idx) => (
               <g key={p.month} onMouseEnter={() => setHoverMonthIdx(idx)} className="cursor-pointer">
@@ -304,9 +403,9 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                 <circle
                   cx={p.x}
                   cy={p.yTotal}
-                  r={hoverMonthIdx === idx ? 5.5 : 3}
-                  fill="#f59e0b"
-                  stroke="#020617"
+                  r={hoverMonthIdx === idx ? 5.5 : 3.5}
+                  fill="#d97706"
+                  stroke="#ffffff"
                   strokeWidth="1.5"
                 />
                 <rect x={p.x - 18} y={areaChart.padY} width={36} height={areaChart.ih} fill="transparent" />
@@ -319,29 +418,28 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
         <div className="studio-card p-5 xl:col-span-6">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Compass className="h-4 w-4 text-amber-400" />
+              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <Compass className="h-4 w-4 text-amber-600" />
                 12-Niche Opportunity Bubble Quadrant
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Top-Left = Low Saturation + High RPM Goldmine · Click any bubble to inspect
               </p>
             </div>
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+            <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[10px] font-bold text-teal-700">
               Interactive Map
             </span>
           </div>
 
           <svg viewBox="0 0 640 230" className="mt-3 w-full">
-            {/* Quadrant Grid */}
-            <rect x="44" y="14" width="576" height="186" rx="10" fill="#020617" stroke="#1e293b" />
-            <line x1="332" y1="14" x2="332" y2="200" stroke="#334155" strokeDasharray="4 4" />
-            <line x1="44" y1="107" x2="620" y2="107" stroke="#334155" strokeDasharray="4 4" />
+            <rect x="44" y="14" width="576" height="186" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+            <line x1="332" y1="14" x2="332" y2="200" stroke="#cbd5e1" strokeDasharray="4 4" />
+            <line x1="44" y1="107" x2="620" y2="107" stroke="#cbd5e1" strokeDasharray="4 4" />
 
-            <text x="54" y="30" fill="#10b981" fontSize="10" fontWeight="700">
+            <text x="54" y="30" fill="#0f766e" fontSize="10" fontWeight="700">
               BLUE OCEAN HIGH RPM
             </text>
-            <text x="515" y="30" fill="#f59e0b" fontSize="10" fontWeight="700">
+            <text x="515" y="30" fill="#b45309" fontSize="10" fontWeight="700">
               COMPETITIVE HIGH RPM
             </text>
             <text x="54" y="192" fill="#64748b" fontSize="9">
@@ -356,7 +454,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
               const cy = 200 - ((n.rpm - 3) / 13) * 186;
               const r = Math.max(8, Math.min(20, n.monthlyViewsM * 0.78));
               const selected = selectedNiche.niche === n.niche;
-              const color = n.yppSafety >= 93 ? "#10b981" : n.yppSafety >= 88 ? "#38bdf8" : "#f59e0b";
+              const color = n.yppSafety >= 93 ? "#0d9488" : n.yppSafety >= 88 ? "#0284c7" : "#d97706";
               return (
                 <g key={n.niche} onClick={() => setSelectedNiche(n)} className="cursor-pointer">
                   <circle
@@ -364,15 +462,15 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                     cy={cy}
                     r={r}
                     fill={color}
-                    fillOpacity={selected ? 0.85 : 0.4}
-                    stroke={selected ? "#ffffff" : color}
+                    fillOpacity={selected ? 0.85 : 0.38}
+                    stroke={selected ? "#0f172a" : color}
                     strokeWidth={selected ? 2.5 : 1.5}
                   />
                   <text
                     x={cx}
                     y={cy - r - 4}
                     textAnchor="middle"
-                    fill={selected ? "#ffffff" : "#cbd5e1"}
+                    fill={selected ? "#0f172a" : "#475569"}
                     fontSize="9"
                     fontWeight={selected ? "700" : "500"}
                   >
@@ -383,19 +481,18 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
             })}
           </svg>
 
-          {/* Selected Niche Action Strip */}
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#020617]/80 p-3">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-white">{selectedNiche.niche}</span>
-                <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                <span className="text-xs font-bold text-slate-900">{selectedNiche.niche}</span>
+                <span className="rounded bg-teal-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-teal-700">
                   ${selectedNiche.rpm.toFixed(2)} RPM
                 </span>
-                <span className="rounded bg-sky-500/15 px-1.5 py-0.5 font-mono text-[10px] text-sky-300">
+                <span className="rounded bg-sky-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-sky-700">
                   YPP Safety {selectedNiche.yppSafety}/100
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-[11px] text-slate-400">
+              <p className="mt-0.5 truncate text-[11px] text-slate-600">
                 Best Format: {selectedNiche.bestFormat} · Winning Hook: &ldquo;{selectedNiche.sampleTopic}&rdquo;
               </p>
             </div>
@@ -413,7 +510,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                 onClick={() => onNavigateTab("research")}
                 className="studio-btn-secondary px-3 py-1.5 text-xs"
               >
-                <Flame className="h-3.5 w-3.5 text-amber-400" />
+                <Flame className="h-3.5 w-3.5 text-amber-500" />
                 Outliers
               </button>
             </div>
@@ -421,25 +518,25 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
         </div>
       </div>
 
-      {/* Chart 3: Interactive 24-Month Existential Runway & Anti-Farm Simulator */}
+      {/* Chart 3: Existential Runway & Anti-Farm Simulator */}
       <div className="studio-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Activity className="h-4 w-4 text-emerald-400" />
+            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <Activity className="h-4 w-4 text-teal-600" />
               Existential Runway &amp; Anti-Farm YPP Simulator
             </h2>
-            <p className="text-xs text-slate-400">
-              Stress-test upload cadence against YouTube&apos;s anti-farm ceiling (`&le;2/day`) and digital product conversion leverage.
+            <p className="text-xs text-slate-500">
+              Stress-test upload cadence against YouTube&apos;s anti-farm ceiling (&le;2/day) and digital product conversion leverage.
             </p>
           </div>
           {simProjection.yppPenaltyActive ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700">
               <ShieldAlert className="h-4 w-4" />
               ANTI-FARM RISK: &gt;2 uploads/day throttles reach (-65%)
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
               <ShieldCheck className="h-4 w-4" />
               YPP-SAFE CADENCE (&le;2/day)
             </span>
@@ -448,10 +545,10 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
 
         <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5">
-            <div className="rounded-xl border border-slate-800 bg-[#020617]/70 p-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
               <div className="flex justify-between text-xs">
-                <span className="text-slate-300">Uploads / Day</span>
-                <span className={`font-mono font-bold ${simProjection.yppPenaltyActive ? "text-rose-400" : "text-emerald-400"}`}>
+                <span className="text-slate-700">Uploads / Day</span>
+                <span className={`font-mono font-bold ${simProjection.yppPenaltyActive ? "text-rose-700" : "text-teal-700"}`}>
                   {uploadsPerDay.toFixed(1)}/day
                 </span>
               </div>
@@ -462,14 +559,14 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                 step={0.5}
                 value={uploadsPerDay}
                 onChange={(e) => setUploadsPerDay(Number(e.target.value))}
-                className="mt-2 w-full accent-emerald-500"
+                className="mt-2 w-full accent-teal-600"
               />
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-[#020617]/70 p-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
               <div className="flex justify-between text-xs">
-                <span className="text-slate-300">Avg Views / Video</span>
-                <span className="font-mono font-bold text-sky-400">{(avgViewsPerVid / 1000).toFixed(0)}K</span>
+                <span className="text-slate-700">Avg Views / Video</span>
+                <span className="font-mono font-bold text-sky-700">{(avgViewsPerVid / 1000).toFixed(0)}K</span>
               </div>
               <input
                 type="range"
@@ -478,14 +575,14 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                 step={5000}
                 value={avgViewsPerVid}
                 onChange={(e) => setAvgViewsPerVid(Number(e.target.value))}
-                className="mt-2 w-full accent-sky-500"
+                className="mt-2 w-full accent-sky-600"
               />
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-[#020617]/70 p-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
               <div className="flex justify-between text-xs">
-                <span className="text-slate-300">Niche RPM</span>
-                <span className="font-mono font-bold text-amber-400">${simRpm.toFixed(1)}</span>
+                <span className="text-slate-700">Niche RPM</span>
+                <span className="font-mono font-bold text-amber-700">${simRpm.toFixed(1)}</span>
               </div>
               <input
                 type="range"
@@ -498,10 +595,10 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
               />
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-[#020617]/70 p-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
               <div className="flex justify-between text-xs">
-                <span className="text-slate-300">Digital Product Conv.</span>
-                <span className="font-mono font-bold text-emerald-400">{productConvPct.toFixed(2)}%</span>
+                <span className="text-slate-700">Digital Product Conv.</span>
+                <span className="font-mono font-bold text-emerald-700">{productConvPct.toFixed(2)}%</span>
               </div>
               <input
                 type="range"
@@ -510,28 +607,28 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                 step={0.05}
                 value={productConvPct}
                 onChange={(e) => setProductConvPct(Number(e.target.value))}
-                className="mt-2 w-full accent-emerald-500"
+                className="mt-2 w-full accent-emerald-600"
               />
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 sm:col-span-2">
+            <div className="flex items-center justify-between rounded-xl border border-teal-200 bg-teal-50/70 p-3 sm:col-span-2">
               <div>
-                <p className="text-[11px] text-slate-300">Simulated Blended Monthly</p>
-                <p className="text-xl font-extrabold text-white">
+                <p className="text-[11px] font-medium text-teal-800">Simulated Blended Monthly</p>
+                <p className="text-xl font-extrabold text-slate-900">
                   ${simProjection.monthlyTotal.toLocaleString()}/mo
                 </p>
               </div>
-              <div className="text-right text-xs">
-                <p className="text-emerald-300">AdSense: ${simProjection.monthlyAd.toLocaleString()}</p>
-                <p className="text-amber-300">Products: ${simProjection.monthlyProd.toLocaleString()}</p>
+              <div className="text-right text-xs font-semibold">
+                <p className="text-teal-700">AdSense: ${simProjection.monthlyAd.toLocaleString()}</p>
+                <p className="text-amber-700">Products: ${simProjection.monthlyProd.toLocaleString()}</p>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-xl border border-slate-800 bg-[#020617]/70 p-4 lg:col-span-7">
+          <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-4 lg:col-span-7">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-200">24-Month Compounding Curve</span>
-              <span className="font-mono text-amber-300">
+              <span className="font-semibold text-slate-800">24-Month Compounding Curve</span>
+              <span className="font-mono font-bold text-amber-700">
                 Run Rate: ${simProjection.annualRunRate.toLocaleString()}/yr
               </span>
             </div>
@@ -540,15 +637,15 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                 const hPct = Math.max(8, Math.round((pt.val / simProjection.maxVal) * 100));
                 return (
                   <div key={pt.label} className="group flex flex-1 flex-col items-center gap-1">
-                    <span className="text-[9px] font-mono text-slate-400 opacity-0 transition group-hover:opacity-100">
+                    <span className="text-[9px] font-mono text-slate-600 opacity-0 transition group-hover:opacity-100">
                       ${Math.round(pt.val / 1000)}k
                     </span>
                     <div className="flex h-24 w-full items-end">
                       <div
                         className={`w-full rounded-t-md transition-all duration-300 ${
                           simProjection.yppPenaltyActive
-                            ? "bg-gradient-to-t from-rose-600/80 to-rose-400"
-                            : "bg-gradient-to-t from-emerald-600/80 to-amber-400"
+                            ? "bg-gradient-to-t from-rose-600 to-rose-400"
+                            : "bg-gradient-to-t from-teal-600 to-emerald-400"
                         }`}
                         style={{ height: `${hPct}%` }}
                       />
@@ -565,9 +662,9 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
       {/* Quick Studio Jump + Digital Maker AI Superiority Strip */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {[
-          { tab: "research" as StudioTab, title: "Outlier & Trend Radar", desc: "Spot 5x+ viral hooks & compare 3 trends simultaneously.", icon: Flame, color: "text-amber-400" },
-          { tab: "coach" as StudioTab, title: "Executable AI Coach", desc: "Turn plain-English prompts into videos, audits, or products.", icon: Bot, color: "text-emerald-400" },
-          { tab: "products" as StudioTab, title: "Funnel & Store Spy", desc: "Export eBooks, planners & inspect conversion waterfalls.", icon: DollarSign, color: "text-sky-400" },
+          { tab: "research" as StudioTab, title: "Outlier & Trend Radar", desc: "Spot 5x+ viral hooks & compare 3 trends simultaneously.", icon: Flame, color: "text-amber-600" },
+          { tab: "coach" as StudioTab, title: "Executable AI Coach", desc: "Turn plain-English prompts into videos, audits, or products.", icon: Bot, color: "text-teal-600" },
+          { tab: "products" as StudioTab, title: "Funnel & Store Spy", desc: "Export eBooks, planners & inspect conversion waterfalls.", icon: DollarSign, color: "text-sky-600" },
         ].map((card) => {
           const Icon = card.icon;
           return (
@@ -575,36 +672,35 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
               key={card.tab}
               type="button"
               onClick={() => onNavigateTab(card.tab)}
-              className="studio-card group flex items-center justify-between gap-3 p-4 text-left transition hover:border-emerald-500/40"
+              className="studio-card group flex items-center justify-between gap-3 p-4 text-left transition hover:border-teal-400"
             >
               <div className="flex items-start gap-3">
-                <div className="rounded-xl border border-slate-800 bg-[#020617] p-2.5">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
                   <Icon className={`h-5 w-5 ${card.color}`} />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-slate-100 group-hover:text-emerald-300">
+                  <p className="text-sm font-bold text-slate-900 group-hover:text-teal-700">
                     {card.title}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-400">{card.desc}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{card.desc}</p>
                 </div>
               </div>
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-500 group-hover:text-emerald-300" />
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-teal-600" />
             </button>
           );
         })}
       </div>
 
-      {/* Parity & Advantage Summary */}
       <div className="studio-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Package className="h-4 w-4 text-emerald-400" />
+          <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <Package className="h-4 w-4 text-teal-600" />
             Why YEPP! Outperforms Digital Maker AI
           </h2>
           <button
             type="button"
             onClick={() => onNavigateTab("autopilot")}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 hover:text-emerald-300"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-900"
           >
             <CalendarClock className="h-3.5 w-3.5" />
             Open Autopilot Queue
@@ -612,16 +708,16 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
         </div>
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            "7-Dimension YPP Existential Risk Auditor (yt-dlp zero-quota)",
+            "7-Dimension YPP Existential Risk Auditor + Manual Reviewer Lens",
             "Strict Zero-CTA Auto-Scrubbing + Swap-Test Scene Diversity",
             "OpenReel v1.2.0 + Colab L4 Cloud GPU Render Export ($0 SaaS fees)",
-            "Interactive Canvas + WebAudio Synth + 16:9 Thumbnail PNG Exporter",
+            "Test & Compare Title Variants + WebAudio Synth + PNG Poster Export",
           ].map((item) => (
             <div
               key={item}
-              className="flex items-start gap-2 rounded-xl border border-slate-800 bg-[#020617]/70 p-3 text-xs text-slate-200"
+              className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700"
             >
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-600" />
               <span>{item}</span>
             </div>
           ))}

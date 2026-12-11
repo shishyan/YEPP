@@ -124,16 +124,16 @@ export const ProductSuite: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-100">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900">
           Digital Product Suite & Store Analyzer
         </h1>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-slate-600">
           Turn faceless video viewers into high-margin revenue with instant eBooks, planners, CSV trackers, and landing pages—plus competitor funnel teardown.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+        <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-2.5 text-xs text-rose-700">
           {error}
         </div>
       )}
@@ -142,8 +142,8 @@ export const ProductSuite: React.FC = () => {
         {/* Left: Product Generator + Saved Library */}
         <div className="space-y-5 xl:col-span-4">
           <form onSubmit={handleCreateProduct} className="studio-card space-y-4 p-4">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-              <Package className="h-4 w-4 text-emerald-400" />
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <Package className="h-4 w-4 text-teal-600" />
               Build Digital Asset
             </h2>
 
@@ -158,8 +158,8 @@ export const ProductSuite: React.FC = () => {
                     onClick={() => setProductType(item.type)}
                     className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-medium transition ${
                       active
-                        ? "border-emerald-500 bg-emerald-500/15 text-emerald-300"
-                        : "border-slate-800 bg-[#020617]/70 text-slate-400 hover:text-slate-200"
+                        ? "border-teal-500 bg-teal-50/70 text-teal-800"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -170,7 +170,7 @@ export const ProductSuite: React.FC = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">Product Title</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Product Title</label>
               <input
                 type="text"
                 value={title}
@@ -182,7 +182,7 @@ export const ProductSuite: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">Niche</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Niche</label>
                 <input
                   type="text"
                   value={niche}
@@ -192,7 +192,7 @@ export const ProductSuite: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">Price (USD)</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Price (USD)</label>
                 <input
                   type="number"
                   min={0}
@@ -206,7 +206,7 @@ export const ProductSuite: React.FC = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-slate-700">
                 Target Audience
               </label>
               <input
@@ -233,7 +233,7 @@ export const ProductSuite: React.FC = () => {
           </form>
 
           <div className="studio-card p-4">
-            <h3 className="mb-3 text-sm font-semibold text-slate-200">
+            <h3 className="mb-3 text-sm font-semibold text-slate-900">
               Product Vault ({products.length})
             </h3>
             {products.length === 0 ? (
@@ -247,19 +247,19 @@ export const ProductSuite: React.FC = () => {
                     onClick={() => setActiveProduct(p)}
                     className={`w-full rounded-lg border p-2.5 text-left transition ${
                       activeProduct?.id === p.id
-                        ? "border-emerald-500/60 bg-emerald-500/10"
-                        : "border-slate-800 bg-[#020617]/70 hover:border-slate-700"
+                        ? "border-teal-500 bg-teal-50/60"
+                        : "border-slate-200 bg-slate-50/70 hover:border-slate-300 hover:bg-white"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-xs font-semibold text-slate-100">
+                      <span className="truncate text-xs font-semibold text-slate-900">
                         {p.title}
                       </span>
-                      <span className="font-mono text-xs font-bold text-amber-400">
+                      <span className="font-mono text-xs font-bold text-amber-700">
                         ${p.price_usd}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-slate-400">
+                    <p className="mt-0.5 text-[11px] text-slate-600">
                       {p.product_type} · {p.primary_filename}
                     </p>
                   </button>
@@ -275,22 +275,22 @@ export const ProductSuite: React.FC = () => {
             <div className="studio-card overflow-hidden p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-100">{activeProduct.title}</h3>
-                  <p className="text-xs text-slate-400">
+                  <h3 className="text-sm font-bold text-slate-900">{activeProduct.title}</h3>
+                  <p className="text-xs text-slate-600">
                     {activeProduct.product_type.toUpperCase()} · {activeProduct.niche} · $
                     {activeProduct.price_usd}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <div className="inline-flex rounded-lg border border-slate-700 bg-[#020617] p-0.5">
+                  <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
                     <button
                       type="button"
                       onClick={() => setPreviewMode("html")}
-                      className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                      className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition ${
                         previewMode === "html"
-                          ? "bg-emerald-500 text-slate-950"
-                          : "text-slate-300"
+                          ? "bg-teal-600 text-white shadow-sm"
+                          : "text-slate-700 hover:text-slate-900"
                       }`}
                     >
                       <Eye className="h-3.5 w-3.5" />
@@ -299,10 +299,10 @@ export const ProductSuite: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setPreviewMode("raw")}
-                      className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                      className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition ${
                         previewMode === "raw"
-                          ? "bg-emerald-500 text-slate-950"
-                          : "text-slate-300"
+                          ? "bg-teal-600 text-white shadow-sm"
+                          : "text-slate-700 hover:text-slate-900"
                       }`}
                     >
                       <Code2 className="h-3.5 w-3.5" />
@@ -331,10 +331,10 @@ export const ProductSuite: React.FC = () => {
                   title={activeProduct.title}
                   sandbox="allow-scripts"
                   srcDoc={activeProduct.preview_html}
-                  className="h-[420px] w-full rounded-xl border border-slate-800 bg-white"
+                  className="h-[420px] w-full rounded-xl border border-slate-200 bg-white"
                 />
               ) : (
-                <pre className="h-[420px] overflow-auto rounded-xl border border-slate-800 bg-[#020617] p-4 font-mono text-xs text-emerald-200">
+                <pre className="h-[420px] overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs text-slate-800">
                   {activeProduct.primary_content}
                 </pre>
               )}
@@ -344,7 +344,7 @@ export const ProductSuite: React.FC = () => {
                   {activeProduct.outline_sections.map((sec, idx) => (
                     <span
                       key={idx}
-                      className="rounded-md border border-slate-800 bg-[#020617]/80 px-2.5 py-1 text-[11px] text-slate-300"
+                      className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-700"
                     >
                       {idx + 1}. {sec}
                     </span>
@@ -361,8 +361,8 @@ export const ProductSuite: React.FC = () => {
           {/* Store Analyzer */}
           <div className="studio-card space-y-4 p-5">
             <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-amber-300">
-                <Store className="h-4 w-4" />
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-amber-700">
+                <Store className="h-4 w-4 text-amber-600" />
                 Digital Store & Funnel Analyzer
               </h2>
             </div>
@@ -396,27 +396,27 @@ export const ProductSuite: React.FC = () => {
             {storeAnalysis && (
               <div className="space-y-4 pt-1">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
-                    <p className="text-[11px] text-slate-400">Est. Monthly Visitors</p>
-                    <p className="mt-1 text-lg font-bold text-slate-100">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-[11px] text-slate-600">Est. Monthly Visitors</p>
+                    <p className="mt-1 text-lg font-bold text-slate-900">
                       {storeAnalysis.est_monthly_visitors.toLocaleString()}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
-                    <p className="text-[11px] text-slate-400">Conversion Rate</p>
-                    <p className="mt-1 text-lg font-bold text-emerald-400">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-[11px] text-slate-600">Conversion Rate</p>
+                    <p className="mt-1 text-lg font-bold text-emerald-700">
                       {storeAnalysis.est_conversion_rate_pct.toFixed(1)}%
                     </p>
                   </div>
-                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
-                    <p className="text-[11px] text-slate-400">Avg Order Value</p>
-                    <p className="mt-1 text-lg font-bold text-amber-400">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-[11px] text-slate-600">Avg Order Value</p>
+                    <p className="mt-1 text-lg font-bold text-amber-700">
                       ${storeAnalysis.avg_order_value_usd.toFixed(2)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
-                    <p className="text-[11px] text-slate-400">Est. Monthly Revenue</p>
-                    <p className="mt-1 text-lg font-bold text-emerald-400">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-[11px] text-slate-600">Est. Monthly Revenue</p>
+                    <p className="mt-1 text-lg font-bold text-teal-700">
                       ${storeAnalysis.est_monthly_revenue_usd.toLocaleString()}
                     </p>
                   </div>
@@ -441,28 +441,28 @@ export const ProductSuite: React.FC = () => {
                       label: "Monthly Visitors",
                       sub: "100% Top of Funnel",
                       value: visitors,
-                      color: "#38bdf8",
+                      color: "#0284c7",
                       barRatio: 1.0,
                     },
                     {
                       label: "Funnel Clicks (8%)",
                       sub: "8.0% Bio / Video CTR",
                       value: clicks,
-                      color: "#10b981",
+                      color: "#0d9488",
                       barRatio: 0.68,
                     },
                     {
                       label: "Email Leads (28%)",
                       sub: "28.0% Opt-in Capture",
                       value: leads,
-                      color: "#a855f7",
+                      color: "#7c3aed",
                       barRatio: 0.44,
                     },
                     {
                       label: "Paid Customers",
                       sub: `${leadToPaidPct}% Lead→Sale (${storeAnalysis.est_conversion_rate_pct.toFixed(1)}% Store CVR)`,
                       value: paidCustomers,
-                      color: "#f59e0b",
+                      color: "#d97706",
                       barRatio: 0.26,
                     },
                   ];
@@ -482,12 +482,12 @@ export const ProductSuite: React.FC = () => {
                   );
 
                   return (
-                    <div className="rounded-xl border border-slate-800 bg-[#020617]/80 p-3.5">
+                    <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-3.5">
                       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="text-xs font-semibold text-slate-200">
+                        <h4 className="text-xs font-semibold text-slate-900">
                           4-Stage Creator Monetization Funnel Waterfall
                         </h4>
-                        <span className="font-mono text-[11px] text-amber-300">
+                        <span className="font-mono text-[11px] font-semibold text-amber-700">
                           {storeAnalysis.store} · AOV ${storeAnalysis.avg_order_value_usd.toFixed(0)}
                         </span>
                       </div>
@@ -499,10 +499,12 @@ export const ProductSuite: React.FC = () => {
                       >
                         <defs>
                           <linearGradient id="revBarGrad" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stopColor="#10b981" />
-                            <stop offset="100%" stopColor="#f59e0b" />
+                            <stop offset="0%" stopColor="#0d9488" />
+                            <stop offset="100%" stopColor="#d97706" />
                           </linearGradient>
                         </defs>
+
+                        <rect x="0" y="0" width={svgW} height={svgH} fill="#f8fafc" rx="6" />
 
                         {stages.map((st, idx) => {
                           const y = topPad + idx * (rowH + rowGap);
@@ -519,7 +521,7 @@ export const ProductSuite: React.FC = () => {
                               {nextStage && (
                                 <path
                                   d={`M ${xStart + bw} ${y + rowH} L ${xStart + nextBw} ${y + rowH + rowGap}`}
-                                  stroke="#475569"
+                                  stroke="#94a3b8"
                                   strokeWidth="1.5"
                                   strokeDasharray="3 3"
                                 />
@@ -529,7 +531,7 @@ export const ProductSuite: React.FC = () => {
                                 x={labelW - 10}
                                 y={y + 14}
                                 textAnchor="end"
-                                fill="#e2e8f0"
+                                fill="#0f172a"
                                 fontSize="11"
                                 fontWeight="600"
                               >
@@ -539,7 +541,7 @@ export const ProductSuite: React.FC = () => {
                                 x={labelW - 10}
                                 y={y + 27}
                                 textAnchor="end"
-                                fill="#64748b"
+                                fill="#475569"
                                 fontSize="9.5"
                               >
                                 {st.sub}
@@ -551,8 +553,8 @@ export const ProductSuite: React.FC = () => {
                                 width={barAreaW}
                                 height={rowH - 6}
                                 rx="6"
-                                fill="#0f172a"
-                                stroke="#1e293b"
+                                fill="#ffffff"
+                                stroke="#e2e8f0"
                                 strokeWidth="1"
                               />
                               <rect
@@ -562,7 +564,7 @@ export const ProductSuite: React.FC = () => {
                                 height={rowH - 6}
                                 rx="6"
                                 fill={st.color}
-                                fillOpacity="0.86"
+                                fillOpacity="0.88"
                               />
 
                               <text
@@ -584,14 +586,14 @@ export const ProductSuite: React.FC = () => {
                           y1={revBarY - 6}
                           x2={svgW - 12}
                           y2={revBarY - 6}
-                          stroke="#1e293b"
+                          stroke="#e2e8f0"
                           strokeWidth="1"
                         />
                         <text
                           x={labelW - 10}
                           y={revBarY + 18}
                           textAnchor="end"
-                          fill="#fbbf24"
+                          fill="#0f172a"
                           fontSize="11.5"
                           fontWeight="700"
                         >
@@ -603,8 +605,8 @@ export const ProductSuite: React.FC = () => {
                           width={barAreaW}
                           height={24}
                           rx="6"
-                          fill="#0f172a"
-                          stroke="#334155"
+                          fill="#ffffff"
+                          stroke="#e2e8f0"
                           strokeWidth="1"
                         />
                         <rect
@@ -618,7 +620,7 @@ export const ProductSuite: React.FC = () => {
                         <text
                           x={labelW + barAreaW + 12}
                           y={revBarY + 18}
-                          fill="#10b981"
+                          fill="#047857"
                           fontSize="13"
                           fontWeight="800"
                         >
@@ -630,25 +632,25 @@ export const ProductSuite: React.FC = () => {
                 })()}
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
-                    <h4 className="mb-2 text-xs font-semibold text-emerald-400">Top Funnel Hooks</h4>
-                    <ul className="space-y-1.5 text-xs text-slate-300">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <h4 className="mb-2 text-xs font-semibold text-teal-700">Top Funnel Hooks</h4>
+                    <ul className="space-y-1.5 text-xs text-slate-700">
                       {storeAnalysis.top_funnel_hooks.map((h, i) => (
                         <li key={i}>• {h}</li>
                       ))}
                     </ul>
                   </div>
-                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
-                    <h4 className="mb-2 text-xs font-semibold text-amber-400">UGC Ad Angles</h4>
-                    <ul className="space-y-1.5 text-xs text-slate-300">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <h4 className="mb-2 text-xs font-semibold text-amber-700">UGC Ad Angles</h4>
+                    <ul className="space-y-1.5 text-xs text-slate-700">
                       {storeAnalysis.ugc_ad_angles.map((a, i) => (
                         <li key={i}>• {a}</li>
                       ))}
                     </ul>
                   </div>
-                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
-                    <h4 className="mb-2 text-xs font-semibold text-sky-400">Gaps to Exploit</h4>
-                    <ul className="space-y-1.5 text-xs text-slate-300">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <h4 className="mb-2 text-xs font-semibold text-sky-700">Gaps to Exploit</h4>
+                    <ul className="space-y-1.5 text-xs text-slate-700">
                       {storeAnalysis.gaps_to_exploit.map((g, i) => (
                         <li key={i}>• {g}</li>
                       ))}

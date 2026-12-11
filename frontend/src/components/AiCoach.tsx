@@ -125,28 +125,28 @@ export const AiCoach: React.FC<AiCoachProps> = ({ onNavigateTab }) => {
     <div className="flex h-[calc(100vh-7.5rem)] flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-100">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">
             YEPP! AI Strategy Coach
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-slate-600">
             Ask for growth strategy, compliance fixes, or workflows—and trigger 1-click studio actions directly from Action Cards.
           </p>
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-800 bg-[#0f172a] px-3 py-2 text-xs text-slate-300">
+        <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm">
           <input
             type="checkbox"
             checked={executeImmediately}
             onChange={(e) => setExecuteImmediately(e.target.checked)}
-            className="h-4 w-4 accent-emerald-500"
+            className="h-4 w-4 accent-teal-600"
           />
-          <Zap className="h-3.5 w-3.5 text-amber-400" />
+          <Zap className="h-3.5 w-3.5 text-amber-600" />
           Auto-Execute Action Cards
         </label>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs text-rose-200">
+        <div className="rounded-xl border border-rose-300 bg-rose-50/70 px-4 py-2 text-xs font-medium text-rose-800">
           {error}
         </div>
       )}
@@ -158,9 +158,9 @@ export const AiCoach: React.FC<AiCoachProps> = ({ onNavigateTab }) => {
             key={i}
             type="button"
             onClick={() => void sendMessage(prompt)}
-            className="rounded-full border border-slate-800 bg-[#0f172a] px-3 py-1.5 text-xs text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300"
+            className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition hover:border-teal-500/50 hover:bg-teal-50/60 hover:text-teal-800"
           >
-            <Sparkles className="mr-1 inline h-3 w-3 text-emerald-400" />
+            <Sparkles className="mr-1 inline h-3 w-3 text-teal-600" />
             {prompt}
           </button>
         ))}
@@ -172,9 +172,9 @@ export const AiCoach: React.FC<AiCoachProps> = ({ onNavigateTab }) => {
         className="studio-card flex-1 space-y-4 overflow-y-auto p-4 sm:p-5"
       >
         {messages.length === 0 && (
-          <div className="flex h-full flex-col items-center justify-center text-center text-slate-400">
-            <Bot className="mb-3 h-10 w-10 text-emerald-500/70" />
-            <p className="text-sm font-semibold text-slate-200">
+          <div className="flex h-full flex-col items-center justify-center text-center text-slate-500">
+            <Bot className="mb-3 h-10 w-10 text-teal-600/80" />
+            <p className="text-sm font-semibold text-slate-800">
               Your Faceless Channel Co-Pilot is Ready
             </p>
             <p className="mt-1 max-w-md text-xs text-slate-500">
@@ -194,7 +194,7 @@ export const AiCoach: React.FC<AiCoachProps> = ({ onNavigateTab }) => {
               className={`flex gap-3 ${isUser ? "justify-end" : "justify-start"}`}
             >
               {!isUser && (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 ring-1 ring-teal-200">
                   <Bot className="h-4 w-4" />
                 </div>
               )}
@@ -202,27 +202,27 @@ export const AiCoach: React.FC<AiCoachProps> = ({ onNavigateTab }) => {
               <div
                 className={`max-w-2xl space-y-2.5 rounded-2xl px-4 py-3 text-sm ${
                   isUser
-                    ? "bg-emerald-500/15 text-slate-100 ring-1 ring-emerald-500/30"
-                    : "bg-[#020617]/85 text-slate-200 ring-1 ring-slate-800"
+                    ? "bg-teal-600 text-white shadow-sm"
+                    : "bg-slate-50 text-slate-800 ring-1 ring-slate-200"
                 }`}
               >
                 <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
 
                 {msg.action_card && (
-                  <div className="rounded-xl border border-amber-500/30 bg-[#0f172a] p-3.5">
+                  <div className="rounded-xl border border-amber-200 bg-white p-3.5 text-slate-800 shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-300">
+                        <span className="rounded bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-800">
                           {msg.action_card.action_type.replace(/_/g, " ")}
                         </span>
-                        <h4 className="mt-1 text-xs font-bold text-slate-100">
+                        <h4 className="mt-1 text-xs font-bold text-slate-900">
                           {msg.action_card.label}
                         </h4>
                       </div>
 
                       {msg.action_card.executed ? (
                         <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+                          <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                             <CheckCircle2 className="h-3.5 w-3.5" /> Executed
                           </span>
                           {targetTab && onNavigateTab && (
@@ -257,10 +257,10 @@ export const AiCoach: React.FC<AiCoachProps> = ({ onNavigateTab }) => {
                       )}
                     </div>
 
-                    <p className="mt-1.5 text-xs text-slate-400">{msg.action_card.summary}</p>
+                    <p className="mt-1.5 text-xs text-slate-600">{msg.action_card.summary}</p>
 
                     {msg.action_card.result_summary && (
-                      <div className="mt-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
+                      <div className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-medium text-emerald-800">
                         {msg.action_card.result_summary}
                       </div>
                     )}
@@ -269,7 +269,7 @@ export const AiCoach: React.FC<AiCoachProps> = ({ onNavigateTab }) => {
               </div>
 
               {isUser && (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-slate-300">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-200 text-slate-700">
                   <User className="h-4 w-4" />
                 </div>
               )}
@@ -278,9 +278,9 @@ export const AiCoach: React.FC<AiCoachProps> = ({ onNavigateTab }) => {
         })}
 
         {sending && (
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Loader2 className="h-4 w-4 animate-spin text-emerald-400" />
-            Coach is drafting strategy & executable action card…
+          <div className="flex items-center gap-2 text-xs text-slate-600">
+            <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
+            Coach is drafting strategy &amp; executable action card…
           </div>
         )}
       </div>

@@ -140,17 +140,17 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-100">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">
             YPP-Safe Autopilot Scheduler
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-slate-600">
             Batch-plan upcoming releases with mandatory human-in-the-loop review buffers and strict daily upload caps.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+          <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-semibold text-emerald-700">
+            <ShieldCheck className="h-4 w-4 text-emerald-600" />
             YPP-Safe ≤ 2/day Anti-Farm Guard Active
           </div>
 
@@ -178,13 +178,13 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+        <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-2.5 text-xs text-rose-700">
           {error}
         </div>
       )}
       {banner && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs text-emerald-800">
+          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           <span>{banner}</span>
         </div>
       )}
@@ -192,14 +192,14 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Left: Schedule Builder */}
         <form onSubmit={handleSchedule} className="studio-card space-y-4 p-5 xl:col-span-5">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-            <CalendarClock className="h-4 w-4 text-emerald-400" />
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <CalendarClock className="h-4 w-4 text-teal-600" />
             Configure Batch Release Plan
           </h2>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">Channel</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Channel</label>
               <input
                 type="text"
                 value={channelHandle}
@@ -208,7 +208,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">Niche</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Niche</label>
               <input
                 type="text"
                 value={niche}
@@ -220,7 +220,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
 
           {/* Topic List Builder */}
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-300">
+            <label className="mb-1 block text-xs font-medium text-slate-700">
               Topic Queue ({topics.length})
             </label>
             <div className="flex gap-2">
@@ -249,16 +249,16 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
               {topics.map((t, i) => (
                 <div
                   key={`${t}-${i}`}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#020617]/75 px-3 py-1.5 text-xs text-slate-200"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-800"
                 >
                   <span className="truncate">
-                    <span className="mr-1.5 font-mono text-emerald-400">{i + 1}.</span>
+                    <span className="mr-1.5 font-mono font-semibold text-teal-700">{i + 1}.</span>
                     {t}
                   </span>
                   <button
                     type="button"
                     onClick={() => setTopics((prev) => prev.filter((_, idx) => idx !== i))}
-                    className="text-slate-500 hover:text-rose-400"
+                    className="text-slate-400 hover:text-rose-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -269,7 +269,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
 
           {/* Cadence Days */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">
+            <label className="mb-1.5 block text-xs font-medium text-slate-700">
               Release Days
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -282,8 +282,8 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
                     onClick={() => toggleDay(day)}
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                       active
-                        ? "bg-emerald-500 text-slate-950"
-                        : "border border-slate-700 bg-[#020617]/70 text-slate-400 hover:text-slate-200"
+                        ? "bg-teal-600 text-white shadow-sm"
+                        : "border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:text-slate-900"
                     }`}
                   >
                     {day}
@@ -295,7 +295,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-slate-700">
                 Post Time (UTC)
               </label>
               <input
@@ -306,7 +306,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-slate-700">
                 Max Posts / Day (Capped ≤ 2)
               </label>
               <select
@@ -382,14 +382,14 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
         {/* Right: Slot Calendar */}
         <div className="studio-card p-5 xl:col-span-7">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-100">
+            <h2 className="text-sm font-semibold text-slate-900">
               Release Slot Calendar ({slots.length} Slots)
             </h2>
-            {loading && <Loader2 className="h-4 w-4 animate-spin text-slate-400" />}
+            {loading && <Loader2 className="h-4 w-4 animate-spin text-slate-500" />}
           </div>
 
           {groupedByDate.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-800 p-10 text-center text-xs text-slate-500">
+            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-xs text-slate-500">
               No autopilot slots queued yet. Configure your topic queue on the left to populate your YPP-safe calendar.
             </div>
           ) : (
@@ -415,17 +415,17 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
                 const allSafe = groupedByDate.every(([, daySlots]) => daySlots.length <= 2);
 
                 return (
-                  <div className="rounded-xl border border-slate-800 bg-[#020617]/80 p-3.5">
+                  <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-3.5">
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
-                        <BarChart3 className="h-3.5 w-3.5 text-emerald-400" />
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                        <BarChart3 className="h-3.5 w-3.5 text-teal-600" />
                         Daily Upload Density vs. 2/day Anti-Farm Cap
                       </div>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                           allSafe
-                            ? "bg-emerald-500/15 text-emerald-300"
-                            : "bg-rose-500/15 text-rose-300"
+                            ? "border-emerald-200 bg-emerald-50/70 text-emerald-700"
+                            : "border-rose-200 bg-rose-50/70 text-rose-700"
                         }`}
                       >
                         {allSafe ? "All Days ≤ 2/day Safe" : "Cap Exceeded"}
@@ -437,6 +437,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
                       className="h-36 w-full"
                       preserveAspectRatio="xMidYMid meet"
                     >
+                      <rect x="0" y="0" width={svgW} height={svgH} fill="#f8fafc" rx="6" />
                       {/* Y-axis ticks (0, 1, 2, 3) */}
                       {[0, 1, 2, 3].map((tick) => {
                         const y = padT + chartH - (tick / maxCount) * chartH;
@@ -447,14 +448,14 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
                               y1={y}
                               x2={svgW - padR}
                               y2={y}
-                              stroke="#1e293b"
+                              stroke="#e2e8f0"
                               strokeWidth="1"
                             />
                             <text
                               x={padL - 8}
                               y={y + 3}
                               textAnchor="end"
-                              fill="#64748b"
+                              fill="#475569"
                               fontSize="10"
                             >
                               {tick}
@@ -473,10 +474,10 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
                         const isOver = count > 2;
                         const isAtCap = count === 2;
                         const fillColor = isOver
-                          ? "#f43f5e"
+                          ? "#e11d48"
                           : isAtCap
-                          ? "#f59e0b"
-                          : "#10b981";
+                          ? "#d97706"
+                          : "#0d9488";
                         const shortLabel = dateStr.length >= 10 ? dateStr.slice(5) : dateStr;
 
                         return (
@@ -488,7 +489,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
                               height={bh}
                               rx="4"
                               fill={fillColor}
-                              fillOpacity="0.88"
+                              fillOpacity="0.9"
                             />
                             <text
                               x={cx}
@@ -504,7 +505,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
                               x={cx}
                               y={svgH - 8}
                               textAnchor="middle"
-                              fill="#94a3b8"
+                              fill="#475569"
                               fontSize="9.5"
                             >
                               {shortLabel}
@@ -513,13 +514,13 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
                         );
                       })}
 
-                      {/* Dashed Red/Amber MAX 2/DAY YPP CAP threshold line */}
+                      {/* Dashed Amber/Red MAX 2/DAY YPP CAP threshold line */}
                       <line
                         x1={padL}
                         y1={capY}
                         x2={svgW - padR}
                         y2={capY}
-                        stroke="#f59e0b"
+                        stroke="#d97706"
                         strokeWidth="1.8"
                         strokeDasharray="6 4"
                       />
@@ -529,15 +530,15 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
                         width="120"
                         height="14"
                         rx="4"
-                        fill="#451a03"
-                        stroke="#ef4444"
-                        strokeWidth="0.8"
+                        fill="#fffbeb"
+                        stroke="#f59e0b"
+                        strokeWidth="0.9"
                       />
                       <text
                         x={svgW - padR - 62}
                         y={capY - 7}
                         textAnchor="middle"
-                        fill="#fbbf24"
+                        fill="#b45309"
                         fontSize="8.5"
                         fontWeight="700"
                       >
@@ -552,13 +553,13 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
                 {groupedByDate.map(([dateStr, daySlots]) => (
                 <div
                   key={dateStr}
-                  className="rounded-xl border border-slate-800 bg-[#020617]/70 p-3.5"
+                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"
                 >
                   <div className="mb-2.5 flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-emerald-400">
+                    <span className="font-mono text-xs font-bold text-teal-700">
                       {dateStr}
                     </span>
-                    <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] font-semibold text-slate-300">
+                    <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-slate-700">
                       {daySlots.length} / 2 daily cap
                     </span>
                   </div>
@@ -569,29 +570,29 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
                       return (
                         <div
                           key={slot.id}
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800/90 bg-[#0f172a] p-3"
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3"
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
                                   isBuilt
-                                    ? "bg-emerald-500/20 text-emerald-300"
+                                    ? "border-emerald-200 bg-emerald-50/70 text-emerald-700"
                                     : slot.status === "ready_for_review"
-                                    ? "bg-amber-500/20 text-amber-300"
-                                    : "bg-slate-700 text-slate-300"
+                                    ? "border-amber-200 bg-amber-50/70 text-amber-700"
+                                    : "border-slate-200 bg-slate-100 text-slate-700"
                                 }`}
                               >
                                 {slot.status.replace(/_/g, " ")}
                               </span>
-                              <span className="font-mono text-[11px] text-slate-400">
+                              <span className="font-mono text-[11px] text-slate-600">
                                 {slot.scheduled_time_utc} UTC · {slot.channel_handle}
                               </span>
                             </div>
-                            <p className="mt-1 text-xs font-semibold text-slate-100">
+                            <p className="mt-1 text-xs font-semibold text-slate-900">
                               {slot.topic}
                             </p>
-                            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-400">
+                            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-600">
                               <Clock className="h-3 w-3" />
                               Review ready: {slot.review_ready_at} · {slot.format} · {slot.style}
                             </p>
@@ -602,7 +603,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
                               <button
                                 type="button"
                                 onClick={() => onOpenBuiltVideo?.(slot.video_id!)}
-                                className="studio-btn-secondary px-3 py-1.5 text-xs text-emerald-300"
+                                className="studio-btn-secondary px-3 py-1.5 text-xs text-teal-700"
                               >
                                 <Film className="h-3.5 w-3.5" />
                                 Open Video
