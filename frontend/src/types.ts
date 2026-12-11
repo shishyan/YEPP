@@ -260,6 +260,7 @@ export interface PromptGenerateResponse {
 }
 
 export type StudioTab =
+  | "welcome"
   | "dashboard"
   | "ytlens"
   | "video"
