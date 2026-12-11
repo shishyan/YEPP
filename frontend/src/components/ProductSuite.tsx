@@ -1,0 +1,435 @@
+import React, { useEffect, useState } from "react";
+import {
+  BookOpen,
+  Code2,
+  Download,
+  Eye,
+  FileSpreadsheet,
+  Globe,
+  LayoutTemplate,
+  Loader2,
+  Package,
+  Sparkles,
+  Store,
+  TrendingUp,
+} from "lucide-react";
+import { api, downloadTextFile } from "../api";
+import type { DigitalProductRecord, ProductType, StoreAnalysisResponse } from "../types";
+
+const PRODUCT_TYPES: Array<{
+  type: ProductType;
+  label: string;
+  icon: React.FC<{ className?: string }>;
+}> = [
+  { type: "ebook", label: "eBook Guide", icon: BookOpen },
+  { type: "planner", label: "Interactive Planner", icon: LayoutTemplate },
+  { type: "spreadsheet", label: "CSV / Tracker", icon: FileSpreadsheet },
+  { type: "landing_page", label: "Landing Page", icon: Globe },
+];
+
+export const ProductSuite: React.FC = () => {
+  const [products, setProducts] = useState<DigitalProductRecord[]>([]);
+  const [activeProduct, setActiveProduct] = useState<DigitalProductRecord | null>(null);
+  const [previewMode, setPreviewMode] = useState<"html" | "raw">("html");
+
+  // Builder form
+  const [productType, setProductType] = useState<ProductType>("ebook");
+  const [niche, setNiche] = useState("AI Productivity & Focus Systems");
+  const [title, setTitle] = useState("The Solo AI Operator Playbook");
+  const [targetAudience, setTargetAudience] = useState("Solo creators & knowledge workers");
+  const [priceUsd, setPriceUsd] = useState(29);
+  const [creating, setCreating] = useState(false);
+
+  // Store Analyzer
+  const [storeInput, setStoreInput] = useState("gumroad.com/l/focus-system");
+  const [storeNiche, setStoreNiche] = useState("Productivity Planners");
+  const [analyzingStore, setAnalyzingStore] = useState(false);
+  const [storeAnalysis, setStoreAnalysis] = useState<StoreAnalysisResponse | null>(null);
+
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .listProducts()
+      .then((list) => {
+        setProducts(list);
+        if (list.length > 0) setActiveProduct(list[0]);
+      })
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : "Failed to load digital products.")
+      );
+  }, []);
+
+  const handleCreateProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || !niche.trim()) return;
+    setCreating(true);
+    setError(null);
+    try {
+      const created = await api.createProduct({
+        product_type: productType,
+        niche: niche.trim(),
+        title: title.trim(),
+        target_audience: targetAudience.trim() || "Solo creators and working professionals",
+        price_usd: priceUsd,
+      });
+      setProducts((prev) => [created, ...prev]);
+      setActiveProduct(created);
+      setPreviewMode("html");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to generate product.");
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleAnalyzeStore = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!storeInput.trim()) return;
+    setAnalyzingStore(true);
+    setError(null);
+    try {
+      const res = await api.analyzeStore(storeInput.trim(), storeNiche.trim());
+      setStoreAnalysis(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Store analysis failed.");
+    } finally {
+      setAnalyzingStore(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-bold tracking-tight text-slate-100">
+          Digital Product Suite & Store Analyzer
+        </h1>
+        <p className="text-sm text-slate-400">
+          Turn faceless video viewers into high-margin revenue with instant eBooks, planners, CSV trackers, and landing pages—plus competitor funnel teardown.
+        </p>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        {/* Left: Product Generator + Saved Library */}
+        <div className="space-y-5 xl:col-span-4">
+          <form onSubmit={handleCreateProduct} className="studio-card space-y-4 p-4">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
+              <Package className="h-4 w-4 text-emerald-400" />
+              Build Digital Asset
+            </h2>
+
+            <div className="grid grid-cols-2 gap-2">
+              {PRODUCT_TYPES.map((item) => {
+                const Icon = item.icon;
+                const active = productType === item.type;
+                return (
+                  <button
+                    key={item.type}
+                    type="button"
+                    onClick={() => setProductType(item.type)}
+                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-medium transition ${
+                      active
+                        ? "border-emerald-500 bg-emerald-500/15 text-emerald-300"
+                        : "border-slate-800 bg-[#020617]/70 text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-300">Product Title</label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="studio-input"
+                required
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-300">Niche</label>
+                <input
+                  type="text"
+                  value={niche}
+                  onChange={(e) => setNiche(e.target.value)}
+                  className="studio-input"
+                  required
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-300">Price (USD)</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={999}
+                  step={1}
+                  value={priceUsd}
+                  onChange={(e) => setPriceUsd(Number(e.target.value))}
+                  className="studio-input"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-300">
+                Target Audience
+              </label>
+              <input
+                type="text"
+                value={targetAudience}
+                onChange={(e) => setTargetAudience(e.target.value)}
+                className="studio-input"
+              />
+            </div>
+
+            <button type="submit" disabled={creating} className="studio-btn-primary w-full py-2.5">
+              {creating ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Generating Asset…
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4" />
+                  Generate Digital Product
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="studio-card p-4">
+            <h3 className="mb-3 text-sm font-semibold text-slate-200">
+              Product Vault ({products.length})
+            </h3>
+            {products.length === 0 ? (
+              <p className="text-xs text-slate-500">No digital products built yet.</p>
+            ) : (
+              <div className="max-h-60 space-y-2 overflow-y-auto pr-1">
+                {products.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setActiveProduct(p)}
+                    className={`w-full rounded-lg border p-2.5 text-left transition ${
+                      activeProduct?.id === p.id
+                        ? "border-emerald-500/60 bg-emerald-500/10"
+                        : "border-slate-800 bg-[#020617]/70 hover:border-slate-700"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-xs font-semibold text-slate-100">
+                        {p.title}
+                      </span>
+                      <span className="font-mono text-xs font-bold text-amber-400">
+                        ${p.price_usd}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-slate-400">
+                      {p.product_type} · {p.primary_filename}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right: Live Iframe Preview + Store Analyzer */}
+        <div className="space-y-5 xl:col-span-8">
+          {activeProduct ? (
+            <div className="studio-card overflow-hidden p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-100">{activeProduct.title}</h3>
+                  <p className="text-xs text-slate-400">
+                    {activeProduct.product_type.toUpperCase()} · {activeProduct.niche} · $
+                    {activeProduct.price_usd}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="inline-flex rounded-lg border border-slate-700 bg-[#020617] p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewMode("html")}
+                      className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                        previewMode === "html"
+                          ? "bg-emerald-500 text-slate-950"
+                          : "text-slate-300"
+                      }`}
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      Preview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewMode("raw")}
+                      className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                        previewMode === "raw"
+                          ? "bg-emerald-500 text-slate-950"
+                          : "text-slate-300"
+                      }`}
+                    >
+                      <Code2 className="h-3.5 w-3.5" />
+                      Source
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadTextFile(
+                        activeProduct.primary_filename,
+                        activeProduct.primary_content
+                      )
+                    }
+                    className="studio-btn-primary px-3 py-1.5 text-xs"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download {activeProduct.primary_filename}
+                  </button>
+                </div>
+              </div>
+
+              {previewMode === "html" ? (
+                <iframe
+                  title={activeProduct.title}
+                  sandbox="allow-scripts"
+                  srcDoc={activeProduct.preview_html}
+                  className="h-[420px] w-full rounded-xl border border-slate-800 bg-white"
+                />
+              ) : (
+                <pre className="h-[420px] overflow-auto rounded-xl border border-slate-800 bg-[#020617] p-4 font-mono text-xs text-emerald-200">
+                  {activeProduct.primary_content}
+                </pre>
+              )}
+
+              {activeProduct.outline_sections.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {activeProduct.outline_sections.map((sec, idx) => (
+                    <span
+                      key={idx}
+                      className="rounded-md border border-slate-800 bg-[#020617]/80 px-2.5 py-1 text-[11px] text-slate-300"
+                    >
+                      {idx + 1}. {sec}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="studio-card flex h-64 items-center justify-center p-6 text-center text-xs text-slate-500">
+              Generate a digital product on the left to inspect its live HTML preview & downloadable file.
+            </div>
+          )}
+
+          {/* Store Analyzer */}
+          <div className="studio-card space-y-4 p-5">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-amber-300">
+                <Store className="h-4 w-4" />
+                Digital Store & Funnel Analyzer
+              </h2>
+            </div>
+
+            <form onSubmit={handleAnalyzeStore} className="flex flex-col gap-3 sm:flex-row">
+              <input
+                type="text"
+                value={storeInput}
+                onChange={(e) => setStoreInput(e.target.value)}
+                placeholder="Store name or URL (e.g., gumroad.com/l/focus-system)"
+                className="studio-input flex-1"
+                required
+              />
+              <input
+                type="text"
+                value={storeNiche}
+                onChange={(e) => setStoreNiche(e.target.value)}
+                placeholder="Niche"
+                className="studio-input sm:w-52"
+              />
+              <button type="submit" disabled={analyzingStore} className="studio-btn-amber shrink-0">
+                {analyzingStore ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <TrendingUp className="h-4 w-4" />
+                )}
+                Analyze Store
+              </button>
+            </form>
+
+            {storeAnalysis && (
+              <div className="space-y-4 pt-1">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
+                    <p className="text-[11px] text-slate-400">Est. Monthly Visitors</p>
+                    <p className="mt-1 text-lg font-bold text-slate-100">
+                      {storeAnalysis.est_monthly_visitors.toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
+                    <p className="text-[11px] text-slate-400">Conversion Rate</p>
+                    <p className="mt-1 text-lg font-bold text-emerald-400">
+                      {storeAnalysis.est_conversion_rate_pct.toFixed(1)}%
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
+                    <p className="text-[11px] text-slate-400">Avg Order Value</p>
+                    <p className="mt-1 text-lg font-bold text-amber-400">
+                      ${storeAnalysis.avg_order_value_usd.toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
+                    <p className="text-[11px] text-slate-400">Est. Monthly Revenue</p>
+                    <p className="mt-1 text-lg font-bold text-emerald-400">
+                      ${storeAnalysis.est_monthly_revenue_usd.toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
+                    <h4 className="mb-2 text-xs font-semibold text-emerald-400">Top Funnel Hooks</h4>
+                    <ul className="space-y-1.5 text-xs text-slate-300">
+                      {storeAnalysis.top_funnel_hooks.map((h, i) => (
+                        <li key={i}>• {h}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
+                    <h4 className="mb-2 text-xs font-semibold text-amber-400">UGC Ad Angles</h4>
+                    <ul className="space-y-1.5 text-xs text-slate-300">
+                      {storeAnalysis.ugc_ad_angles.map((a, i) => (
+                        <li key={i}>• {a}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
+                    <h4 className="mb-2 text-xs font-semibold text-sky-400">Gaps to Exploit</h4>
+                    <ul className="space-y-1.5 text-xs text-slate-300">
+                      {storeAnalysis.gaps_to_exploit.map((g, i) => (
+                        <li key={i}>• {g}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

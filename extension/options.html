@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YEPP! Extension Options</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 540px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 22px;
+      height: fit-content;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 14px;
+    }
+    .header img { width: 36px; height: 36px; border-radius: 8px; }
+    h1 { margin: 0; font-size: 18px; color: #f8fafc; }
+    .sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .field { margin-bottom: 16px; }
+    label.title {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #f8fafc;
+    }
+    input[type="text"], input[type="url"] {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 9px 11px;
+      color: #f8fafc;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus { border-color: #10b981; }
+    .hint { font-size: 11.5px; color: #94a3b8; margin-top: 5px; }
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    button {
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #022c22;
+      border: none;
+      font-weight: 700;
+    }
+    #status {
+      margin-top: 12px;
+      font-size: 12.5px;
+      min-height: 18px;
+      color: #34d399;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="icons/48.png" alt="YEPP!" />
+      <div>
+        <h1>YEPP! Extension Settings</h1>
+        <div class="sub">Configure local YEPP! Studio URL, YouTube overlay behavior, and Zero-CTA enforcement.</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="title" for="server-url">YEPP! Local Server URL</label>
+      <input type="url" id="server-url" placeholder="http://127.0.0.1:8787" />
+      <div class="hint">Default: <code>http://127.0.0.1:8787</code> (launched via <code>python3 -m yepp</code>).</div>
+    </div>
+
+    <div class="field">
+      <label class="title" for="default-handle">Default Channel Handle (Optional)</label>
+      <input type="text" id="default-handle" placeholder="@influenzian" />
+      <div class="hint">Fallback handle when inspecting pages without an explicit @handle in the URL.</div>
+    </div>
+
+    <div class="toggle-row">
+      <div>
+        <div style="font-weight:600;font-size:13px;">Auto-inject YouTube Overlay</div>
+        <div class="hint">Show the collapsible YEPP! hygiene &amp; audit widget on watch and channel pages.</div>
+      </div>
+      <input type="checkbox" id="auto-inject" />
+    </div>
+
+    <div class="toggle-row">
+      <div>
+        <div style="font-weight:600;font-size:13px;">Strict Zero-CTA Mode</div>
+        <div class="hint">Flag any subscribe/like/bell/comment-bait wording as a compliance failure rather than a warning.</div>
+      </div>
+      <input type="checkbox" id="strict-zero-cta" />
+    </div>
+
+    <div class="actions">
+      <button type="button" class="primary" id="save-btn">Save Settings</button>
+      <button type="button" id="test-btn">Test Connection</button>
+      <button type="button" id="reset-btn">Reset Defaults</button>
+    </div>
+
+    <div id="status"></div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+/* YEPP! YouTube Overlay — Dark-Slate + Emerald/Amber Theme */
+
+#yepp-overlay-root {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483000;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  color: #e2e8f0;
+  font-size: 12px;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+#yepp-overlay-root *,
+#yepp-overlay-root *::before,
+#yepp-overlay-root *::after {
+  box-sizing: border-box;
+}
+
+.yepp-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #f8fafc;
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  border-radius: 9999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(16, 185, 129, 0.15);
+  font-weight: 600;
+  font-size: 12px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.yepp-pill-btn:hover {
+  transform: translateY(-1px);
+  border-color: #34d399;
+}
+
+.yepp-logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #0f172a;
+  border: 1.5px solid #10b981;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: -0.5px;
+}
+
+.yepp-logo-y {
+  color: #34d399;
+}
+
+.yepp-logo-bang {
+  color: #f59e0b;
+}
+
+.yepp-score-chip {
+  padding: 2px 7px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.yepp-score-pass {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.yepp-score-warn {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.yepp-score-fail {
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.yepp-panel {
+  width: 372px;
+  max-width: calc(100vw - 28px);
+  max-height: min(82vh, 680px);
+  display: flex;
+  flex-direction: column;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(16, 185, 129, 0.18);
+  overflow: hidden;
+}
+
+.yepp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border-bottom: 1px solid #1e293b;
+}
+
+.yepp-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.yepp-title-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.yepp-brand-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: #f8fafc;
+  letter-spacing: 0.2px;
+}
+
+.yepp-brand-sub {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.yepp-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.yepp-icon-btn {
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.yepp-icon-btn:hover {
+  background: #334155;
+  color: #ffffff;
+}
+
+.yepp-body {
+  padding: 10px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.yepp-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+
+.yepp-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.yepp-stat-box {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 6px 7px;
+}
+
+.yepp-stat-label {
+  font-size: 10px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.yepp-stat-val {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yepp-spark-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.yepp-sparkline {
+  width: 112px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.yepp-checks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.yepp-check-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.yepp-check-name {
+  font-weight: 600;
+  color: #e2e8f0;
+  font-size: 11.5px;
+}
+
+.yepp-check-detail {
+  font-size: 10.5px;
+  color: #94a3b8;
+  margin-top: 1px;
+}
+
+.yepp-btn-row {
+  display: flex;
+  gap: 6px;
+}
+
+.yepp-btn-primary {
+  flex: 1;
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  color: #022c22;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.yepp-btn-primary:hover {
+  filter: brightness(1.07);
+}
+
+.yepp-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.yepp-btn-secondary {
+  background: #1e293b;
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-weight: 600;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.yepp-btn-secondary:hover {
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.yepp-dim-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+}
+
+.yepp-dim-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.yepp-bar-track {
+  width: 100%;
+  height: 5px;
+  background: #0f172a;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.yepp-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+}
+
+.yepp-coach-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border-top: 1px solid #334155;
+  padding-top: 8px;
+}
+
+.yepp-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.yepp-chip {
+  background: #0f172a;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 9999px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.yepp-chip:hover {
+  border-color: #10b981;
+  color: #34d399;
+}
+
+.yepp-coach-form {
+  display: flex;
+  gap: 6px;
+}
+
+.yepp-coach-input {
+  flex: 1;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 11.5px;
+  outline: none;
+}
+
+.yepp-coach-input:focus {
+  border-color: #10b981;
+}
+
+.yepp-coach-reply {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 11px;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.yepp-muted {
+  color: #94a3b8;
+  font-size: 10.5px;
+}
+
+.yepp-offline-banner {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fde68a;
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 11px;
+}
+
+.yepp-hidden {
+  display: none !important;
+}
