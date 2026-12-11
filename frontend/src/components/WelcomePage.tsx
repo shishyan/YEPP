@@ -12,7 +12,6 @@ import {
   Film,
   Layers,
   Package,
-  PanelLeftOpen,
   ShieldCheck,
   Sparkles,
   Tv,
@@ -24,7 +23,6 @@ import type { StudioTab } from "../types";
 interface WelcomePageProps {
   onNavigateTab: (tab: StudioTab) => void;
   onRemixToVideo: (topic: string) => void;
-  onToggleSidebar: () => void;
 }
 
 type ShowcaseMode = "shield" | "pipeline" | "revenue";
@@ -32,7 +30,6 @@ type ShowcaseMode = "shield" | "pipeline" | "revenue";
 export const WelcomePage: React.FC<WelcomePageProps> = ({
   onNavigateTab,
   onRemixToVideo,
-  onToggleSidebar,
 }) => {
   const [heroTopic, setHeroTopic] = useState("Why 90% of AI Workflows Fail Without Human Review");
   const [showcase, setShowcase] = useState<ShowcaseMode>("shield");
@@ -109,14 +106,6 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
               >
                 <Tv className="h-4 w-4 text-amber-600" />
                 Open YouTube Critique Lab
-              </button>
-              <button
-                type="button"
-                onClick={onToggleSidebar}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-teal-700 transition hover:bg-teal-50"
-              >
-                <PanelLeftOpen className="h-4 w-4" />
-                Show Quick Sidebar
               </button>
             </div>
 
