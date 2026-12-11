@@ -3,6 +3,8 @@ import {
   Activity,
   BarChart2,
   Calculator,
+  ChevronDown,
+  ChevronUp,
   Compass,
   DollarSign,
   Eye,
@@ -18,21 +20,192 @@ import {
 } from "lucide-react";
 import { api } from "../api";
 import type { FacelessChannelEntry, OutlierEntry, TrendResponse } from "../types";
+import { FlowSection, SectionFlowBar, SectionNavFooter } from "./SectionFlowBar";
 
 interface ResearchHubProps {
   onRemixToVideo: (topic: string) => void;
 }
 
-type ResearchSubTab = "faceless" | "outliers" | "trends";
+type ResearchSubTab = "channels" | "outliers" | "trends";
 
 const QUICK_NICHE_CHIPS = [
   "All",
   "Money & Finance",
   "AI & Tech Workflows",
+  "Tech & Creator Gear",
   "Stoic Philosophy",
   "Space & Deep Science",
   "Whiteboard Explainers",
+  "Podcasts & Interviews",
 ] as const;
+
+const CHANNEL_TYPE_CHIPS = [
+  { label: "All Types", value: "" },
+  { label: "On-Camera Educator", value: "On-Camera" },
+  { label: "Video Podcast", value: "Podcast" },
+  { label: "Tech & Shopping", value: "Tech & Shopping" },
+  { label: "Whiteboard", value: "Whiteboard" },
+  { label: "Documentary", value: "Documentary" },
+  { label: "Faceless 2D", value: "Faceless 2D" },
+] as const;
+
+// Supplementary benchmarks across On-Camera, Podcasts, Tech & Shopping Affiliates, and Documentary formats
+const ALL_CHANNEL_TYPE_BENCHMARKS: FacelessChannelEntry[] = [
+  {
+    id: "all_oncam_01",
+    handle: "@CalibratedSystems",
+    name: "Calibrated Systems",
+    niche: "AI & Tech Workflows",
+    format_type: "On-Camera Educator",
+    subscribers: 340000,
+    uploads_per_week: 1.5,
+    avg_duration_min: 18.4,
+    monthly_views: 1950000,
+    niche_rpm_usd: 15.2,
+    est_monthly_revenue_usd: 29640,
+    has_digital_product_funnel: true,
+    has_instagram_repurpose: true,
+    ypp_safety_score: 97.5,
+    sample_hook: "I rebuilt my entire research pipeline on camera in 22 minutes",
+  },
+  {
+    id: "all_oncam_02",
+    handle: "@DeepFocusStudio",
+    name: "Deep Focus Studio",
+    niche: "Money & Finance",
+    format_type: "On-Camera Educator",
+    subscribers: 510000,
+    uploads_per_week: 2.0,
+    avg_duration_min: 15.2,
+    monthly_views: 2800000,
+    niche_rpm_usd: 17.8,
+    est_monthly_revenue_usd: 49840,
+    has_digital_product_funnel: true,
+    has_instagram_repurpose: true,
+    ypp_safety_score: 98.0,
+    sample_hook: "Why high earners still fail the 5-year liquidity test",
+  },
+  {
+    id: "all_pod_01",
+    handle: "@FoundersTablePod",
+    name: "Founders Table Podcast",
+    niche: "Podcasts & Interviews",
+    format_type: "Video Podcast",
+    subscribers: 290000,
+    uploads_per_week: 2.0,
+    avg_duration_min: 54.0,
+    monthly_views: 1620000,
+    niche_rpm_usd: 13.4,
+    est_monthly_revenue_usd: 21708,
+    has_digital_product_funnel: true,
+    has_instagram_repurpose: true,
+    ypp_safety_score: 94.5,
+    sample_hook: "Why small niche software beats venture-backed giants in 2026",
+  },
+  {
+    id: "all_pod_02",
+    handle: "@SignalAndNoiseShow",
+    name: "Signal & Noise Show",
+    niche: "Podcasts & Interviews",
+    format_type: "Video Podcast",
+    subscribers: 145000,
+    uploads_per_week: 1.5,
+    avg_duration_min: 42.5,
+    monthly_views: 890000,
+    niche_rpm_usd: 11.9,
+    est_monthly_revenue_usd: 10591,
+    has_digital_product_funnel: false,
+    has_instagram_repurpose: true,
+    ypp_safety_score: 93.0,
+    sample_hook: "The exact 3-camera setup & Shorts clipping loop we run weekly",
+  },
+  {
+    id: "all_shop_01",
+    handle: "@DeskLabReviews",
+    name: "DeskLab Reviews",
+    niche: "Tech & Creator Gear",
+    format_type: "Tech & Shopping Affiliate",
+    subscribers: 465000,
+    uploads_per_week: 2.5,
+    avg_duration_min: 11.8,
+    monthly_views: 3100000,
+    niche_rpm_usd: 11.6,
+    est_monthly_revenue_usd: 35960,
+    has_digital_product_funnel: true,
+    has_instagram_repurpose: true,
+    ypp_safety_score: 96.5,
+    sample_hook: "6 months testing 9 creator mics — only 2 passed blind audio",
+  },
+  {
+    id: "all_shop_02",
+    handle: "@WorkflowHardware",
+    name: "Workflow Hardware",
+    niche: "Tech & Creator Gear",
+    format_type: "Tech & Shopping Affiliate",
+    subscribers: 178000,
+    uploads_per_week: 2.0,
+    avg_duration_min: 10.4,
+    monthly_views: 1120000,
+    niche_rpm_usd: 10.8,
+    est_monthly_revenue_usd: 12096,
+    has_digital_product_funnel: false,
+    has_instagram_repurpose: true,
+    ypp_safety_score: 95.0,
+    sample_hook: "Under-$400 local AI workstation tested on real 4K timelines",
+  },
+  {
+    id: "all_doc_01",
+    handle: "@IndustrialArchive",
+    name: "Industrial Archive",
+    niche: "Space & Deep Science",
+    format_type: "Documentary Essay",
+    subscribers: 820000,
+    uploads_per_week: 1.0,
+    avg_duration_min: 26.5,
+    monthly_views: 4450000,
+    niche_rpm_usd: 9.8,
+    est_monthly_revenue_usd: 43610,
+    has_digital_product_funnel: false,
+    has_instagram_repurpose: true,
+    ypp_safety_score: 96.0,
+    sample_hook: "How one semiconductor bottleneck reshaped global supply chains",
+  },
+  {
+    id: "all_doc_02",
+    handle: "@VeritasTimeline",
+    name: "Veritas Timeline",
+    niche: "Stoic Philosophy",
+    format_type: "Documentary Essay",
+    subscribers: 390000,
+    uploads_per_week: 1.5,
+    avg_duration_min: 19.8,
+    monthly_views: 2150000,
+    niche_rpm_usd: 8.9,
+    est_monthly_revenue_usd: 19135,
+    has_digital_product_funnel: true,
+    has_instagram_repurpose: false,
+    ypp_safety_score: 94.0,
+    sample_hook: "Inside the forgotten letters that shaped Stoic decision-making",
+  },
+];
+
+function matchesFormatFilter(formatType: string, filter: string): boolean {
+  const f = filter.trim().toLowerCase();
+  if (!f || f === "all") return true;
+  const ft = formatType.toLowerCase();
+  if (f === "faceless 2d") {
+    return (
+      ft.includes("paper-cut") ||
+      ft.includes("slate") ||
+      ft.includes("diorama") ||
+      ft.includes("multi-scene") ||
+      ft.includes("noir") ||
+      ft.includes("single scene") ||
+      ft.includes("faceless")
+    );
+  }
+  return ft.includes(f);
+}
 
 const TREND_SERIES_COLORS = [
   { stroke: "#0d9488", pill: "border-teal-300 bg-teal-50 text-teal-800", dot: "bg-teal-600", text: "text-teal-700", gradId: "trendAreaGrad0" },
@@ -50,8 +223,8 @@ const TREND_PRESETS: Array<{ label: string; queries: string[] }> = [
     queries: ["AI Agents", "Space & Deep Science", "Whiteboard Explainers"],
   },
   {
-    label: "Mindset vs Wealth: Dopamine Detox vs Index Investing",
-    queries: ["Dopamine Detox", "Index Investing", "Morning Habits"],
+    label: "All Formats: Video Podcasts vs Tech Reviews vs Finance",
+    queries: ["Video Podcast Setup", "YouTube Shopping Affiliate", "Index Investing"],
   },
 ];
 
@@ -62,22 +235,24 @@ function fmtCompact(n: number): string {
 }
 
 export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
-  const [subTab, setSubTab] = useState<ResearchSubTab>("faceless");
+  const [subTab, setSubTab] = useState<ResearchSubTab>("channels");
 
-  // Faceless Finder
-  const [facelessQ, setFacelessQ] = useState("");
-  const [facelessNiche, setFacelessNiche] = useState("");
-  const [facelessFormat, setFacelessFormat] = useState("");
+  // Channel & Niche Finder
+  const [channelQ, setChannelQ] = useState("");
+  const [channelNiche, setChannelNiche] = useState("");
+  const [channelFormat, setChannelFormat] = useState("");
   const [minSubs, setMinSubs] = useState<string>("0");
   const [channels, setChannels] = useState<FacelessChannelEntry[]>([]);
-  const [loadingFaceless, setLoadingFaceless] = useState(false);
+  const [loadingChannels, setLoadingChannels] = useState(false);
   const [hoveredNicheRow, setHoveredNicheRow] = useState<string | null>(null);
 
-  // RPM Revenue Estimator
+  // Collapsible RPM & Multi-Rail Revenue Estimator (collapsed by default to avoid vertical bloat)
+  const [showEstimator, setShowEstimator] = useState(false);
   const [estMonthlyViews, setEstMonthlyViews] = useState(250000);
-  const [estRpmUsd, setEstRpmUsd] = useState(8.5);
+  const [estRpmUsd, setEstRpmUsd] = useState(9.5);
   const [estProductConvPct, setEstProductConvPct] = useState(0.4);
   const [estProductPrice, setEstProductPrice] = useState(29);
+  const [estAffiliateRpmUsd, setEstAffiliateRpmUsd] = useState(3.5);
 
   // Outlier Finder
   const [outlierQ, setOutlierQ] = useState("");
@@ -95,30 +270,64 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
 
   const [error, setError] = useState<string | null>(null);
 
-  const loadFaceless = async (overrides?: {
+  const loadChannels = async (overrides?: {
     q?: string;
     niche?: string;
     format?: string;
     min_subs?: string;
   }) => {
-    setLoadingFaceless(true);
+    setLoadingChannels(true);
     setError(null);
-    const qVal = (overrides?.q ?? facelessQ).trim();
-    const nicheVal = (overrides?.niche ?? facelessNiche).trim();
-    const formatVal = (overrides?.format ?? facelessFormat).trim();
+    const qVal = (overrides?.q ?? channelQ).trim();
+    const nicheVal = (overrides?.niche ?? channelNiche).trim();
+    const formatVal = (overrides?.format ?? channelFormat).trim();
     const minSubsVal = overrides?.min_subs ?? minSubs;
+    const minSubsNum = minSubsVal ? Number(minSubsVal) : 0;
+
     try {
-      const res = await api.findFacelessChannels({
+      const apiPromise = api.findFacelessChannels({
         q: qVal,
         niche: nicheVal,
-        format: formatVal,
-        min_subs: minSubsVal ? Number(minSubsVal) : undefined,
+        format: formatVal === "Faceless 2D" ? "" : formatVal,
+        min_subs: minSubsNum || undefined,
       });
-      setChannels(res);
+
+      const apiRes = await apiPromise;
+
+      // Filter supplementary all-format benchmark channels using the same criteria
+      const extraMatches = ALL_CHANNEL_TYPE_BENCHMARKS.filter((ch) => {
+        if (nicheVal && nicheVal.toLowerCase() !== "all") {
+          if (!ch.niche.toLowerCase().includes(nicheVal.toLowerCase())) return false;
+        }
+        if (minSubsNum > 0 && ch.subscribers < minSubsNum) return false;
+        if (!matchesFormatFilter(ch.format_type, formatVal)) return false;
+        if (qVal) {
+          const ql = qVal.toLowerCase();
+          if (
+            !ch.name.toLowerCase().includes(ql) &&
+            !ch.handle.toLowerCase().includes(ql) &&
+            !ch.niche.toLowerCase().includes(ql) &&
+            !ch.format_type.toLowerCase().includes(ql) &&
+            !ch.sample_hook.toLowerCase().includes(ql)
+          ) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      const filteredApi = apiRes.filter((ch) => matchesFormatFilter(ch.format_type, formatVal));
+      const seenHandles = new Set(filteredApi.map((c) => c.handle.toLowerCase()));
+      const merged = [
+        ...filteredApi,
+        ...extraMatches.filter((c) => !seenHandles.has(c.handle.toLowerCase())),
+      ].sort((a, b) => b.monthly_views - a.monthly_views);
+
+      setChannels(merged);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load faceless channels.");
+      setError(err instanceof Error ? err.message : "Failed to load channels.");
     } finally {
-      setLoadingFaceless(false);
+      setLoadingChannels(false);
     }
   };
 
@@ -200,7 +409,7 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
   };
 
   useEffect(() => {
-    void loadFaceless();
+    void loadChannels();
     void loadOutliers();
     void loadTrendQueries(["AI Workflow Automation"]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -209,9 +418,32 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
   const estAdRevenue = (estMonthlyViews / 1000) * estRpmUsd;
   const estDigitalProductRevenue =
     estMonthlyViews * (estProductConvPct / 100) * estProductPrice;
-  const estTotalMonthly = estAdRevenue + estDigitalProductRevenue;
+  const estAffiliateRevenue = (estMonthlyViews / 1000) * estAffiliateRpmUsd;
+  const estTotalMonthly =
+    estAdRevenue + estDigitalProductRevenue + estAffiliateRevenue;
 
-  // Faceless Niche Aggregation for Horizontal Bar Chart (SVG)
+  const researchSections: FlowSection[] = useMemo(
+    () => [
+      {
+        id: "channels",
+        label: "Channel & Niche Finder",
+        badge: channels.length > 0 ? String(channels.length) : undefined,
+      },
+      {
+        id: "outliers",
+        label: "Outlier Finder",
+        badge: outliers.length > 0 ? String(outliers.length) : undefined,
+      },
+      {
+        id: "trends",
+        label: "Trend Finder",
+        badge: trendSeries.length > 0 ? `${trendSeries.length}/3` : undefined,
+      },
+    ],
+    [channels.length, outliers.length, trendSeries.length]
+  );
+
+  // Channel Niche Aggregation for Horizontal Bar Chart (SVG)
   const nicheAggChart = useMemo(() => {
     if (channels.length === 0) return null;
     const grouped = new Map<
@@ -264,7 +496,6 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
     };
   }, [channels]);
 
-  // Outlier max multiplier for proportional comparison bars
   const maxOutlierMultiplier = useMemo(() => {
     if (outliers.length === 0) return 10;
     return Math.max(10, ...outliers.map((o) => o.outlier_multiplier));
@@ -350,57 +581,46 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
   const activeTrendDetail = trendSeries[selectedTrendIdx] ?? trendSeries[0] ?? null;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            Research &amp; Discovery Hub
-          </h1>
-          <p className="text-sm text-slate-600">
-            Benchmark winning faceless channels, spot 5x+ viral outliers, and validate rising niches before producing.
-          </p>
-        </div>
-
-        {/* Sub-tabs */}
-        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
-          <button
-            type="button"
-            onClick={() => setSubTab("faceless")}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              subTab === "faceless"
-                ? "bg-teal-600 text-white shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <Compass className="h-3.5 w-3.5" />
-            Faceless Finder
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab("outliers")}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              subTab === "outliers"
-                ? "bg-teal-600 text-white shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <Flame className="h-3.5 w-3.5" />
-            Outlier Finder
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab("trends")}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              subTab === "trends"
-                ? "bg-teal-600 text-white shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <TrendingUp className="h-3.5 w-3.5" />
-            Trend Finder
-          </button>
-        </div>
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          Research &amp; Discovery Hub
+        </h1>
+        <p className="text-sm text-slate-600">
+          Benchmark winning YouTube channels across all formats &mdash; On-Camera Educators, Video Podcasts, Tech &amp; Shopping Affiliates, Whiteboard, Documentary &amp; Faceless 2D &mdash; spot 5x+ outliers, and validate rising trends.
+        </p>
       </div>
+
+      {/* 3-Section Flow Bar */}
+      <SectionFlowBar
+        sections={researchSections}
+        activeId={subTab}
+        onChange={(id) => setSubTab(id as ResearchSubTab)}
+        rightSlot={
+          subTab === "channels" ? (
+            <button
+              type="button"
+              onClick={() => setShowEstimator((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                showEstimator
+                  ? "border-amber-300 bg-amber-50 text-amber-800"
+                  : "border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-300 hover:bg-amber-50/70 hover:text-amber-800"
+              }`}
+            >
+              <Calculator className="h-3.5 w-3.5 text-amber-600" />
+              {showEstimator ? "Hide Revenue Estimator" : "Show Revenue Estimator"}
+              <span className="font-mono text-[11px] font-bold text-teal-700">
+                ${Math.round(estTotalMonthly).toLocaleString()}/mo
+              </span>
+              {showEstimator ? (
+                <ChevronUp className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" />
+              )}
+            </button>
+          ) : undefined
+        }
+      />
 
       {error && (
         <div className="rounded-xl border border-rose-300 bg-rose-50/70 px-4 py-2.5 text-xs font-medium text-rose-800">
@@ -408,114 +628,170 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
         </div>
       )}
 
-      {/* SUB-TAB 1: FACELESS FINDER */}
-      {subTab === "faceless" && (
+      {/* SUB-TAB 1: CHANNEL & NICHE FINDER */}
+      {subTab === "channels" && (
         <div className="space-y-5">
-          {/* Filters + RPM Estimator */}
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void loadFaceless();
-              }}
-              className="studio-card space-y-3 p-4 xl:col-span-7"
-            >
+          {/* Discovery Filters (Clean Full-Width without vertical Estimator bloat) */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void loadChannels();
+            }}
+            className="studio-card space-y-3 p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <Search className="h-4 w-4 text-teal-600" />
-                Channel Discovery Filters
+                <Compass className="h-4 w-4 text-teal-600" />
+                Channel &amp; Niche Discovery Filters
               </h2>
+              <button
+                type="button"
+                onClick={() => setShowEstimator((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                  showEstimator
+                    ? "border-amber-300 bg-amber-50 text-amber-800"
+                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-300 hover:bg-amber-50/70 hover:text-amber-800"
+                }`}
+              >
+                <Calculator className="h-3.5 w-3.5 text-amber-600" />
+                {showEstimator ? "Hide Revenue Estimator" : "Show Revenue Estimator"}
+                {showEstimator ? (
+                  <ChevronUp className="h-3.5 w-3.5" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </div>
 
-              {/* Quick-Filter Niche Chips */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                {QUICK_NICHE_CHIPS.map((chip) => {
-                  const targetNiche = chip === "All" ? "" : chip;
-                  const active =
-                    chip === "All"
-                      ? facelessNiche.trim() === ""
-                      : facelessNiche.trim().toLowerCase() === chip.toLowerCase();
-                  return (
-                    <button
-                      key={chip}
-                      type="button"
-                      onClick={() => {
-                        setFacelessNiche(targetNiche);
-                        void loadFaceless({ niche: targetNiche });
-                      }}
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
-                        active
-                          ? "border-teal-600 bg-teal-50/80 text-teal-800"
-                          : "border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-500/50 hover:text-teal-700"
-                      }`}
-                    >
-                      {chip}
-                    </button>
-                  );
-                })}
-              </div>
+            {/* Channel Type / Format Quick Chips */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-medium text-slate-500">Channel Type:</span>
+              {CHANNEL_TYPE_CHIPS.map((ct) => {
+                const active = channelFormat.trim().toLowerCase() === ct.value.toLowerCase();
+                return (
+                  <button
+                    key={ct.label}
+                    type="button"
+                    onClick={() => {
+                      setChannelFormat(ct.value);
+                      void loadChannels({ format: ct.value });
+                    }}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                      active
+                        ? "border-amber-500 bg-amber-50 text-amber-800"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 hover:text-amber-800"
+                    }`}
+                  >
+                    {ct.label}
+                  </button>
+                );
+              })}
+            </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <input
-                  type="text"
-                  value={facelessQ}
-                  onChange={(e) => setFacelessQ(e.target.value)}
-                  placeholder="Keyword (e.g., AI, Stoicism, Finance)"
-                  className="studio-input"
-                />
-                <input
-                  type="text"
-                  value={facelessNiche}
-                  onChange={(e) => setFacelessNiche(e.target.value)}
-                  placeholder="Niche filter"
-                  className="studio-input"
-                />
-                <input
-                  type="text"
-                  value={facelessFormat}
-                  onChange={(e) => setFacelessFormat(e.target.value)}
-                  placeholder="Format (e.g., Whiteboard, Paper Cut)"
-                  className="studio-input"
-                />
-                <select
-                  value={minSubs}
-                  onChange={(e) => setMinSubs(e.target.value)}
-                  className="studio-input"
-                >
-                  <option value="0">Any Subscriber Size</option>
-                  <option value="10000">10K+ Subscribers</option>
-                  <option value="50000">50K+ Subscribers</option>
-                  <option value="100000">100K+ Subscribers</option>
-                  <option value="500000">500K+ Subscribers</option>
-                </select>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-slate-600">
-                  Showing <span className="font-semibold text-slate-900">{channels.length}</span> matching channels
-                </span>
-                <button type="submit" disabled={loadingFaceless} className="studio-btn-primary">
-                  {loadingFaceless ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Search className="h-4 w-4" />
-                  )}
-                  Filter Channels
-                </button>
-              </div>
-            </form>
+            {/* Quick-Filter Niche Chips */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-medium text-slate-500">Niche:</span>
+              {QUICK_NICHE_CHIPS.map((chip) => {
+                const targetNiche = chip === "All" ? "" : chip;
+                const active =
+                  chip === "All"
+                    ? channelNiche.trim() === ""
+                    : channelNiche.trim().toLowerCase() === chip.toLowerCase();
+                return (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => {
+                      setChannelNiche(targetNiche);
+                      void loadChannels({ niche: targetNiche });
+                    }}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                      active
+                        ? "border-teal-600 bg-teal-50/80 text-teal-800"
+                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-500/50 hover:text-teal-700"
+                    }`}
+                  >
+                    {chip}
+                  </button>
+                );
+              })}
+            </div>
 
-            {/* Interactive RPM Revenue Estimator */}
-            <div className="studio-card space-y-3 border-amber-200 p-4 xl:col-span-5">
-              <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 text-sm font-semibold text-amber-800">
-                  <Calculator className="h-4 w-4 text-amber-600" />
-                  RPM + Digital Funnel Estimator
-                </h2>
-                <span className="font-mono text-base font-bold text-teal-700">
-                  ${Math.round(estTotalMonthly).toLocaleString()}/mo
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <input
+                type="text"
+                value={channelQ}
+                onChange={(e) => setChannelQ(e.target.value)}
+                placeholder="Keyword (AI, Podcasts, Gear...)"
+                className="studio-input"
+              />
+              <input
+                type="text"
+                value={channelNiche}
+                onChange={(e) => setChannelNiche(e.target.value)}
+                placeholder="Niche filter"
+                className="studio-input"
+              />
+              <input
+                type="text"
+                value={channelFormat}
+                onChange={(e) => setChannelFormat(e.target.value)}
+                placeholder="Format (On-Camera, Podcast, Whiteboard...)"
+                className="studio-input"
+              />
+              <select
+                value={minSubs}
+                onChange={(e) => setMinSubs(e.target.value)}
+                className="studio-input"
+              >
+                <option value="0">Any Subscriber Size</option>
+                <option value="10000">10K+ Subscribers</option>
+                <option value="50000">50K+ Subscribers</option>
+                <option value="100000">100K+ Subscribers</option>
+                <option value="500000">500K+ Subscribers</option>
+              </select>
+              <button type="submit" disabled={loadingChannels} className="studio-btn-primary">
+                {loadingChannels ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Search className="h-4 w-4" />
+                )}
+                Filter ({channels.length})
+              </button>
+            </div>
+          </form>
+
+          {/* Collapsible RPM & Multi-Rail Revenue Estimator Drawer */}
+          {showEstimator && (
+            <div className="studio-card space-y-3 border-amber-200 bg-amber-50/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <label className="mb-1 block text-slate-600">
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+                    <Calculator className="h-4 w-4 text-amber-600" />
+                    RPM &amp; Multi-Rail Revenue Estimator
+                  </h2>
+                  <p className="text-xs text-slate-600">
+                    Model AdSense + Digital Products + YouTube Shopping Affiliate / Sponsorship rails across any channel format.
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-lg font-bold text-teal-700">
+                    ${Math.round(estTotalMonthly).toLocaleString()}/mo
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowEstimator(false)}
+                    className="rounded-lg border border-slate-200 bg-white p-1 text-slate-500 hover:text-slate-800"
+                    aria-label="Close Revenue Estimator"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 lg:grid-cols-5">
+                <div>
+                  <label className="mb-1 block text-slate-700">
                     Monthly Views ({fmtCompact(estMonthlyViews)})
                   </label>
                   <input
@@ -529,7 +805,7 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-slate-600">
+                  <label className="mb-1 block text-slate-700">
                     AdSense RPM (${estRpmUsd.toFixed(1)})
                   </label>
                   <input
@@ -543,7 +819,7 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-slate-600">
+                  <label className="mb-1 block text-slate-700">
                     Product Conv ({estProductConvPct.toFixed(2)}%)
                   </label>
                   <input
@@ -557,7 +833,7 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-slate-600">
+                  <label className="mb-1 block text-slate-700">
                     Product Price (${estProductPrice})
                   </label>
                   <input
@@ -570,13 +846,44 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                     className="w-full accent-amber-500"
                   />
                 </div>
+                <div>
+                  <label className="mb-1 block text-slate-700">
+                    Shopping &amp; Sponsor (${estAffiliateRpmUsd.toFixed(1)}/1K)
+                  </label>
+                  <input
+                    type="range"
+                    min={0}
+                    max={20}
+                    step={0.5}
+                    value={estAffiliateRpmUsd}
+                    onChange={(e) => setEstAffiliateRpmUsd(Number(e.target.value))}
+                    className="w-full accent-teal-600"
+                  />
+                </div>
               </div>
-              <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-medium text-slate-700">
-                <span>AdSense: ${Math.round(estAdRevenue).toLocaleString()}</span>
-                <span>Digital Products: ${Math.round(estDigitalProductRevenue).toLocaleString()}</span>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700">
+                <span>
+                  AdSense:{" "}
+                  <strong className="font-mono text-slate-900">
+                    ${Math.round(estAdRevenue).toLocaleString()}
+                  </strong>
+                </span>
+                <span>
+                  Digital Products:{" "}
+                  <strong className="font-mono text-slate-900">
+                    ${Math.round(estDigitalProductRevenue).toLocaleString()}
+                  </strong>
+                </span>
+                <span>
+                  Shopping &amp; Sponsors:{" "}
+                  <strong className="font-mono text-teal-700">
+                    ${Math.round(estAffiliateRevenue).toLocaleString()}
+                  </strong>
+                </span>
               </div>
             </div>
-          </div>
+          )}
 
           {/* Niche RPM & Revenue Horizontal Bar Chart (SVG) */}
           {nicheAggChart && (
@@ -588,7 +895,7 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                     Niche RPM &amp; Est. Monthly Revenue Breakdown
                   </h2>
                   <p className="text-xs text-slate-600">
-                    Aggregated across {channels.length} filtered faceless channels (click a niche bar to filter).
+                    Aggregated across {channels.length} filtered YouTube channels (click a niche bar to filter).
                   </p>
                 </div>
                 <div className="flex items-center gap-4 text-[11px] text-slate-700">
@@ -626,8 +933,8 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                         onMouseEnter={() => setHoveredNicheRow(row.niche)}
                         onMouseLeave={() => setHoveredNicheRow(null)}
                         onClick={() => {
-                          setFacelessNiche(row.niche);
-                          void loadFaceless({ niche: row.niche });
+                          setChannelNiche(row.niche);
+                          void loadChannels({ niche: row.niche });
                         }}
                         className="cursor-pointer"
                       >
@@ -650,7 +957,6 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                           {row.niche} ({row.count})
                         </text>
 
-                        {/* Revenue Track + Bar */}
                         <rect
                           x={nicheAggChart.labelW}
                           y={yBase + 2}
@@ -669,7 +975,6 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                           fillOpacity={isHovered ? 1 : 0.88}
                         />
 
-                        {/* RPM Track + Bar */}
                         <rect
                           x={nicheAggChart.labelW}
                           y={yBase + 15}
@@ -688,7 +993,6 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                           fillOpacity={isHovered ? 1 : 0.85}
                         />
 
-                        {/* Right Metric Readout */}
                         <text
                           x={nicheAggChart.labelW + nicheAggChart.barAreaW + 10}
                           y={yBase + 11}
@@ -734,7 +1038,10 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                       </p>
                     </div>
                     <span className="rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                      YPP {ch.ypp_safety_score.toFixed(1)}/10
+                      YPP{" "}
+                      {ch.ypp_safety_score > 10
+                        ? `${ch.ypp_safety_score.toFixed(0)}/100`
+                        : `${ch.ypp_safety_score.toFixed(1)}/10`}
                     </span>
                   </div>
 
@@ -783,7 +1090,7 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                     )}
                     {ch.has_instagram_repurpose && (
                       <span className="rounded border border-sky-200 bg-sky-50/70 px-2 py-0.5 font-medium text-sky-700">
-                        IG Repurpose
+                        Shorts / IG Repurpose
                       </span>
                     )}
                   </div>
@@ -793,6 +1100,7 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                       onClick={() => {
                         setEstMonthlyViews(ch.monthly_views);
                         setEstRpmUsd(ch.niche_rpm_usd);
+                        setShowEstimator(true);
                       }}
                       className="text-xs font-medium text-slate-600 transition hover:text-teal-700"
                     >
@@ -811,6 +1119,12 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
               </div>
             ))}
           </div>
+
+          {channels.length === 0 && !loadingChannels && (
+            <div className="studio-card p-8 text-center text-xs text-slate-600">
+              No channels matched those filters. Clear the Channel Type or Niche chip to view all benchmarks.
+            </div>
+          )}
         </div>
       )}
 
@@ -828,7 +1142,7 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
               type="text"
               value={outlierQ}
               onChange={(e) => setOutlierQ(e.target.value)}
-              placeholder="Search viral topics or hook patterns..."
+              placeholder="Search viral topics or hook patterns across any format..."
               className="studio-input flex-1"
             />
             <input
@@ -888,7 +1202,6 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                       </div>
                     </div>
 
-                    {/* Dual-Bar Multiplier vs. Median Comparison Visual */}
                     <div className="mt-3 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="text-slate-600">Channel Median Baseline (1.0x)</span>
@@ -1001,7 +1314,6 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
               </div>
             </form>
 
-            {/* Preset Comparison Chips */}
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[11px] font-medium text-slate-500">Presets:</span>
               {TREND_PRESETS.map((preset) => (
@@ -1017,7 +1329,6 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
               ))}
             </div>
 
-            {/* Active Compared Queries & Legend Toggles */}
             {trendSeries.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3">
                 <span className="text-[11px] font-medium text-slate-600">
@@ -1127,7 +1438,6 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                     <p className="text-xs font-medium text-teal-700">{activeTrendDetail.verdict}</p>
                   </div>
 
-                  {/* Interactive Hover Readout of All Visible Series */}
                   {hoveredMonthIdx !== null &&
                   multiChartGeometry?.xColumns[hoveredMonthIdx] ? (
                     <div className="flex flex-wrap items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs">
@@ -1181,7 +1491,6 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                         ))}
                       </defs>
 
-                      {/* Horizontal grid lines */}
                       {[0, 25, 50, 75, 100].map((tick) => {
                         const y =
                           multiChartGeometry.padY +
@@ -1210,7 +1519,6 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                         );
                       })}
 
-                      {/* Hover Vertical Crosshair */}
                       {hoveredMonthIdx !== null &&
                         multiChartGeometry.xColumns[hoveredMonthIdx] && (
                           <line
@@ -1224,7 +1532,6 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                           />
                         )}
 
-                      {/* Area + Line Paths for Visible Series */}
                       {multiChartGeometry.seriesLines
                         .filter((s) => s.visible)
                         .map((s) => (
@@ -1252,7 +1559,6 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                           </g>
                         ))}
 
-                      {/* X-Axis Labels & Full-Height Column Hit Targets */}
                       {multiChartGeometry.xColumns.map((col) => (
                         <g
                           key={col.month}
@@ -1349,6 +1655,13 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
           )}
         </div>
       )}
+
+      {/* Bottom Flow Navigation */}
+      <SectionNavFooter
+        sections={researchSections}
+        activeId={subTab}
+        onChange={(id) => setSubTab(id as ResearchSubTab)}
+      />
     </div>
   );
 };

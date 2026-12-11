@@ -13,9 +13,15 @@ import {
   Tv,
   Zap,
 } from "lucide-react";
-import type { StudioTab } from "../types";
+import {
+  CREATOR_ARCHETYPES,
+  type CreatorArchetype,
+  type StudioTab,
+} from "../types";
+import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
 
 interface YouTubeLensProps {
+  archetype: CreatorArchetype;
   onNavigateTab: (tab: StudioTab) => void;
   onRemixToVideo: (topic: string) => void;
 }
@@ -56,19 +62,40 @@ const COMPETITOR_BENCHMARKS = [
   },
 ];
 
+const LENS_SECTIONS: FlowSection[] = [
+  { id: "policy", label: "2026 Policy Check" },
+  { id: "packaging", label: "Packaging & Home Feed" },
+  { id: "retention", label: "Hook & Retention" },
+  { id: "verdict", label: "Human Reviewer Verdict" },
+];
+
 export const YouTubeLens: React.FC<YouTubeLensProps> = ({
+  archetype,
   onNavigateTab,
   onRemixToVideo,
 }) => {
-  const [titleText, setTitleText] = useState("Why 90% of Faceless Channels Fail YPP Review");
+  const [section, setSection] = useState<string>("policy");
+  const [titleText, setTitleText] = useState("Why 90% of Creators Fail YPP Review");
   const [thumbWords, setThumbWords] = useState("YPP TRAP EXPOSED");
   const [scriptSample, setScriptSample] = useState(
-    "Most faceless channels lose monetization before month three — not because they used AI, but because every video looks identical in the Swap Test. Here is the exact 4-step structure human YPP reviewers actually check."
+    "Most channels lose monetization before month three — not because of format, but because uploads look templated under YouTube's Inauthentic Content rule. Here is what a human YPP reviewer actually checks."
   );
+
+  // 2025-2027 Universal Policy Controls
   const [avgSceneSec, setAvgSceneSec] = useState<number>(6.5);
   const [topVideoSharePct, setTopVideoSharePct] = useState<number>(28);
   const [syntheticDisclosed, setSyntheticDisclosed] = useState<boolean>(true);
   const [editorialVoiceOriginal, setEditorialVoiceOriginal] = useState<boolean>(true);
+  const [usesThirdPartyClips, setUsesThirdPartyClips] = useState<boolean>(false);
+  const [transformativeCommentary, setTransformativeCommentary] = useState<boolean>(true);
+  const [usesAutoDubbing, setUsesAutoDubbing] = useState<boolean>(true);
+  const [hasPaidSponsor, setHasPaidSponsor] = useState<boolean>(false);
+  const [paidPromoChecked, setPaidPromoChecked] = useState<boolean>(true);
+  const [madeForKids, setMadeForKids] = useState<boolean>(false);
+  const [shortsDurationSec, setShortsDurationSec] = useState<number>(75);
+
+  const activeArchetype =
+    CREATOR_ARCHETYPES.find((a) => a.id === archetype) ?? CREATOR_ARCHETYPES[0];
 
   const diagnostics = useMemo(() => {
     const titleLen = titleText.trim().length;
@@ -93,20 +120,23 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
     const lowScript = scriptSample.toLowerCase();
     const slopHits = AI_SLOP_PHRASES.filter((p) => lowScript.includes(p));
     const pacingWarning = avgSceneSec > 12;
+    const reusedRisk = usesThirdPartyClips && !transformativeCommentary;
+    const paidPromoRisk = hasPaidSponsor && !paidPromoChecked;
+    const autoDubRisk = usesAutoDubbing && reusedRisk;
 
-    // 4-Step Manual Reviewer Simulation Score (0-100)
     let reviewerScore = 100;
-    if (!editorialVoiceOriginal) reviewerScore -= 25;
-    if (topVideoSharePct > 55) reviewerScore -= 20;
+    if (!editorialVoiceOriginal) reviewerScore -= 22;
+    if (reusedRisk) reviewerScore -= 25;
+    if (topVideoSharePct > 55) reviewerScore -= 18;
     else if (topVideoSharePct > 40) reviewerScore -= 10;
-    if (pacingWarning) reviewerScore -= 18;
-    if (!syntheticDisclosed) reviewerScore -= 12;
-    if (slopHits.length > 0) reviewerScore -= Math.min(20, slopHits.length * 8);
+    if (pacingWarning) reviewerScore -= 16;
+    if (!syntheticDisclosed) reviewerScore -= 10;
+    if (paidPromoRisk) reviewerScore -= 12;
+    if (slopHits.length > 0) reviewerScore -= Math.min(18, slopHits.length * 7);
     if (overlapPct > 50) reviewerScore -= 6;
     if (!titleDesktopOk) reviewerScore -= 5;
     reviewerScore = Math.max(15, reviewerScore);
 
-    // First-30s + Full-Video Retention Curve (11 points)
     const hookPenalty = slopHits.length * 6 + (avgSceneSec > 10 ? 7 : 0);
     const retentionPoints = [
       { t: "0:00", label: "0:00", pct: 100 },
@@ -128,283 +158,312 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
       overlapPct,
       slopHits,
       pacingWarning,
+      reusedRisk,
+      paidPromoRisk,
+      autoDubRisk,
       reviewerScore,
       retentionPoints,
       avdEstimatePct: Math.round(
         retentionPoints.reduce((a, b) => a + b.pct, 0) / retentionPoints.length
       ),
     };
-  }, [titleText, thumbWords, scriptSample, avgSceneSec, topVideoSharePct, syntheticDisclosed, editorialVoiceOriginal]);
+  }, [
+    titleText,
+    thumbWords,
+    scriptSample,
+    avgSceneSec,
+    topVideoSharePct,
+    syntheticDisclosed,
+    editorialVoiceOriginal,
+    usesThirdPartyClips,
+    transformativeCommentary,
+    usesAutoDubbing,
+    hasPaidSponsor,
+    paidPromoChecked,
+  ]);
 
   const verdictBadge =
     diagnostics.reviewerScore >= 80
       ? { label: "LIKELY APPROVE (Human Reviewer Safe)", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" }
       : diagnostics.reviewerScore >= 60
-        ? { label: "BORDERLINE — TIGHTEN HOOK & VARIANCE", cls: "bg-amber-50 text-amber-700 border-amber-200" }
-        : { label: "HIGH REJECTION RISK — INAUTHENTICITY FLAG", cls: "bg-rose-50 text-rose-700 border-rose-200" };
+        ? { label: "BORDERLINE — TIGHTEN POLICY & VARIANCE", cls: "bg-amber-50 text-amber-700 border-amber-200" }
+        : { label: "HIGH REJECTION RISK — INAUTHENTIC / REUSED FLAG", cls: "bg-rose-50 text-rose-700 border-rose-200" };
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 via-white to-amber-50 p-5">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full bg-teal-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
               <Tv className="h-3.5 w-3.5" />
-              YOUTUBE REVIEWER &amp; CTR LAB
+              YOUTUBE REVIEWER &amp; POLICY LAB
             </span>
-            <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-              Algorithm + Human Trust &amp; Safety Viewpoint
+            <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+              Active Channel: {activeArchetype.label}
             </span>
           </div>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
-            YouTube Packaging, Retention &amp; YPP Reviewer Critique
+          <h1 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900">
+            2026 Policy, Packaging &amp; Retention Critique
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Simulate what a real YouTube human YPP reviewer and the Home Feed CTR algorithm see before you hit Publish.
-          </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => onRemixToVideo(titleText)}
-          className="studio-btn-primary"
-        >
+        <button type="button" onClick={() => onRemixToVideo(titleText)} className="studio-btn-primary text-xs">
           <Sparkles className="h-4 w-4" />
           Send Packaging to Video Studio
         </button>
       </div>
 
-      {/* Top Grid: Packaging Inputs + 4-Step Human Reviewer Simulation */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Left: Packaging & Script Inputs */}
-        <div className="studio-card space-y-4 p-5 xl:col-span-5">
-          <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <Flame className="h-4 w-4 text-amber-500" />
-            Packaging &amp; Opening Hook Inspector
-          </h2>
+      <SectionFlowBar
+        sections={LENS_SECTIONS}
+        activeId={section}
+        onChange={setSection}
+        rightSlot={
+          <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${verdictBadge.cls}`}>
+            <Gauge className="h-3 w-3" />
+            {diagnostics.reviewerScore}/100
+          </span>
+        }
+      />
 
-          <div>
-            <div className="mb-1 flex items-center justify-between text-xs">
-              <label className="font-semibold text-slate-700">YouTube Title</label>
-              <span
-                className={`font-mono font-bold ${
-                  diagnostics.titleMobileOk
-                    ? "text-emerald-700"
-                    : diagnostics.titleDesktopOk
-                      ? "text-amber-700"
-                      : "text-rose-700"
-                }`}
-              >
-                {diagnostics.titleLen}/55 mobile chars
-              </span>
+      {/* SECTION 1: 2026 POLICY CHECK */}
+      {section === "policy" && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="studio-card space-y-4 p-5 lg:col-span-7">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <ShieldCheck className="h-4 w-4 text-teal-600" />
+              2025–2027 YouTube Policy Controls ({activeArchetype.shortLabel})
+            </h2>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <input type="checkbox" checked={editorialVoiceOriginal} onChange={(e) => setEditorialVoiceOriginal(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
+                <span>
+                  <strong className="block text-slate-900">Original Editorial Angle</strong>
+                  <span className="text-slate-500">Passes July 2025 Inauthentic Content variance rule.</span>
+                </span>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <input type="checkbox" checked={syntheticDisclosed} onChange={(e) => setSyntheticDisclosed(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
+                <span>
+                  <strong className="block text-slate-900">Altered / Synthetic Disclosure</strong>
+                  <span className="text-slate-500">Required for realistic AI visuals or cloned voices.</span>
+                </span>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <input type="checkbox" checked={usesThirdPartyClips} onChange={(e) => setUsesThirdPartyClips(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
+                <span>
+                  <strong className="block text-slate-900">Uses 3rd-Party Clips / Gameplay</strong>
+                  <span className="text-slate-500">Triggers Reused Content scrutiny if unedited.</span>
+                </span>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <input type="checkbox" checked={transformativeCommentary} onChange={(e) => setTransformativeCommentary(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
+                <span>
+                  <strong className="block text-slate-900">Transformative Human Commentary</strong>
+                  <span className="text-slate-500">Adds continuous face/voice critique or editing.</span>
+                </span>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <input type="checkbox" checked={usesAutoDubbing} onChange={(e) => setUsesAutoDubbing(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
+                <span>
+                  <strong className="block text-slate-900">27-Lang Expressive Auto-Dub</strong>
+                  <span className="text-slate-500">Zero penalty on owned content; risky on stolen clips.</span>
+                </span>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <input type="checkbox" checked={hasPaidSponsor} onChange={(e) => setHasPaidSponsor(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
+                <span>
+                  <strong className="block text-slate-900">Includes Brand Sponsor / Affiliate</strong>
+                  <span className="text-slate-500">Requires Studio &ldquo;Paid Promotion&rdquo; checkbox.</span>
+                </span>
+              </label>
+
+              {hasPaidSponsor && (
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 sm:col-span-2">
+                  <input type="checkbox" checked={paidPromoChecked} onChange={(e) => setPaidPromoChecked(e.target.checked)} className="mt-0.5 h-4 w-4 accent-amber-600" />
+                  <span>
+                    <strong className="block text-amber-900">Paid Promotion Checkbox Enabled in Studio</strong>
+                    <span className="text-amber-700">Prevents hidden-sponsorship compliance holds.</span>
+                  </span>
+                </label>
+              )}
+
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:col-span-2">
+                <input type="checkbox" checked={madeForKids} onChange={(e) => setMadeForKids(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
+                <span>
+                  <strong className="block text-slate-900">COPPA &ldquo;Made for Kids&rdquo; Audience Setting</strong>
+                  <span className="text-slate-500">If checked, YouTube disables personalized ads, comments, Hype, and Channel Memberships.</span>
+                </span>
+              </label>
             </div>
-            <input
-              type="text"
-              value={titleText}
-              onChange={(e) => setTitleText(e.target.value)}
-              className="studio-input"
-            />
           </div>
 
-          <div>
-            <div className="mb-1 flex items-center justify-between text-xs">
-              <label className="font-semibold text-slate-700">Thumbnail Poster Words (2–4 Max)</label>
-              <span
-                className={`font-mono font-bold ${
-                  diagnostics.overlapPct > 40 ? "text-rose-700" : "text-teal-700"
-                }`}
-              >
-                {diagnostics.overlapPct}% title overlap
-              </span>
+          <div className="studio-card space-y-4 p-5 lg:col-span-5">
+            <h2 className="text-sm font-bold text-slate-900">Pacing, Watch-Hour &amp; Shorts Limits</h2>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="flex justify-between text-xs">
+                <span className="font-semibold text-slate-700">Avg Visual Cut Interval</span>
+                <span className={`font-mono font-bold ${diagnostics.pacingWarning ? "text-rose-700" : "text-teal-700"}`}>{avgSceneSec.toFixed(1)}s</span>
+              </div>
+              <input type="range" min={2.5} max={20} step={0.5} value={avgSceneSec} onChange={(e) => setAvgSceneSec(Number(e.target.value))} className="mt-2 w-full accent-teal-600" />
             </div>
-            <input
-              type="text"
-              value={thumbWords}
-              onChange={(e) => setThumbWords(e.target.value)}
-              className="studio-input font-semibold uppercase"
-            />
-            {diagnostics.overlapWords.length > 0 && (
-              <p className="mt-1 text-[11px] text-amber-700">
-                Repeated word(s) in both Title &amp; Thumbnail: <strong>{diagnostics.overlapWords.join(", ")}</strong> — swap thumbnail text to add curiosity gap instead of echoing the title.
-              </p>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="flex justify-between text-xs">
+                <span className="font-semibold text-slate-700">Top Video Watch-Hour Share</span>
+                <span className={`font-mono font-bold ${topVideoSharePct > 45 ? "text-amber-700" : "text-teal-700"}`}>{topVideoSharePct}%</span>
+              </div>
+              <input type="range" min={10} max={85} step={1} value={topVideoSharePct} onChange={(e) => setTopVideoSharePct(Number(e.target.value))} className="mt-2 w-full accent-teal-600" />
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="flex justify-between text-xs">
+                <span className="font-semibold text-slate-700">3-Minute Shorts Length Target</span>
+                <span className="font-mono font-bold text-teal-700">{shortsDurationSec}s / 180s max</span>
+              </div>
+              <input type="range" min={25} max={180} step={5} value={shortsDurationSec} onChange={(e) => setShortsDurationSec(Number(e.target.value))} className="mt-2 w-full accent-teal-600" />
+            </div>
+
+            {diagnostics.reusedRisk && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700">
+                Reused Content Flag: Enable transformative commentary/face/voice if using third-party clips (auto-dubbing alone does not clear Reused Content).
+              </div>
+            )}
+            {madeForKids && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-800">
+                COPPA Notice: Made-for-Kids channels rely on non-personalized ads &amp; merch; Hype and Super Chat are disabled.
+              </div>
             )}
           </div>
+        </div>
+      )}
 
-          <div>
-            <div className="mb-1 flex items-center justify-between text-xs">
-              <label className="font-semibold text-slate-700">First 30-Second Spoken Script</label>
-              <span className="text-slate-500">AI-Slop Scanner Active</span>
+      {/* SECTION 2: PACKAGING & HOME FEED CTR */}
+      {section === "packaging" && (
+        <div className="space-y-6">
+          <div className="studio-card grid grid-cols-1 gap-4 p-5 md:grid-cols-2">
+            <div>
+              <div className="mb-1 flex items-center justify-between text-xs">
+                <label className="font-semibold text-slate-700">YouTube Title (Watch-Time Test &amp; Compare)</label>
+                <span className={`font-mono font-bold ${diagnostics.titleMobileOk ? "text-emerald-700" : diagnostics.titleDesktopOk ? "text-amber-700" : "text-rose-700"}`}>
+                  {diagnostics.titleLen}/55 mobile chars
+                </span>
+              </div>
+              <input type="text" value={titleText} onChange={(e) => setTitleText(e.target.value)} className="studio-input" />
+              <p className="mt-1 text-[11px] text-slate-500">
+                YouTube&apos;s native Test &amp; Compare picks winners by <strong>Watch-Time Share</strong>, not empty clickbait CTR.
+              </p>
             </div>
-            <textarea
-              rows={3}
-              value={scriptSample}
-              onChange={(e) => setScriptSample(e.target.value)}
-              className="studio-input resize-none"
-            />
+
+            <div>
+              <div className="mb-1 flex items-center justify-between text-xs">
+                <label className="font-semibold text-slate-700">Thumbnail Poster Words (2–4 Max)</label>
+                <span className={`font-mono font-bold ${diagnostics.overlapPct > 40 ? "text-rose-700" : "text-teal-700"}`}>
+                  {diagnostics.overlapPct}% title overlap
+                </span>
+              </div>
+              <input type="text" value={thumbWords} onChange={(e) => setThumbWords(e.target.value)} className="studio-input font-semibold uppercase" />
+              {diagnostics.overlapWords.length > 0 && (
+                <p className="mt-1 text-[11px] text-amber-700">
+                  Repeated words: <strong>{diagnostics.overlapWords.join(", ")}</strong> — swap thumbnail words to create a curiosity gap.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="studio-card p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <LayoutGrid className="h-4 w-4 text-teal-600" />
+                YouTube Home Feed Packaging Comparison
+              </h2>
+              <button type="button" onClick={() => onNavigateTab("auditor")} className="studio-btn-secondary px-3 py-1.5 text-xs">
+                <Eye className="h-3.5 w-3.5" />
+                Full Channel Audit
+              </button>
+            </div>
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="rounded-xl border-2 border-teal-500 bg-white p-3 shadow-sm">
+                <div className="relative aspect-video overflow-hidden rounded-lg bg-gradient-to-br from-slate-900 via-teal-900 to-emerald-800 p-4 text-white">
+                  <span className="inline-block rounded bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-slate-950">YOUR VIDEO</span>
+                  <p className="mt-3 max-w-[65%] text-lg font-black leading-tight text-amber-300">{thumbWords || "HOOK"}</p>
+                  <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">08:42</span>
+                </div>
+                <div className="mt-2.5 flex items-start gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-600 text-xs font-bold text-white">Y!</div>
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 text-sm font-bold text-slate-900">{titleText}</p>
+                    <p className="mt-0.5 text-xs text-slate-500">{activeArchetype.shortLabel} · Just now</p>
+                    {!diagnostics.titleMobileOk && (
+                      <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-amber-700">
+                        <ShieldAlert className="h-3 w-3" />
+                        Trim to &le;55 chars for mobile feed
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {COMPETITOR_BENCHMARKS.map((comp) => (
+                <div key={comp.handle} className="rounded-xl border border-slate-200 bg-white p-3">
+                  <div className={`relative aspect-video overflow-hidden rounded-lg bg-gradient-to-br ${comp.thumbBg} p-4 text-white`}>
+                    <span className="inline-block rounded bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white">OUTLIER</span>
+                    <p className="mt-3 max-w-[65%] text-lg font-black leading-tight text-white">{comp.thumbTag}</p>
+                    <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">{comp.dur}</span>
+                  </div>
+                  <div className="mt-2.5 flex items-start gap-2.5">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-700">{comp.channel[0]}</div>
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-sm font-semibold text-slate-900">{comp.title}</p>
+                      <p className="mt-0.5 text-xs text-slate-500">{comp.channel} · {comp.views}</p>
+                      <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+                        <ThumbsUp className="h-3 w-3" />
+                        Zero-overlap contrast
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SECTION 3: HOOK & RETENTION */}
+      {section === "retention" && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="studio-card space-y-3 p-5 lg:col-span-5">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <Flame className="h-4 w-4 text-amber-500" />
+              First 30-Second Hook &amp; AI-Slop Scanner
+            </h2>
+            <textarea rows={5} value={scriptSample} onChange={(e) => setScriptSample(e.target.value)} className="studio-input resize-none" />
             {diagnostics.slopHits.length > 0 ? (
-              <p className="mt-1 text-[11px] font-semibold text-rose-700">
-                AI-Slop Clichés Detected: {diagnostics.slopHits.map((s) => `"${s}"`).join(", ")} — kills 0:08 retention!
+              <p className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs font-semibold text-rose-700">
+                Clichés Detected: {diagnostics.slopHits.map((s) => `"${s}"`).join(", ")} — kills 0:08 retention!
               </p>
             ) : (
-              <p className="mt-1 text-[11px] font-medium text-emerald-700">
+              <p className="rounded-lg border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-medium text-emerald-700">
                 Clean cold-open hook — zero generic AI filler phrases detected.
               </p>
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="flex justify-between text-xs">
-                <span className="font-medium text-slate-700">Avg Visual Cut</span>
-                <span className={`font-mono font-bold ${diagnostics.pacingWarning ? "text-rose-700" : "text-teal-700"}`}>
-                  {avgSceneSec.toFixed(1)}s
-                </span>
-              </div>
-              <input
-                type="range"
-                min={2.5}
-                max={20}
-                step={0.5}
-                value={avgSceneSec}
-                onChange={(e) => setAvgSceneSec(Number(e.target.value))}
-                className="mt-2 w-full accent-teal-600"
-              />
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="flex justify-between text-xs">
-                <span className="font-medium text-slate-700">Top Video Share</span>
-                <span className={`font-mono font-bold ${topVideoSharePct > 45 ? "text-amber-700" : "text-teal-700"}`}>
-                  {topVideoSharePct}%
-                </span>
-              </div>
-              <input
-                type="range"
-                min={10}
-                max={85}
-                step={1}
-                value={topVideoSharePct}
-                onChange={(e) => setTopVideoSharePct(Number(e.target.value))}
-                className="mt-2 w-full accent-teal-600"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-3 text-xs">
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">
-              <input
-                type="checkbox"
-                checked={syntheticDisclosed}
-                onChange={(e) => setSyntheticDisclosed(e.target.checked)}
-                className="h-4 w-4 accent-teal-600"
-              />
-              Studio Synthetic Disclosure On
-            </label>
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">
-              <input
-                type="checkbox"
-                checked={editorialVoiceOriginal}
-                onChange={(e) => setEditorialVoiceOriginal(e.target.checked)}
-                className="h-4 w-4 accent-teal-600"
-              />
-              Original Commentary / Analysis
-            </label>
-          </div>
-        </div>
-
-        {/* Right: 4-Step Human Reviewer Simulation + Retention Curve */}
-        <div className="space-y-5 xl:col-span-7">
-          {/* Manual YPP Reviewer Card */}
-          <div className="studio-card p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                  <ShieldCheck className="h-4 w-4 text-teal-600" />
-                  What a Human YouTube YPP Reviewer Checks (4-Step Protocol)
-                </h2>
-                <p className="text-xs text-slate-500">
-                  YouTube reviewers manually inspect your main theme, top watch-hour drivers, and newest uploads.
-                </p>
-              </div>
-              <div className="text-right">
-                <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${verdictBadge.cls}`}>
-                  <Gauge className="h-3.5 w-3.5" />
-                  {diagnostics.reviewerScore}/100 · {verdictBadge.label}
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {[
-                {
-                  step: "1. Main Channel Theme",
-                  ok: editorialVoiceOriginal,
-                  note: editorialVoiceOriginal
-                    ? "Original editorial angle & narrative framing pass transformative-value guidelines."
-                    : "Warning: Unedited/generic commentary risks 'Reused Content' rejection.",
-                },
-                {
-                  step: "2. Watch-Hour Concentration",
-                  ok: topVideoSharePct <= 45,
-                  note:
-                    topVideoSharePct <= 45
-                      ? `Healthy distribution (${topVideoSharePct}% max video share) — broad catalog watch hours.`
-                      : `Risk: ${topVideoSharePct}% of watch hours rely on 1 video; reviewers scrutinize that upload heavily.`,
-                },
-                {
-                  step: "3. Newest Uploads & Pacing",
-                  ok: !diagnostics.pacingWarning,
-                  note: !diagnostics.pacingWarning
-                    ? `${avgSceneSec.toFixed(1)}s visual cadence passes the human Swap Test cleanly.`
-                    : `Slideshow Risk: ${avgSceneSec.toFixed(1)}s static cuts look auto-generated — target <= 8s visual motion.`,
-                },
-                {
-                  step: "4. Synthetic Disclosure & Slop",
-                  ok: syntheticDisclosed && diagnostics.slopHits.length === 0,
-                  note:
-                    syntheticDisclosed && diagnostics.slopHits.length === 0
-                      ? "Altered content flag enabled + crisp cold open free of AI cliché phrases."
-                      : "Enable Studio synthetic disclosure and remove generic AI intro clichés.",
-                },
-              ].map((card) => (
-                <div
-                  key={card.step}
-                  className={`rounded-xl border p-3.5 ${
-                    card.ok
-                      ? "border-emerald-200 bg-emerald-50/50"
-                      : "border-amber-200 bg-amber-50/60"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-900">{card.step}</span>
-                    {card.ok ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                    ) : (
-                      <AlertTriangle className="h-4 w-4 text-amber-600" />
-                    )}
-                  </div>
-                  <p className="mt-1.5 text-xs text-slate-600">{card.note}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Interactive Retention Curve SVG */}
-          <div className="studio-card p-5">
+          <div className="studio-card p-5 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
                   <Zap className="h-4 w-4 text-teal-600" />
                   First-30s &amp; Full-Video Retention Diagnostics
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Target: &ge;75% retention at 0:30 separates breakout videos from flatlines
-                </p>
+                <p className="text-xs text-slate-500">Target &ge;75% at 0:30 to unlock Home Browse acceleration</p>
               </div>
-              <span className="rounded-lg bg-teal-50 px-2.5 py-1 font-mono text-xs font-bold text-teal-700">
-                Est. AVD: {diagnostics.avdEstimatePct}%
-              </span>
+              <span className="rounded-lg bg-teal-50 px-2.5 py-1 font-mono text-xs font-bold text-teal-700">Est. AVD: {diagnostics.avdEstimatePct}%</span>
             </div>
 
             <svg viewBox="0 0 660 190" className="mt-3 w-full">
@@ -420,19 +479,12 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
                 return (
                   <g key={v}>
                     <line x1="38" y1={y} x2="638" y2={y} stroke="#e2e8f0" strokeDasharray="3 4" />
-                    <text x="6" y={y + 3} fill="#64748b" fontSize="10">
-                      {v}%
-                    </text>
+                    <text x="6" y={y + 3} fill="#64748b" fontSize="10">{v}%</text>
                   </g>
                 );
               })}
-
-              {/* 0:30 Critical Danger Zone Highlight */}
               <rect x="38" y="14" width="225" height="142" fill="#0d9488" fillOpacity="0.05" />
-              <text x="46" y="28" fill="#0f766e" fontSize="9" fontWeight="700">
-                FIRST 30s HOOK ZONE
-              </text>
-
+              <text x="46" y="28" fill="#0f766e" fontSize="9" fontWeight="700">FIRST 30s HOOK ZONE</text>
               {(() => {
                 const pts = diagnostics.retentionPoints.map((p, idx) => {
                   const x = 38 + (idx / (diagnostics.retentionPoints.length - 1)) * 600;
@@ -448,12 +500,8 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
                     {pts.map((p) => (
                       <g key={p.t}>
                         <circle cx={p.x} cy={p.y} r="4.5" fill="#ffffff" stroke="#0d9488" strokeWidth="2.5" />
-                        <text x={p.x} y={p.y - 8} textAnchor="middle" fill="#0f172a" fontSize="9" fontWeight="700">
-                          {p.pct}%
-                        </text>
-                        <text x={p.x} y={176} textAnchor="middle" fill="#64748b" fontSize="9">
-                          {p.label}
-                        </text>
+                        <text x={p.x} y={p.y - 8} textAnchor="middle" fill="#0f172a" fontSize="9" fontWeight="700">{p.pct}%</text>
+                        <text x={p.x} y={176} textAnchor="middle" fill="#64748b" fontSize="9">{p.label}</text>
                       </g>
                     ))}
                   </>
@@ -462,98 +510,77 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
             </svg>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Live Light YouTube Home Feed Competitor Lineup Preview */}
-      <div className="studio-card p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <LayoutGrid className="h-4 w-4 text-teal-600" />
-              YouTube Home Feed Packaging Comparison (Desktop / Mobile CTR Test)
-            </h2>
-            <p className="text-xs text-slate-500">
-              See how your thumbnail words &amp; title compete directly next to top niche outliers on a white YouTube Home feed.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigateTab("auditor")}
-            className="studio-btn-secondary px-3 py-1.5 text-xs"
-          >
-            <Eye className="h-3.5 w-3.5" />
-            Run Full Channel Audit
-          </button>
-        </div>
-
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {/* Your Video Card */}
-          <div className="rounded-xl border-2 border-teal-500 bg-white p-3 shadow-sm">
-            <div className="relative aspect-video overflow-hidden rounded-lg bg-gradient-to-br from-slate-900 via-teal-900 to-emerald-800 p-4 text-white">
-              <span className="inline-block rounded bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-slate-950">
-                YOUR VIDEO
-              </span>
-              <p className="mt-3 max-w-[65%] text-lg font-black leading-tight tracking-tight text-amber-300">
-                {thumbWords || "HOOK TEXT"}
-              </p>
-              <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
-                08:42
-              </span>
+      {/* SECTION 4: HUMAN YPP REVIEWER VERDICT */}
+      {section === "verdict" && (
+        <div className="studio-card p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                <ShieldCheck className="h-5 w-5 text-teal-600" />
+                Manual YouTube YPP Reviewer Simulation Verdict
+              </h2>
+              <p className="text-xs text-slate-500">Evaluated for {activeArchetype.label} under 2025–2027 enforcement.</p>
             </div>
-            <div className="mt-2.5 flex items-start gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-600 text-xs font-bold text-white">
-                Y!
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-sm font-bold leading-snug text-slate-900">
-                  {titleText}
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500">Your Channel · Just now</p>
-                {!diagnostics.titleMobileOk && (
-                  <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-amber-700">
-                    <ShieldAlert className="h-3 w-3" />
-                    Trim to &le;55 chars so mobile doesn&apos;t cut off the punchline
-                  </p>
-                )}
-              </div>
-            </div>
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold ${verdictBadge.cls}`}>
+              <Gauge className="h-4 w-4" />
+              {diagnostics.reviewerScore}/100 · {verdictBadge.label}
+            </span>
           </div>
 
-          {/* Competitor Cards */}
-          {COMPETITOR_BENCHMARKS.map((comp) => (
-            <div key={comp.handle} className="rounded-xl border border-slate-200 bg-white p-3">
-              <div className={`relative aspect-video overflow-hidden rounded-lg bg-gradient-to-br ${comp.thumbBg} p-4 text-white`}>
-                <span className="inline-block rounded bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white">
-                  OUTLIER BENCHMARK
-                </span>
-                <p className="mt-3 max-w-[65%] text-lg font-black leading-tight tracking-tight text-white">
-                  {comp.thumbTag}
-                </p>
-                <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
-                  {comp.dur}
-                </span>
-              </div>
-              <div className="mt-2.5 flex items-start gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-700">
-                  {comp.channel[0]}
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {[
+              {
+                step: "1. Inauthentic Content (July 2025 Rule)",
+                ok: editorialVoiceOriginal && !diagnostics.pacingWarning,
+                note:
+                  editorialVoiceOriginal && !diagnostics.pacingWarning
+                    ? `Original perspective + ${avgSceneSec.toFixed(1)}s visual cuts pass channel-level variance checks.`
+                    : "High risk: templated or >12s static cuts fail the human Swap Test.",
+              },
+              {
+                step: "2. Reused Content & 27-Lang Auto-Dubbing",
+                ok: !diagnostics.reusedRisk,
+                note: !diagnostics.reusedRisk
+                  ? usesAutoDubbing
+                    ? "Owned content + Expressive Auto-Dubbing approved with zero discovery penalty."
+                    : "Clean ownership posture."
+                  : "Warning: 3rd-party clips lack transformative commentary.",
+              },
+              {
+                step: "3. Watch-Hour Concentration Risk",
+                ok: topVideoSharePct <= 45,
+                note:
+                  topVideoSharePct <= 45
+                    ? `Balanced catalog (${topVideoSharePct}% max video share).`
+                    : `Risk: ${topVideoSharePct}% of watch hours rely on a single upload.`,
+              },
+              {
+                step: "4. Disclosures (Synthetic, Paid Promo & COPPA)",
+                ok: syntheticDisclosed && !diagnostics.paidPromoRisk,
+                note:
+                  syntheticDisclosed && !diagnostics.paidPromoRisk
+                    ? `Disclosures clean${madeForKids ? " (COPPA Made-for-Kids mode active)" : ""}.`
+                    : "Enable Altered/Synthetic and Paid Promotion Studio checkboxes before publishing.",
+              },
+            ].map((card) => (
+              <div
+                key={card.step}
+                className={`rounded-xl border p-4 ${card.ok ? "border-emerald-200 bg-emerald-50/50" : "border-amber-200 bg-amber-50/60"}`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-900">{card.step}</span>
+                  {card.ok ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <AlertTriangle className="h-4 w-4 text-amber-600" />}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900">
-                    {comp.title}
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {comp.channel} · {comp.views}
-                  </p>
-                  <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-emerald-700">
-                    <ThumbsUp className="h-3 w-3" />
-                    Zero-overlap Title + Poster contrast
-                  </p>
-                </div>
+                <p className="mt-1.5 text-xs text-slate-600">{card.note}</p>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
+
+      <SectionNavFooter sections={LENS_SECTIONS} activeId={section} onChange={setSection} />
     </div>
   );
 };

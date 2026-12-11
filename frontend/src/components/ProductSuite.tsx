@@ -1,20 +1,27 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   Code2,
+  Crown,
   Download,
   Eye,
   FileSpreadsheet,
+  Gem,
   Globe,
   LayoutTemplate,
   Loader2,
   Package,
+  ShoppingBag,
   Sparkles,
   Store,
+  Tag,
   TrendingUp,
 } from "lucide-react";
 import { api, downloadTextFile } from "../api";
 import type { DigitalProductRecord, ProductType, StoreAnalysisResponse } from "../types";
+import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
+
+type ProductTabId = "builder" | "funnel";
 
 const PRODUCT_TYPES: Array<{
   type: ProductType;
@@ -28,6 +35,7 @@ const PRODUCT_TYPES: Array<{
 ];
 
 export const ProductSuite: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<ProductTabId>("builder");
   const [products, setProducts] = useState<DigitalProductRecord[]>([]);
   const [activeProduct, setActiveProduct] = useState<DigitalProductRecord | null>(null);
   const [previewMode, setPreviewMode] = useState<"html" | "raw">("html");
@@ -121,14 +129,30 @@ export const ProductSuite: React.FC = () => {
     }
   };
 
+  const productSections: FlowSection[] = useMemo(
+    () => [
+      {
+        id: "builder",
+        label: "Asset Builder & Live Preview",
+        badge: `${products.length} Assets`,
+      },
+      {
+        id: "funnel",
+        label: "Shopping Affiliate & Funnel Analyzer",
+        badge: "2026 Rails",
+      },
+    ],
+    [products.length]
+  );
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-bold tracking-tight text-slate-900">
-          Digital Product Suite & Store Analyzer
+          Creator Monetization, Shopping &amp; Digital Products
         </h1>
         <p className="text-sm text-slate-600">
-          Turn faceless video viewers into high-margin revenue with instant eBooks, planners, CSV trackers, and landing pages—plus competitor funnel teardown.
+          Build instant eBooks, planners, CSV trackers &amp; landing pages, analyze competitor store funnels, and layer YouTube Shopping Affiliate + Live Jewels &amp; Memberships.
         </p>
       </div>
 
@@ -138,9 +162,25 @@ export const ProductSuite: React.FC = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Left: Product Generator + Saved Library */}
-        <div className="space-y-5 xl:col-span-4">
+      <SectionFlowBar
+        sections={productSections}
+        activeId={activeTab}
+        onChange={(id) => setActiveTab(id as ProductTabId)}
+        rightSlot={
+          activeProduct ? (
+            <span className="text-xs font-medium text-slate-500">
+              Vault Asset:{" "}
+              <span className="font-semibold text-teal-700">{activeProduct.title}</span>
+            </span>
+          ) : undefined
+        }
+      />
+
+      {/* TAB 1: ASSET BUILDER & LIVE PREVIEW */}
+      {activeTab === "builder" && (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          {/* Left: Product Generator + Saved Library */}
+          <div className="space-y-5 xl:col-span-4">
           <form onSubmit={handleCreateProduct} className="studio-card space-y-4 p-4">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <Package className="h-4 w-4 text-teal-600" />
@@ -354,17 +394,26 @@ export const ProductSuite: React.FC = () => {
             </div>
           ) : (
             <div className="studio-card flex h-64 items-center justify-center p-6 text-center text-xs text-slate-500">
-              Generate a digital product on the left to inspect its live HTML preview & downloadable file.
+              Generate a digital product on the left to inspect its live HTML preview &amp; downloadable file.
             </div>
           )}
+        </div>
+      </div>
+      )}
 
-          {/* Store Analyzer */}
+      {/* TAB 2: SHOPPING AFFILIATE & FUNNEL ANALYZER */}
+      {activeTab === "funnel" && (
+        <div className="space-y-5">
+          {/* Store & Affiliate Analyzer */}
           <div className="studio-card space-y-4 p-5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-amber-700">
                 <Store className="h-4 w-4 text-amber-600" />
-                Digital Store & Funnel Analyzer
+                Digital Store &amp; Shopping Affiliate Funnel Analyzer
               </h2>
+              <span className="rounded-full border border-teal-200 bg-teal-50/70 px-2.5 py-0.5 text-[11px] font-semibold text-teal-700">
+                4-Stage Revenue Waterfall
+              </span>
             </div>
 
             <form onSubmit={handleAnalyzeStore} className="flex flex-col gap-3 sm:flex-row">
@@ -660,8 +709,95 @@ export const ProductSuite: React.FC = () => {
               </div>
             )}
           </div>
+
+          {/* Shopping Affiliate Tagging & Jewels / Memberships Upsell Tips */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div className="studio-card space-y-2.5 p-4">
+              <div className="flex items-center justify-between">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <ShoppingBag className="h-4 w-4 text-teal-600" />
+                  YouTube Shopping Affiliate Tagging
+                </h3>
+                <span className="rounded-full border border-teal-200 bg-teal-50/70 px-2 py-0.5 text-[10px] font-bold text-teal-700">
+                  16:9 + Shorts
+                </span>
+              </div>
+              <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700">
+                <li className="flex items-start gap-2">
+                  <Tag className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-600" />
+                  <span>
+                    Tag physical tools, books &amp; tech directly via YouTube Shopping Affiliate in 16:9 teardowns and ≤180s Shorts demos.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Tag className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-600" />
+                  <span>
+                    Pair tagged gear with a matching CSV comparison tracker or eBook bundle from your Product Vault to capture dual revenue.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Tag className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-600" />
+                  <span>
+                    Check the <span className="font-semibold">Paid Promotion</span> box whenever a brand provides sponsorship or gifted hardware.
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="studio-card space-y-2.5 p-4">
+              <div className="flex items-center justify-between">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <Gem className="h-4 w-4 text-amber-600" />
+                  Vertical Live Jewels &amp; Gifts
+                </h3>
+                <span className="rounded-full border border-amber-200 bg-amber-50/70 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                  500+ Subs Tier
+                </span>
+              </div>
+              <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700">
+                <li>
+                  • Unlock Fan Funding early at <span className="font-semibold">500 subs</span> + 3,000 watch hours (or 3M Shorts views) before full AdSense YPP.
+                </li>
+                <li>
+                  • Run weekly 9:16 Vertical Live Q&amp;As or live builds where viewers send <span className="font-semibold">Jewels &amp; Gifts</span> inside the Shorts feed.
+                </li>
+                <li>
+                  • Pin your flagship digital planner or Shopping shelf item during peak live chat spikes without breaking Zero-CTA flow.
+                </li>
+              </ul>
+            </div>
+
+            <div className="studio-card space-y-2.5 p-4">
+              <div className="flex items-center justify-between">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <Crown className="h-4 w-4 text-emerald-600" />
+                  Memberships &amp; Hype Upsell Funnel
+                </h3>
+                <span className="rounded-full border border-emerald-200 bg-emerald-50/70 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                  Recurring MRR
+                </span>
+              </div>
+              <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700">
+                <li>
+                  • Convert repeat Jewel gifters &amp; eBook buyers into <span className="font-semibold">$4.99–$19.99/mo Channel Memberships</span> with monthly CSV templates &amp; behind-the-scenes workflows.
+                </li>
+                <li>
+                  • Keep <span className="font-semibold">Made for Kids = Off</span> on adult/general channels so Memberships, Hype, Super Chat &amp; Shopping remain active.
+                </li>
+                <li>
+                  • Use <span className="font-semibold">YouTube Hype</span> points during the first 7 days of upload to surface high-retention videos on regional leaderboards.
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
+
+      <SectionNavFooter
+        sections={productSections}
+        activeId={activeTab}
+        onChange={(id) => setActiveTab(id as ProductTabId)}
+      />
     </div>
   );
 };

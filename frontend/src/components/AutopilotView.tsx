@@ -14,14 +14,18 @@ import {
 } from "lucide-react";
 import { api, VIDEO_FORMAT_OPTIONS, VISUAL_STYLE_OPTIONS, VOICE_OPTIONS } from "../api";
 import type { AutopilotSlot, VideoFormat, VisualStyle } from "../types";
+import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
 
 interface AutopilotViewProps {
   onOpenBuiltVideo?: (videoId: string) => void;
 }
 
+type AutopilotTabId = "calendar" | "builder";
+
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }) => {
+  const [activeTab, setActiveTab] = useState<AutopilotTabId>("calendar");
   const [slots, setSlots] = useState<AutopilotSlot[]>([]);
   const [channelHandle, setChannelHandle] = useState("@influenzian");
   const [niche, setNiche] = useState("Mind & AI Workflows");
@@ -98,6 +102,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
       });
       setSlots(updated);
       setBanner(`Scheduled ${topics.length} YPP-safe slot(s) with 24h human review buffer.`);
+      setActiveTab("calendar");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to schedule autopilot slots.");
     } finally {
@@ -136,6 +141,22 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
     return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b));
   }, [slots]);
 
+  const autopilotSections: FlowSection[] = useMemo(
+    () => [
+      {
+        id: "calendar",
+        label: "Release Calendar & Cadence",
+        badge: `${slots.length} Slots`,
+      },
+      {
+        id: "builder",
+        label: "Batch Topic & Schedule Builder",
+        badge: `${topics.length} Topics`,
+      },
+    ],
+    [slots.length, topics.length]
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -144,7 +165,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
             YPP-Safe Autopilot Scheduler
           </h1>
           <p className="text-sm text-slate-600">
-            Batch-plan upcoming releases with mandatory human-in-the-loop review buffers and strict daily upload caps.
+            Batch-plan upcoming releases across all creator formats with mandatory human-in-the-loop review buffers and strict daily upload caps.
           </p>
         </div>
 
@@ -189,13 +210,25 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Left: Schedule Builder */}
-        <form onSubmit={handleSchedule} className="studio-card space-y-4 p-5 xl:col-span-5">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <CalendarClock className="h-4 w-4 text-teal-600" />
-            Configure Batch Release Plan
-          </h2>
+      <SectionFlowBar
+        sections={autopilotSections}
+        activeId={activeTab}
+        onChange={(id) => setActiveTab(id as AutopilotTabId)}
+        rightSlot={
+          <span className="text-xs font-medium text-slate-500">
+            24h Human Review Buffer · Max 2/day
+          </span>
+        }
+      />
+
+      {/* TAB 2: BATCH TOPIC & SCHEDULE BUILDER */}
+      {activeTab === "builder" && (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          <form onSubmit={handleSchedule} className="studio-card space-y-4 p-5 xl:col-span-7">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <CalendarClock className="h-4 w-4 text-teal-600" />
+              Configure Batch Release Plan
+            </h2>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -373,24 +406,86 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
             ) : (
               <>
                 <Sparkles className="h-4 w-4" />
-                Queue Autopilot Schedule
+                Queue Autopilot Schedule &amp; View Calendar
               </>
             )}
           </button>
         </form>
 
-        {/* Right: Slot Calendar */}
-        <div className="studio-card p-5 xl:col-span-7">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">
-              Release Slot Calendar ({slots.length} Slots)
-            </h2>
-            {loading && <Loader2 className="h-4 w-4 animate-spin text-slate-500" />}
+          {/* Right: 2025-2027 YPP Cadence & Anti-Farm Guardrails */}
+          <div className="space-y-4 xl:col-span-5">
+            <div className="studio-card space-y-3 p-5">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                2025–2027 Anti-Farm &amp; Cadence Guardrails
+              </h3>
+              <div className="space-y-2.5 text-xs text-slate-700">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+                  <p className="font-semibold text-emerald-900">Hard ≤ 2 Uploads / Day Cap</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-emerald-800">
+                    Exceeding 2 uploads/day on a single channel triggers July 2025 Inauthentic Content &amp; mass-production heuristics. Scheduled batches automatically cap daily slots.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <p className="font-semibold text-slate-900">Mandatory 24h Human Review Buffer</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
+                    Every slot enters <span className="font-mono font-semibold">ready_for_review</span> 24 hours before publish so you can verify Swap-Test hooks, Synthetic/Paid-Promo flags, and Test &amp; Compare titles.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <p className="font-semibold text-slate-900">Multi-Format &amp; 3-Min Shorts Fit</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
+                    Supports Long-Form &amp; On-Camera B-Roll, Shorts (≤180s), 2-Host Video Podcasts, Whiteboards, Presenter Avatars, and animated Music Visualizers.
+                  </p>
+                </div>
+              </div>
+              <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-[11px] text-amber-900">
+                <span className="font-semibold">Batch Summary:</span> Queuing{" "}
+                <span className="font-bold">{topics.length}</span> topic(s) for{" "}
+                <span className="font-mono font-semibold">{channelHandle || "@MyChannel"}</span> on{" "}
+                <span className="font-semibold">{daysOfWeek.join(", ")}</span> at{" "}
+                <span className="font-mono font-semibold">{postTimeUtc} UTC</span> ({postsPerDay}/day).
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 1: RELEASE CALENDAR & CADENCE */}
+      {activeTab === "calendar" && (
+        <div className="studio-card p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">
+                Release Slot Calendar &amp; Cadence ({slots.length} Slots)
+              </h2>
+              <p className="text-xs text-slate-500">
+                Monitor daily upload density against the ≤2/day YPP cap and trigger 1-click slot builds.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              {loading && <Loader2 className="h-4 w-4 animate-spin text-slate-500" />}
+              <button
+                type="button"
+                onClick={() => setActiveTab("builder")}
+                className="studio-btn-secondary px-3 py-1.5 text-xs"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add / Edit Batch
+              </button>
+            </div>
           </div>
 
           {groupedByDate.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-xs text-slate-500">
-              No autopilot slots queued yet. Configure your topic queue on the left to populate your YPP-safe calendar.
+              <p>No autopilot slots queued yet. Build your topic queue to populate your YPP-safe calendar.</p>
+              <button
+                type="button"
+                onClick={() => setActiveTab("builder")}
+                className="studio-btn-primary mt-3 px-4 py-2 text-xs"
+              >
+                Open Batch Topic &amp; Schedule Builder
+              </button>
             </div>
           ) : (
             <div className="space-y-4">
@@ -634,7 +729,13 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
             </div>
           )}
         </div>
-      </div>
+      )}
+
+      <SectionNavFooter
+        sections={autopilotSections}
+        activeId={activeTab}
+        onChange={(id) => setActiveTab(id as AutopilotTabId)}
+      />
     </div>
   );
 };

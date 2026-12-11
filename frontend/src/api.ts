@@ -84,12 +84,12 @@ export const VOICE_OPTIONS = [
 ];
 
 export const VIDEO_FORMAT_OPTIONS: Array<{ value: VideoFormat; label: string; hint: string }> = [
-  { value: "multi_scene", label: "Multi-Scene Story", hint: "16:9 layered chapters & dynamic cuts" },
-  { value: "shorts", label: "Vertical Shorts", hint: "9:16 crisp karaoke & rapid hooks" },
-  { value: "whiteboard", label: "Whiteboard Sketch", hint: "Progressive hand-drawn ink strokes" },
-  { value: "animated_podcast", label: "Animated Podcast", hint: "2-host split audio-reactive waves" },
-  { value: "ai_avatar", label: "AI Avatar Narrator", hint: "Character-locked presenter stage" },
-  { value: "single_scene", label: "Single-Scene Deep Dive", hint: "Continuous atmospheric explainer" },
+  { value: "multi_scene", label: "Long-Form & On-Camera B-Roll", hint: "16:9 layered chapters & dynamic cuts" },
+  { value: "shorts", label: "Shorts & 3-Min Vertical (<=180s)", hint: "9:16 crisp karaoke & rapid hooks" },
+  { value: "whiteboard", label: "Whiteboard & Visual Essay", hint: "Progressive hand-drawn ink strokes" },
+  { value: "animated_podcast", label: "2-Host Video Podcast", hint: "Split-screen interview & waveforms" },
+  { value: "ai_avatar", label: "Presenter / Avatar Teleprompter", hint: "Character-locked presenter stage" },
+  { value: "single_scene", label: "Music & Ambient Visualizer", hint: "Continuous atmospheric or lyrical loop" },
 ];
 
 export const VISUAL_STYLE_OPTIONS: Array<{ value: VisualStyle; label: string; accent: string }> = [

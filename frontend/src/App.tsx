@@ -27,7 +27,12 @@ import { VideoStudio } from "./components/VideoStudio";
 import { WelcomePage } from "./components/WelcomePage";
 import { YeppAuditor } from "./components/YeppAuditor";
 import { YouTubeLens } from "./components/YouTubeLens";
-import type { HealthResponse, StudioTab } from "./types";
+import {
+  CREATOR_ARCHETYPES,
+  type CreatorArchetype,
+  type HealthResponse,
+  type StudioTab,
+} from "./types";
 
 interface NavItem {
   id: StudioTab;
@@ -38,15 +43,15 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "welcome", label: "Welcome", subtitle: "Overview & Hero", category: "Home", icon: Home },
-  { id: "dashboard", label: "Command Center", subtitle: "Charts & YPP Gates", category: "Analytics", icon: LayoutDashboard },
-  { id: "video", label: "Video Studio", subtitle: "Canvas, Audio & PNG", category: "Production", icon: Film },
+  { id: "welcome", label: "Welcome", subtitle: "Overview & Policies", category: "Home", icon: Home },
+  { id: "dashboard", label: "Command Center", subtitle: "YPP Gates & Charts", category: "Analytics", icon: LayoutDashboard },
+  { id: "video", label: "Video Studio", subtitle: "3-Step Creator Flow", category: "Production", icon: Film },
   { id: "autopilot", label: "Autopilot", subtitle: "≤2/day Safe Queue", category: "Production", icon: CalendarClock },
   { id: "coach", label: "AI Coach", subtitle: "Strategy & Actions", category: "Production", icon: Bot },
   { id: "auditor", label: "YEPP! Auditor", subtitle: "7-Dim Radar & CSV", category: "YPP & Growth", icon: ShieldCheck },
-  { id: "ytlens", label: "YouTube Critique", subtitle: "Reviewer & CTR Lab", category: "YPP & Growth", icon: Tv },
-  { id: "research", label: "Research Hub", subtitle: "Niches, Outliers, Trends", category: "YPP & Growth", icon: Compass },
-  { id: "products", label: "Digital Products", subtitle: "Funnels & Store Spy", category: "Monetization & API", icon: Package },
+  { id: "ytlens", label: "YouTube Critique", subtitle: "2026 Policy & CTR Lab", category: "YPP & Growth", icon: Tv },
+  { id: "research", label: "Research Hub", subtitle: "Channels, Outliers, Trends", category: "YPP & Growth", icon: Compass },
+  { id: "products", label: "Monetization", subtitle: "Shopping & Products", category: "Monetization & API", icon: Package },
   { id: "prompts", label: "AI Prompts & MCP", subtitle: "7-Platform Compiler", category: "Monetization & API", icon: Wand2 },
 ];
 
@@ -62,14 +67,32 @@ const MENU_GROUPS: Array<{
 
 export function App() {
   const [activeTab, setActiveTab] = useState<StudioTab>("welcome");
-  const [sidebarOpen, setSidebarOpen] = useState(false); // Hidden by default!
+  const [sidebarOpen, setSidebarOpen] = useState(false); // Hidden by default
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [archetype, setArchetype] = useState<CreatorArchetype>(() => {
+    try {
+      const saved = localStorage.getItem("yepp_creator_archetype") as CreatorArchetype | null;
+      if (saved && CREATOR_ARCHETYPES.some((a) => a.id === saved)) return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return "on_camera_educator";
+  });
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthOffline, setHealthOffline] = useState(false);
 
   const [remixTopic, setRemixTopic] = useState<string | null>(null);
   const [focusVideoId, setFocusVideoId] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
+
+  const handleChangeArchetype = (next: CreatorArchetype) => {
+    setArchetype(next);
+    try {
+      localStorage.setItem("yepp_creator_archetype", next);
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -94,7 +117,6 @@ export function App() {
     };
   }, []);
 
-  // Close top menu dropdowns when clicking outside header
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
@@ -139,17 +161,17 @@ export function App() {
               <div className="flex items-center gap-1.5">
                 <span className="text-base font-extrabold tracking-tight text-white">YEPP!</span>
                 <span className="rounded bg-amber-300 px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-teal-950">
-                  v3.0
+                  v4.0
                 </span>
               </div>
-              <p className="text-[11px] font-medium text-teal-100">Quick Studio Rail</p>
+              <p className="text-[11px] font-medium text-teal-100">Universal YouTube OS</p>
             </div>
           </button>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
             className="rounded-lg p-1 text-teal-100 hover:bg-white/15 hover:text-white"
-            aria-label="Hide sidebar"
+            aria-label="Close menu"
           >
             <X className="h-5 w-5" />
           </button>
@@ -170,18 +192,10 @@ export function App() {
                     : "text-teal-50/95 hover:bg-white/15 hover:text-white"
                 }`}
               >
-                <Icon
-                  className={`h-4 w-4 shrink-0 ${
-                    active ? "text-teal-600" : "text-emerald-200"
-                  }`}
-                />
+                <Icon className={`h-4 w-4 shrink-0 ${active ? "text-teal-600" : "text-emerald-200"}`} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-bold">{item.label}</p>
-                  <p
-                    className={`truncate text-[10px] ${
-                      active ? "text-teal-700" : "text-teal-100/80"
-                    }`}
-                  >
+                  <p className={`truncate text-[10px] ${active ? "text-teal-700" : "text-teal-100/80"}`}>
                     {item.subtitle}
                   </p>
                 </div>
@@ -196,16 +210,10 @@ export function App() {
           <span className="font-semibold text-white">Studio Engine</span>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-              health?.ok && !healthOffline
-                ? "bg-emerald-300 text-teal-950"
-                : "bg-amber-300 text-teal-950"
+              health?.ok && !healthOffline ? "bg-emerald-300 text-teal-950" : "bg-amber-300 text-teal-950"
             }`}
           >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                health?.ok && !healthOffline ? "bg-teal-900" : "bg-amber-900"
-              }`}
-            />
+            <span className={`h-1.5 w-1.5 rounded-full ${health?.ok && !healthOffline ? "bg-teal-900" : "bg-amber-900"}`} />
             {health?.ok && !healthOffline ? "ONLINE" : "CONNECTING"}
           </span>
         </div>
@@ -215,9 +223,7 @@ export function App() {
             <p className="truncate text-teal-100/85">MCP: {health.mcp_endpoint}</p>
           </div>
         ) : (
-          <p className="mt-1.5 text-[10px] text-teal-100/80">
-            Proxy: /api → 127.0.0.1:8787
-          </p>
+          <p className="mt-1.5 text-[10px] text-teal-100/80">Proxy: /api → 127.0.0.1:8787</p>
         )}
       </div>
     </div>
@@ -232,13 +238,10 @@ export function App() {
         </aside>
       )}
 
-      {/* Mobile Sidebar Drawer */}
+      {/* Mobile Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm"
-            onClick={() => setSidebarOpen(false)}
-          />
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
           <aside className="relative z-10 h-full w-72 bg-gradient-to-b from-[#0d9488] via-[#0f766e] to-[#065f46]">
             {SidebarContent}
           </aside>
@@ -247,26 +250,18 @@ export function App() {
 
       {/* Main Content Shell */}
       <div className="flex min-w-0 flex-1 flex-col bg-[#fafafa]">
-        {/* Sticky Business Site Top Navigation Header */}
-        <header
-          ref={headerRef}
-          className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md"
-        >
-          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
-            {/* Left: Menu Icon Toggle + Brand */}
+        <header ref={headerRef} className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            {/* Left: Intuitive Menu Icon + Brand */}
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setSidebarOpen((v) => !v)}
-                className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-700 transition hover:border-teal-500/50 hover:bg-teal-50 hover:text-teal-800"
-                title={sidebarOpen ? "Close menu" : "Open menu"}
-                aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+                className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2 text-teal-700 transition hover:border-teal-500/50 hover:bg-teal-50"
+                title={sidebarOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-label={sidebarOpen ? "Close navigation menu" : "Open navigation menu"}
               >
-                {sidebarOpen ? (
-                  <X className="h-5 w-5 text-teal-700" />
-                ) : (
-                  <Menu className="h-5 w-5 text-teal-700" />
-                )}
+                {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
 
               <button
@@ -279,29 +274,25 @@ export function App() {
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-base font-extrabold tracking-tight text-slate-900">
-                      YEPP!
-                    </span>
+                    <span className="text-base font-extrabold tracking-tight text-slate-900">YEPP!</span>
                     <span className="rounded bg-teal-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-teal-700 ring-1 ring-teal-200">
-                      STUDIO
+                      CREATOR OS
                     </span>
                   </div>
                   <p className="hidden text-[10px] font-medium text-slate-500 sm:block">
-                    YouTube Existential Partner Program
+                    Universal YouTube Creator &amp; YPP OS
                   </p>
                 </div>
               </button>
             </div>
 
-            {/* Center: Business Dropdown Menu Bar (Desktop) */}
+            {/* Center: Business Dropdown Menu Bar */}
             <nav className="hidden items-center gap-1 lg:flex">
               <button
                 type="button"
                 onClick={() => handleSelectTab("welcome")}
                 className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                  activeTab === "welcome"
-                    ? "bg-teal-50 text-teal-800"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  activeTab === "welcome" ? "bg-teal-50 text-teal-800" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
                 Welcome
@@ -310,9 +301,7 @@ export function App() {
                 type="button"
                 onClick={() => handleSelectTab("dashboard")}
                 className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                  activeTab === "dashboard"
-                    ? "bg-teal-50 text-teal-800"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  activeTab === "dashboard" ? "bg-teal-50 text-teal-800" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
                 Command Center
@@ -332,9 +321,7 @@ export function App() {
                       type="button"
                       onClick={() => setOpenDropdown(isOpen ? null : group.key)}
                       className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                        isGroupActive || isOpen
-                          ? "bg-teal-50 text-teal-800"
-                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                        isGroupActive || isOpen ? "bg-teal-50 text-teal-800" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                       }`}
                     >
                       {group.label}
@@ -355,9 +342,7 @@ export function App() {
                                 type="button"
                                 onClick={() => handleSelectTab(item.id)}
                                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
-                                  selected
-                                    ? "bg-teal-50 text-teal-900"
-                                    : "text-slate-700 hover:bg-slate-50"
+                                  selected ? "bg-teal-50 text-teal-900" : "text-slate-700 hover:bg-slate-50"
                                 }`}
                               >
                                 <div className={`rounded-lg p-1.5 ${selected ? "bg-teal-600 text-white" : "bg-slate-100 text-teal-700"}`}>
@@ -378,27 +363,25 @@ export function App() {
               })}
             </nav>
 
-            {/* Right: Engine Pill + Action CTAs + Mobile Menu Button */}
+            {/* Right: Channel Archetype Selector + Action CTAs */}
             <div className="flex items-center gap-2">
-              <span
-                className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold xl:inline-flex ${
-                  health?.ok && !healthOffline
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                    : "border-amber-200 bg-amber-50 text-amber-700"
-                }`}
+              <select
+                value={archetype}
+                onChange={(e) => handleChangeArchetype(e.target.value as CreatorArchetype)}
+                aria-label="Channel Archetype"
+                className="hidden rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-teal-500 focus:outline-none md:block"
               >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    health?.ok && !healthOffline ? "bg-emerald-500" : "bg-amber-500"
-                  }`}
-                />
-                {health?.ok && !healthOffline ? health.llm_mode : "connecting"}
-              </span>
+                {CREATOR_ARCHETYPES.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.shortLabel}
+                  </option>
+                ))}
+              </select>
 
               <button
                 type="button"
                 onClick={() => handleSelectTab("auditor")}
-                className="studio-btn-secondary hidden px-3 py-1.5 text-xs md:inline-flex"
+                className="studio-btn-secondary hidden px-3 py-1.5 text-xs xl:inline-flex"
               >
                 Audit Channel
               </button>
@@ -418,11 +401,7 @@ export function App() {
           <div className="border-b border-slate-200/80 bg-white/70">
             <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-2 text-xs sm:px-6">
               <div className="flex items-center gap-1.5 text-slate-500">
-                <button
-                  type="button"
-                  onClick={() => handleSelectTab("welcome")}
-                  className="font-semibold text-teal-700 hover:underline"
-                >
+                <button type="button" onClick={() => handleSelectTab("welcome")} className="font-semibold text-teal-700 hover:underline">
                   Home
                 </button>
                 <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
@@ -430,9 +409,7 @@ export function App() {
                 <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
                 <span className="font-bold text-slate-900">{activeNav.label}</span>
               </div>
-              <span className="hidden text-[11px] text-slate-400 sm:inline">
-                {activeNav.subtitle}
-              </span>
+              <span className="hidden text-[11px] text-slate-400 sm:inline">{activeNav.subtitle}</span>
             </div>
           </div>
         )}
@@ -440,18 +417,22 @@ export function App() {
         <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
           {activeTab === "welcome" && (
             <WelcomePage
+              archetype={archetype}
+              onChangeArchetype={handleChangeArchetype}
               onNavigateTab={handleSelectTab}
               onRemixToVideo={handleRemixToVideo}
             />
           )}
           {activeTab === "dashboard" && (
             <CommandCenter
+              archetype={archetype}
               onNavigateTab={handleSelectTab}
               onRemixToVideo={handleRemixToVideo}
             />
           )}
           {activeTab === "ytlens" && (
             <YouTubeLens
+              archetype={archetype}
               onNavigateTab={handleSelectTab}
               onRemixToVideo={handleRemixToVideo}
             />
@@ -465,19 +446,11 @@ export function App() {
             />
           )}
           {activeTab === "auditor" && <YeppAuditor />}
-          {activeTab === "research" && (
-            <ResearchHub onRemixToVideo={handleRemixToVideo} />
-          )}
-          {activeTab === "coach" && (
-            <AiCoach onNavigateTab={(tab) => handleSelectTab(tab)} />
-          )}
-          {activeTab === "autopilot" && (
-            <AutopilotView onOpenBuiltVideo={handleOpenBuiltVideo} />
-          )}
+          {activeTab === "research" && <ResearchHub onRemixToVideo={handleRemixToVideo} />}
+          {activeTab === "coach" && <AiCoach onNavigateTab={(tab) => handleSelectTab(tab)} />}
+          {activeTab === "autopilot" && <AutopilotView onOpenBuiltVideo={handleOpenBuiltVideo} />}
           {activeTab === "products" && <ProductSuite />}
-          {activeTab === "prompts" && (
-            <PromptStudio mcpEndpoint={health?.mcp_endpoint} />
-          )}
+          {activeTab === "prompts" && <PromptStudio mcpEndpoint={health?.mcp_endpoint} />}
         </main>
       </div>
     </div>

@@ -259,6 +259,101 @@ export interface PromptGenerateResponse {
   usage_notes: string[];
 }
 
+export type CreatorArchetype =
+  | "on_camera_educator"
+  | "video_podcast"
+  | "vlog_lifestyle"
+  | "gaming_live"
+  | "music_artist"
+  | "tech_shopping"
+  | "kids_family"
+  | "faceless_explainer";
+
+export interface CreatorArchetypeMeta {
+  id: CreatorArchetype;
+  label: string;
+  shortLabel: string;
+  description: string;
+  formats: string[];
+  monetizationRails: string[];
+  primaryPolicyFocus: string;
+}
+
+export const CREATOR_ARCHETYPES: CreatorArchetypeMeta[] = [
+  {
+    id: "on_camera_educator",
+    label: "On-Camera Educator & Essayist",
+    shortLabel: "On-Camera",
+    description: "Talking-head tutorials, deep essays, and B-roll storytelling with original human voice.",
+    formats: ["16:9 Deep Dive", "3-Min Shorts (<=180s)", "Test & Compare Titles"],
+    monetizationRails: ["AdSense", "Digital Products", "Memberships", "27-Lang Auto-Dub"],
+    primaryPolicyFocus: "Watch-time A/B packaging, B-roll licensing & Synthetic B-roll disclosure",
+  },
+  {
+    id: "video_podcast",
+    label: "Video Podcast & Interview Show",
+    shortLabel: "Podcasts",
+    description: "Multi-cam or animated 2-host conversations clipped into vertical 60s–180s Shorts.",
+    formats: ["Long-Form Episodes", "2-Host Split", "3-Min Shorts Clips"],
+    monetizationRails: ["AdSense", "Sponsorship Paid Promo", "Memberships", "Hype Boost"],
+    primaryPolicyFocus: "Reused Content (transformative edits on guest clips) + Paid Promotion flag",
+  },
+  {
+    id: "vlog_lifestyle",
+    label: "Vlog, Lifestyle & Personal Brand",
+    shortLabel: "Vlog & Brand",
+    description: "Day-in-the-life, travel, fitness & creator communities with Shopping & Jewels.",
+    formats: ["16:9 Vlogs", "Vertical Live", "Channel Communities"],
+    monetizationRails: ["AdSense", "YouTube Shopping Affiliate", "Live Jewels & Gifts", "Hype"],
+    primaryPolicyFocus: "Creator Music licensing, Paid Promo disclosure & Fan Community safety",
+  },
+  {
+    id: "gaming_live",
+    label: "Gaming & Live Streamer",
+    shortLabel: "Gaming & Live",
+    description: "Horizontal gameplay streams, vertical live Shorts feeds & highlight commentary.",
+    formats: ["Horizontal Streams", "Vertical Live (Jewels)", "3-Min Highlight Shorts"],
+    monetizationRails: ["Vertical Live Jewels & Gifts", "Super Chat", "Memberships", "AdSense"],
+    primaryPolicyFocus: "Reused Content (raw silent gameplay fails YPP — add voice/face commentary)",
+  },
+  {
+    id: "music_artist",
+    label: "Music, Devotional & Performing Artist",
+    shortLabel: "Music & Audio",
+    description: "Original songs, lyrical films, live sessions & multi-language devotional channels.",
+    formats: ["16:9 Lyrical Film", "Shorts Hooks", "Official Artist Channel"],
+    monetizationRails: ["AdSense", "Content ID / Music", "Shopping Merch", "Memberships"],
+    primaryPolicyFocus: "Inauthentic Content (avoid static single-image audio loops — animate scenes)",
+  },
+  {
+    id: "tech_shopping",
+    label: "Tech Reviews & Shopping Affiliate",
+    shortLabel: "Tech & Shopping",
+    description: "Product teardowns, software comparisons, and direct YouTube Shopping affiliate tagging.",
+    formats: ["16:9 Review", "3-Min Shorts Demo", "Pinned Product Tags"],
+    monetizationRails: ["YouTube Shopping Affiliate", "AdSense", "Sponsorships", "Digital Bundles"],
+    primaryPolicyFocus: "Paid Promotion checkbox, original hands-on footage & honest YMYL claims",
+  },
+  {
+    id: "kids_family",
+    label: "Kids, Family & Animation",
+    shortLabel: "Kids & COPPA",
+    description: "Educational rhymes, animated moral stories, and family-safe learning series.",
+    formats: ["16:9 Story Series", "Character-Locked Animation", "Shorts"],
+    monetizationRails: ["AdSense (Non-Personalized)", "Channel Merch", "Parent Guides"],
+    primaryPolicyFocus: "COPPA 'Made for Kids' flag (disables personalized ads, comments & Hype)",
+  },
+  {
+    id: "faceless_explainer",
+    label: "Faceless & Visual Explainer Studio",
+    shortLabel: "Faceless Studio",
+    description: "Scripted documentaries, whiteboards, and stylized motion essays without appearing on camera.",
+    formats: ["Multi-Scene Essay", "Whiteboard Sketch", "3-Min Vertical"],
+    monetizationRails: ["AdSense", "Digital Products", "27-Lang Auto-Dub", "Shopping"],
+    primaryPolicyFocus: "July 2025 Inauthentic Content (Swap-Test variance) + Synthetic Disclosure",
+  },
+];
+
 export type StudioTab =
   | "welcome"
   | "dashboard"

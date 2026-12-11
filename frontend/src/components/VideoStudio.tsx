@@ -6,11 +6,17 @@ import {
   CheckCircle2,
   Copy,
   Download,
+  FileCode2,
+  FileJson,
+  FileText,
   Film,
   Image as ImageIcon,
+  Languages,
   Layers,
   Loader2,
+  Megaphone,
   Palette,
+  Play,
   Plus,
   ShieldCheck,
   Sparkles,
@@ -19,9 +25,16 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { api, VIDEO_FORMAT_OPTIONS, VISUAL_STYLE_OPTIONS, VOICE_OPTIONS } from "../api";
+import {
+  api,
+  downloadTextFile,
+  VIDEO_FORMAT_OPTIONS,
+  VISUAL_STYLE_OPTIONS,
+  VOICE_OPTIONS,
+} from "../api";
 import type { CharacterRecord, VideoFormat, VideoProject, VisualStyle } from "../types";
 import { CanvasVideoPlayer } from "./CanvasVideoPlayer";
+import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
 
 interface VideoStudioProps {
   remixTopic?: string | null;
@@ -411,12 +424,70 @@ function buildRetentionCurve(video: VideoProject): {
   return { points: pts, avgRetention: Math.round(avg) };
 }
 
+type VideoStepId = "brief" | "stage" | "packaging";
+
+const FORMAT_POLICY_GUIDANCE: Record<
+  VideoFormat,
+  { badge: string; aspect: "16:9" | "9:16"; policyNote: string }
+> = {
+  multi_scene: {
+    badge: "16:9 Long-Form / B-Roll",
+    aspect: "16:9",
+    policyNote:
+      "Pairs original voice/on-camera segments with scene-varied B-roll every 5–8s to clear July 2025 Swap-Test checks.",
+  },
+  shorts: {
+    badge: "9:16 Shorts ≤180s",
+    aspect: "9:16",
+    policyNote:
+      "Supports up to 3-minute (180s) YouTube Shorts. Open with an immediate 0s visual/vocal hook and dynamic karaoke pacing.",
+  },
+  whiteboard: {
+    badge: "16:9 Visual Essay",
+    aspect: "16:9",
+    policyNote:
+      "Progressive ink strokes & custom diagrams prove high human editorial authorship under YPP originality rules.",
+  },
+  animated_podcast: {
+    badge: "16:9 2-Host Podcast",
+    aspect: "16:9",
+    policyNote:
+      "Split-screen 2-host dialogue & waveforms; ideal for clipping 60s–180s Shorts highlights and marking Paid Promotion sponsors.",
+  },
+  ai_avatar: {
+    badge: "16:9 Presenter Stage",
+    aspect: "16:9",
+    policyNote:
+      "Bind a Character DNA seed for consistent presenter identity; check Altered/Synthetic Content when using realistic AI hosts.",
+  },
+  single_scene: {
+    badge: "16:9 Music Visualizer",
+    aspect: "16:9",
+    policyNote:
+      "Continuous animated particle/waveform motion required — static single-image audio loops risk Inauthentic Content flags.",
+  },
+};
+
+const AUTO_DUB_SAMPLE_LANGS = [
+  "Spanish",
+  "Hindi",
+  "Portuguese",
+  "Tamil",
+  "Japanese",
+  "German",
+  "French",
+  "Arabic",
+  "Korean",
+  "Indonesian",
+];
+
 export const VideoStudio: React.FC<VideoStudioProps> = ({
   remixTopic,
   onRemixConsumed,
   focusVideoId,
   onFocusVideoConsumed,
 }) => {
+  const [activeStep, setActiveStep] = useState<VideoStepId>("brief");
   const [videos, setVideos] = useState<VideoProject[]>([]);
   const [characters, setCharacters] = useState<CharacterRecord[]>([]);
   const [activeVideo, setActiveVideo] = useState<VideoProject | null>(null);
@@ -440,6 +511,18 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
   const [seekToSec, setSeekToSec] = useState<number | null>(null);
   const [selectedTitleOverride, setSelectedTitleOverride] = useState<string | null>(null);
   const thumbCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  // Step 3: 2026 Policy, Paid Promo & 27-Language Auto-Dubbing readiness state
+  const [autoDubbingEnabled, setAutoDubbingEnabled] = useState(true);
+  const [dubChecks, setDubChecks] = useState({
+    cleanStem: true,
+    noHardsubs: true,
+    authorizedVoice: true,
+    pacingHeadroom: true,
+  });
+  const [hasPaidSponsor, setHasPaidSponsor] = useState(false);
+  const [paidPromoChecked, setPaidPromoChecked] = useState(true);
+  const [exportInspectTab, setExportInspectTab] = useState<"openreel" | "srt" | "colab">("colab");
 
   // Character Vault drawer state
   const [vaultOpen, setVaultOpen] = useState(false);
@@ -475,6 +558,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
   useEffect(() => {
     if (remixTopic) {
       setTopic(remixTopic);
+      setActiveStep("brief");
       onRemixConsumed?.();
     }
   }, [remixTopic, onRemixConsumed]);
@@ -484,6 +568,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
       const found = videos.find((v) => v.id === focusVideoId);
       if (found) {
         setActiveVideo(found);
+        setActiveStep("stage");
         onFocusVideoConsumed?.();
       } else {
         api
@@ -491,12 +576,22 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
           .then((list) => {
             setVideos(list);
             const match = list.find((v) => v.id === focusVideoId);
-            if (match) setActiveVideo(match);
+            if (match) {
+              setActiveVideo(match);
+              setActiveStep("stage");
+            }
           })
           .finally(() => onFocusVideoConsumed?.());
       }
     }
   }, [focusVideoId, videos, onFocusVideoConsumed]);
+
+  const handleFormatChange = (nextFormat: VideoFormat) => {
+    setFormat(nextFormat);
+    if (nextFormat === "shorts" && durationMinutes > 3.0) {
+      setDurationMinutes(1.5);
+    }
+  };
 
   const handleCreateVideo = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -504,11 +599,13 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
     setCreating(true);
     setError(null);
     try {
+      const effectiveDuration =
+        format === "shorts" ? Math.min(3.0, Math.max(0.5, durationMinutes)) : durationMinutes;
       const created = await api.createVideo({
         topic: topic.trim(),
         format,
         style,
-        duration_minutes: durationMinutes,
+        duration_minutes: effectiveDuration,
         voice_id: voiceId,
         character_id: characterId || null,
         custom_script: showCustomScript && customScript.trim() ? customScript.trim() : null,
@@ -516,11 +613,17 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
       });
       setVideos((prev) => [created, ...prev]);
       setActiveVideo(created);
+      setActiveStep("stage");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to synthesize video project.");
     } finally {
       setCreating(false);
     }
+  };
+
+  const handleSelectProject = (video: VideoProject) => {
+    setActiveVideo(video);
+    setActiveStep("stage");
   };
 
   const handleDeleteVideo = async (id: string) => {
@@ -601,10 +704,10 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
   }, [activeVideo?.id]);
 
   useEffect(() => {
-    if (effectiveActiveVideo && thumbCanvasRef.current) {
+    if (activeStep === "packaging" && effectiveActiveVideo && thumbCanvasRef.current) {
       drawThumbnailPoster(thumbCanvasRef.current, effectiveActiveVideo);
     }
-  }, [effectiveActiveVideo]);
+  }, [effectiveActiveVideo, activeStep]);
 
   const retentionData = useMemo(() => {
     if (!activeVideo) return null;
@@ -628,16 +731,59 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
     a.remove();
   };
 
+  const handleDownloadFullExportPack = () => {
+    if (!effectiveActiveVideo) return;
+    downloadTextFile(
+      `${effectiveActiveVideo.id}.openreel.json`,
+      JSON.stringify(effectiveActiveVideo.openreel_project, null, 2),
+      "application/json"
+    );
+    setTimeout(() => {
+      downloadTextFile(`${effectiveActiveVideo.id}.srt`, effectiveActiveVideo.srt_content);
+    }, 150);
+    setTimeout(() => {
+      downloadTextFile(
+        `colab_l4_render_${effectiveActiveVideo.id}.py`,
+        effectiveActiveVideo.colab_l4_script
+      );
+    }, 300);
+  };
+
+  const studioSections: FlowSection[] = useMemo(
+    () => [
+      {
+        id: "brief",
+        label: "1. Brief, Format & Script",
+        badge: `${videos.length} Saved`,
+      },
+      {
+        id: "stage",
+        label: "2. Stage Player & Timeline",
+        badge: effectiveActiveVideo ? `${effectiveActiveVideo.scenes.length} Scenes` : undefined,
+      },
+      {
+        id: "packaging",
+        label: "3. Packaging, Auto-Dubbing & Export",
+        badge: "27-Lang Ready",
+      },
+    ],
+    [videos.length, effectiveActiveVideo]
+  );
+
+  const dubReadinessCount = Object.values(dubChecks).filter(Boolean).length;
+  const activeFormatMeta = FORMAT_POLICY_GUIDANCE[format];
+  const activeFormatOption = VIDEO_FORMAT_OPTIONS.find((f) => f.value === format);
+
   return (
     <div className="space-y-6">
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            Faceless Video Studio
+            Creator &amp; Faceless Video Studio
           </h1>
           <p className="text-sm text-slate-600">
-            Synthesize YPP-compliant multi-scene films, Shorts, whiteboards & animated podcasts with live 60fps Canvas preview.
+            Produce On-Camera B-Roll, 3-Min Shorts (≤180s), 2-Host Video Podcasts, Music Visualizers &amp; multi-scene films with live 60fps Canvas preview.
           </p>
         </div>
         <button
@@ -664,19 +810,41 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
         </div>
       )}
 
-      {/* Main Grid: Builder + Active Stage */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Left: Generator Form + Project Queue */}
-        <div className="space-y-5 xl:col-span-4">
-          <form onSubmit={handleCreateVideo} className="studio-card space-y-4 p-4">
-            <div className="flex items-center justify-between">
+      {/* 3-Step Section Flow Navigation */}
+      <SectionFlowBar
+        sections={studioSections}
+        activeId={activeStep}
+        onChange={(id) => setActiveStep(id as VideoStepId)}
+        rightSlot={
+          effectiveActiveVideo ? (
+            <div className="flex items-center gap-2 text-xs">
+              <span className="hidden text-slate-500 sm:inline">Active:</span>
+              <span className="max-w-[220px] truncate rounded-lg border border-teal-200 bg-teal-50/70 px-2.5 py-1 font-semibold text-teal-800">
+                {effectiveActiveVideo.title}
+              </span>
+            </div>
+          ) : undefined
+        }
+      />
+
+      {/* STEP 1: BRIEF, FORMAT & SCRIPT */}
+      {activeStep === "brief" && (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          {/* Left: New Video Blueprint */}
+          <form onSubmit={handleCreateVideo} className="studio-card space-y-4 p-5 xl:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                 <Sparkles className="h-4 w-4 text-teal-600" />
                 New Video Blueprint
               </h2>
-              <span className="rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                Zero-CTA Guard
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                  {activeFormatMeta.badge}
+                </span>
+                <span className="rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                  Zero-CTA Guard
+                </span>
+              </div>
             </div>
 
             <div>
@@ -693,12 +861,14 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Format</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Creator Format (All 2025–2027 Channels)
+                </label>
                 <select
                   value={format}
-                  onChange={(e) => setFormat(e.target.value as VideoFormat)}
+                  onChange={(e) => handleFormatChange(e.target.value as VideoFormat)}
                   className="studio-input"
                 >
                   {VIDEO_FORMAT_OPTIONS.map((opt) => (
@@ -724,20 +894,60 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            {/* Format Policy & Aspect Callout */}
+            <div className="rounded-xl border border-teal-200/80 bg-teal-50/40 px-3.5 py-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-teal-900">
+                <span>
+                  {activeFormatOption?.label} · {activeFormatMeta.aspect}
+                </span>
+                <span className="font-mono text-[11px] text-teal-700">
+                  {activeFormatOption?.hint}
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-700">
+                {activeFormatMeta.policyNote}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Duration ({durationMinutes.toFixed(1)} min)
-                </label>
+                <div className="mb-1 flex items-center justify-between">
+                  <label className="text-xs font-medium text-slate-700">
+                    Duration ({durationMinutes.toFixed(1)} min · {Math.round(durationMinutes * 60)}s)
+                  </label>
+                  {format === "shorts" && (
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                      Shorts ≤180s
+                    </span>
+                  )}
+                </div>
                 <input
                   type="range"
                   min={0.5}
-                  max={15}
+                  max={format === "shorts" ? 3.0 : 15}
                   step={0.5}
-                  value={durationMinutes}
+                  value={format === "shorts" ? Math.min(3.0, durationMinutes) : durationMinutes}
                   onChange={(e) => setDurationMinutes(parseFloat(e.target.value))}
-                  className="mt-2 h-2 w-full cursor-pointer accent-teal-600"
+                  className="mt-1.5 h-2 w-full cursor-pointer accent-teal-600"
                 />
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {(format === "shorts" ? [0.5, 1.0, 2.0, 3.0] : [1.5, 3.0, 6.0, 10.0]).map(
+                    (preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setDurationMinutes(preset)}
+                        className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold transition ${
+                          durationMinutes === preset
+                            ? "border-teal-500 bg-teal-50 text-teal-800"
+                            : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                        }`}
+                      >
+                        {preset < 1 ? `${preset * 60}s` : `${preset}m`}
+                      </button>
+                    )
+                  )}
+                </div>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">Voice Profile</label>
@@ -806,62 +1016,84 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
               {creating ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Synthesizing Scenes & Timeline…
+                  Synthesizing Scenes &amp; Advancing to Stage…
                 </>
               ) : (
                 <>
                   <Film className="h-4 w-4" />
-                  Generate Video Project
+                  Generate Video Project &amp; Open Stage
                 </>
               )}
             </button>
           </form>
 
-          {/* Saved Projects List */}
-          <div className="studio-card p-4">
+          {/* Right: Saved Projects List */}
+          <div className="studio-card flex flex-col p-5 xl:col-span-5">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Studio Projects ({videos.length})
-              </h3>
-              {loadingList && <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500" />}
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Saved Studio Projects ({videos.length})
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Click any project to open Stage Player &amp; Timeline
+                </p>
+              </div>
+              {loadingList && <Loader2 className="h-4 w-4 animate-spin text-slate-500" />}
             </div>
 
             {videos.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-xs text-slate-500">
-                No projects yet. Generate your first faceless video above.
-              </p>
+              <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
+                <Film className="mb-2 h-8 w-8 text-teal-600/50" />
+                <p className="text-xs font-medium text-slate-700">No studio projects yet</p>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Generate your first blueprint on the left to unlock the 60fps Stage Player, NLE Timeline, and Export Pack.
+                </p>
+              </div>
             ) : (
-              <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+              <div className="max-h-[540px] flex-1 space-y-2 overflow-y-auto pr-1">
                 {videos.map((v) => {
                   const selected = activeVideo?.id === v.id;
                   return (
                     <div
                       key={v.id}
-                      onClick={() => setActiveVideo(v)}
-                      className={`group flex cursor-pointer items-start justify-between gap-2 rounded-lg border p-2.5 transition ${
+                      onClick={() => handleSelectProject(v)}
+                      className={`group flex cursor-pointer items-start justify-between gap-2 rounded-xl border p-3 transition ${
                         selected
-                          ? "border-teal-500 bg-teal-50/60"
-                          : "border-slate-200 bg-slate-50/70 hover:border-slate-300 hover:bg-white"
+                          ? "border-teal-500 bg-teal-50/60 shadow-sm"
+                          : "border-slate-200 bg-slate-50/70 hover:border-teal-300 hover:bg-white"
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-slate-900">{v.title}</p>
-                        <p className="mt-0.5 text-[11px] text-slate-600">
-                          {v.aspect_ratio} · {v.format.replace(/_/g, " ")} ·{" "}
-                          {Math.round(v.duration_sec)}s
+                        <div className="flex items-center gap-1.5">
+                          <p className="truncate text-xs font-semibold text-slate-900">{v.title}</p>
+                        </div>
+                        <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
+                          <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200">
+                            {v.aspect_ratio}
+                          </span>
+                          <span>{v.format.replace(/_/g, " ")}</span>
+                          <span>·</span>
+                          <span>{v.style.replace(/_/g, " ")}</span>
+                          <span>·</span>
+                          <span>{Math.round(v.duration_sec)}s</span>
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          void handleDeleteVideo(v.id);
-                        }}
-                        className="rounded p-1 text-slate-400 opacity-70 transition hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
-                        title="Delete project"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <span className="hidden rounded-md bg-teal-600/10 px-2 py-0.5 text-[10px] font-semibold text-teal-700 group-hover:inline-flex">
+                          Open Stage →
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleDeleteVideo(v.id);
+                          }}
+                          className="rounded p-1 text-slate-400 opacity-70 transition hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
+                          title="Delete project"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -869,9 +1101,11 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
             )}
           </div>
         </div>
+      )}
 
-        {/* Right: Canvas Player + Pre-Flight + Scenes */}
-        <div className="space-y-5 xl:col-span-8">
+      {/* STEP 2: STAGE PLAYER & TIMELINE */}
+      {activeStep === "stage" && (
+        <div className="space-y-5">
           {effectiveActiveVideo ? (
             <>
               <CanvasVideoPlayer
@@ -896,7 +1130,10 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                 const mapY = (pct: number) =>
                   padY + (1 - Math.max(0, Math.min(100, pct)) / 100) * plotH;
                 const linePath = pts
-                  .map((p, i) => `${i === 0 ? "M" : "L"} ${mapX(p.sec).toFixed(1)} ${mapY(p.pct).toFixed(1)}`)
+                  .map(
+                    (p, i) =>
+                      `${i === 0 ? "M" : "L"} ${mapX(p.sec).toFixed(1)} ${mapY(p.pct).toFixed(1)}`
+                  )
                   .join(" ");
                 const areaPath =
                   pts.length > 0
@@ -909,7 +1146,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                       <div className="flex items-center gap-2">
                         <Layers className="h-4 w-4 text-teal-600" />
                         <h3 className="text-sm font-semibold text-slate-900">
-                          Interactive 3-Track OpenReel Timeline & Retention Curve
+                          Interactive 3-Track NLE Timeline &amp; Predicted Retention Curve
                         </h3>
                       </div>
                       <div className="flex items-center gap-2 text-xs">
@@ -926,8 +1163,12 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                     {/* Predicted Viewer Retention % Curve (SVG) */}
                     <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-2.5">
                       <div className="mb-1 flex items-center justify-between text-[10px] font-medium text-slate-600">
-                        <span>Predicted Viewer Retention % (Hook Hold + Scene Pattern-Interrupt Lifts)</span>
-                        <span className="font-semibold text-teal-700">Click any timeline clip below to seek</span>
+                        <span>
+                          Predicted Viewer Retention % (Hook Hold + Scene Pattern-Interrupt Lifts)
+                        </span>
+                        <span className="font-semibold text-teal-700">
+                          Click any timeline clip below to seek
+                        </span>
                       </div>
                       <svg
                         viewBox={`0 0 ${svgW} ${svgH}`}
@@ -1020,7 +1261,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                       {/* Track 1: Visuals & Motion */}
                       <div className="flex items-center gap-2">
                         <span className="w-28 shrink-0 text-[11px] font-semibold text-slate-800">
-                          Visuals & Motion
+                          Visuals &amp; Motion
                         </span>
                         <div className="relative h-9 flex-1 overflow-hidden rounded-lg border border-slate-200 bg-white">
                           {effectiveActiveVideo.scenes.map((scene) => {
@@ -1133,17 +1374,100 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                 );
               })()}
 
-              {/* Live 16:9 Movie-Poster Thumbnail Canvas Generator + Test & Compare Title Switcher */}
-              <div className="studio-card space-y-3 p-4">
+              {/* Scene-by-Scene Breakdown Cards */}
+              <div className="studio-card p-4">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    Scene-by-Scene Breakdown ({effectiveActiveVideo.scenes.length} Scenes)
+                  </h3>
+                  <span className="text-[11px] text-slate-500">
+                    Click any scene card to jump playhead
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {effectiveActiveVideo.scenes.map((scene) => {
+                    const isPlayingScene =
+                      playheadSec >= scene.start_sec && playheadSec < scene.end_sec;
+                    return (
+                      <button
+                        key={scene.index}
+                        type="button"
+                        onClick={() => handleJumpToTime(scene.start_sec)}
+                        className={`rounded-xl border p-3 text-left transition ${
+                          isPlayingScene
+                            ? "border-teal-500 bg-teal-50/50 shadow-sm"
+                            : "border-slate-200 bg-slate-50/70 hover:border-teal-300 hover:bg-white"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-1.5 text-xs font-semibold text-teal-700">
+                            <Play className="h-3 w-3" />
+                            Scene {scene.index + 1} · {scene.title}
+                          </span>
+                          <span className="rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] text-slate-700">
+                            {scene.start_sec.toFixed(1)}s–{scene.end_sec.toFixed(1)}s
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-slate-800">
+                          {scene.narration}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
+                          <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-600">
+                            {scene.motion_vector}
+                          </span>
+                          <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-600">
+                            {scene.geometry_kind}
+                          </span>
+                          {scene.transient_stamp && (
+                            <span className="rounded border border-amber-200 bg-amber-50/70 px-2 py-0.5 font-semibold text-amber-700">
+                              Stamp: {scene.transient_stamp}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="studio-card flex min-h-[420px] flex-col items-center justify-center p-8 text-center">
+              <Film className="mb-3 h-10 w-10 text-teal-600/60" />
+              <h3 className="text-base font-semibold text-slate-900">
+                No Active Video Project Selected
+              </h3>
+              <p className="mt-1 max-w-md text-xs text-slate-600">
+                Create a new blueprint or pick a saved project in Step 1 to launch the 60fps Canvas Player and 3-Track NLE Timeline.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveStep("brief")}
+                className="studio-btn-primary mt-4 px-4 py-2 text-xs"
+              >
+                Go to 1. Brief, Format &amp; Script
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* STEP 3: PACKAGING, AUTO-DUBBING & EXPORT */}
+      {activeStep === "packaging" && (
+        <div className="space-y-5">
+          {effectiveActiveVideo ? (
+            <>
+              {/* YouTube Studio Test & Compare Title Switcher + Live 16:9 Thumbnail Poster Generator */}
+              <div className="studio-card space-y-3 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <ImageIcon className="h-4 w-4 text-amber-600" />
                     <div>
                       <h3 className="text-sm font-semibold text-slate-900">
-                        16:9 Thumbnail Poster Preview (1280×720)
+                        YouTube Studio &ldquo;Test &amp; Compare&rdquo; Title Switcher &amp; 16:9 Poster Generator
                       </h3>
                       <p className="text-[11px] text-slate-600">
-                        50/50 theatrical crimson-indigo + 3D gold headline & style-matched hero with clean lower-right duration safe zone
+                        YouTube&apos;s native Test &amp; Compare optimizes for{" "}
+                        <span className="font-semibold text-teal-700">Watch-Time Share</span>, not empty clickbait CTR!
                       </p>
                     </div>
                   </div>
@@ -1157,12 +1481,11 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                   </button>
                 </div>
 
-                {/* YouTube Studio "Test & Compare" Title Switcher */}
-                <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-700">
-                        YouTube Studio &ldquo;Test &amp; Compare&rdquo; Title Switcher
+                        Active Test Variant (Updates Live Poster Headline)
                       </span>
                       <p className="mt-0.5 text-xs font-bold text-slate-900">
                         {effectiveActiveVideo.title}
@@ -1236,9 +1559,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                               {len} chars · {badge.label}
                             </span>
                             {isSelected && (
-                              <span className="text-[10px] font-bold text-teal-700">
-                                Active
-                              </span>
+                              <span className="text-[10px] font-bold text-teal-700">Active</span>
                             )}
                           </div>
                         </button>
@@ -1247,23 +1568,72 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                   </div>
                 </div>
 
-                <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
-                  <canvas
-                    ref={thumbCanvasRef}
-                    width={1280}
-                    height={720}
-                    className="aspect-video w-full rounded-lg shadow-md"
-                  />
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 lg:col-span-7">
+                    <canvas
+                      ref={thumbCanvasRef}
+                      width={1280}
+                      height={720}
+                      className="aspect-video w-full rounded-lg shadow-md"
+                    />
+                  </div>
+
+                  <div className="flex flex-col justify-between space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 lg:col-span-5">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <h4 className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                          <Palette className="h-3.5 w-3.5 text-amber-600" />
+                          Movie-Poster Prompt (nano-pro)
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => copyText("thumb", effectiveActiveVideo.thumbnail_prompt)}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 hover:text-teal-800"
+                        >
+                          {copiedKey === "thumb" ? (
+                            <>
+                              <Check className="h-3 w-3" /> Copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" /> Copy Prompt
+                            </>
+                          )}
+                        </button>
+                      </div>
+                      <p className="mt-1.5 rounded-lg border border-slate-200 bg-white p-2.5 font-mono text-[11px] leading-relaxed text-slate-700">
+                        {effectiveActiveVideo.thumbnail_prompt}
+                      </p>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-800">
+                          YouTube Description (Zero-CTA)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => copyText("desc", effectiveActiveVideo.description)}
+                          className="text-[11px] font-medium text-teal-700 hover:text-teal-800"
+                        >
+                          {copiedKey === "desc" ? "Copied!" : "Copy description"}
+                        </button>
+                      </div>
+                      <p className="mt-1 line-clamp-4 rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-600">
+                        {effectiveActiveVideo.description}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Pre-Flight YPP Safety & Metadata */}
+              {/* 2026 Policy & 27-Language Auto-Dubbing Pre-Flight Card */}
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="studio-card space-y-3 p-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                       <ShieldCheck className="h-4 w-4 text-teal-600" />
-                      YPP Pre-Flight Safety Check
+                      2026 YPP Policy &amp; Disclosure Pre-Flight
                     </h3>
                     <span
                       className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
@@ -1272,7 +1642,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                           : "border-amber-200 bg-amber-50/70 text-amber-700"
                       }`}
                     >
-                      Swap Uniqueness: {effectiveActiveVideo.preflight.swap_test_uniqueness_score}/10
+                      Swap-Test Score: {effectiveActiveVideo.preflight.swap_test_uniqueness_score}/10
                     </span>
                   </div>
 
@@ -1289,6 +1659,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                         </span>
                       )}
                     </div>
+
                     <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
                       <span className="text-slate-700">Title Hygiene</span>
                       <span
@@ -1303,115 +1674,363 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                           : "Review Title"}
                       </span>
                     </div>
+
                     <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-                      <span className="text-slate-700">Synthetic Media Disclosure</span>
+                      <span className="text-slate-700">Synthetic / Altered Media Disclosure</span>
                       <span className="font-semibold text-amber-700">
                         {effectiveActiveVideo.preflight.synthetic_disclosure_required
                           ? "Check Altered Content box"
                           : "Not required"}
                       </span>
                     </div>
+
+                    {/* Paid Promotion / Sponsorship Disclosure Reminder */}
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1.5 font-medium text-slate-800">
+                          <Megaphone className="h-3.5 w-3.5 text-amber-600" />
+                          Paid Promotion / Brand Sponsor
+                        </span>
+                        <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-slate-700">
+                          <input
+                            type="checkbox"
+                            checked={hasPaidSponsor}
+                            onChange={(e) => setHasPaidSponsor(e.target.checked)}
+                            className="h-3.5 w-3.5 rounded accent-teal-600"
+                          />
+                          Includes sponsor
+                        </label>
+                      </div>
+                      {hasPaidSponsor ? (
+                        <label className="mt-2 flex cursor-pointer items-center gap-2 rounded-md border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 text-[11px] font-medium text-amber-900">
+                          <input
+                            type="checkbox"
+                            checked={paidPromoChecked}
+                            onChange={(e) => setPaidPromoChecked(e.target.checked)}
+                            className="h-3.5 w-3.5 rounded accent-amber-600"
+                          />
+                          YouTube Studio &ldquo;My video contains paid promotion&rdquo; box verified
+                        </label>
+                      ) : (
+                        <p className="mt-1 text-[11px] text-slate-500">
+                          Reminder: Enable Paid Promotion &amp; Synthetic Media checkboxes in YouTube Studio whenever sponsored or photorealistic AI scenes are used.
+                        </p>
+                      )}
+                    </div>
+
                     <p className="text-[11px] text-slate-600">
                       {effectiveActiveVideo.preflight.duration_diversity_note}
                     </p>
                   </div>
                 </div>
 
-                {/* Thumbnail Prompt & YouTube Metadata */}
+                {/* 27-Language Expressive AI Auto-Dubbing Readiness */}
                 <div className="studio-card space-y-3 p-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                      <Palette className="h-4 w-4 text-amber-600" />
-                      Movie-Poster Thumbnail & SEO
+                      <Languages className="h-4 w-4 text-teal-600" />
+                      27-Language Expressive AI Auto-Dubbing
                     </h3>
                     <button
                       type="button"
-                      onClick={() => copyText("thumb", effectiveActiveVideo.thumbnail_prompt)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800"
+                      onClick={() => setAutoDubbingEnabled((v) => !v)}
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold transition ${
+                        autoDubbingEnabled
+                          ? "border-teal-500 bg-teal-50 text-teal-800"
+                          : "border-slate-300 bg-slate-100 text-slate-600"
+                      }`}
                     >
-                      {copiedKey === "thumb" ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" /> Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" /> Copy Prompt
-                        </>
-                      )}
+                      {autoDubbingEnabled
+                        ? `Enabled (${dubReadinessCount}/4 Ready)`
+                        : "Auto-Dub Off"}
                     </button>
                   </div>
-                  <p className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-[11px] leading-relaxed text-slate-700">
-                    {effectiveActiveVideo.thumbnail_prompt}
+
+                  <p className="text-xs text-slate-600">
+                    YouTube&apos;s Expressive AI Auto-Dubbing translates vocal tone and emotion across{" "}
+                    <span className="font-semibold text-slate-900">27 languages</span>. Verify stem separation and caption hygiene before upload:
                   </p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-700">YouTube Description</span>
-                    <button
-                      type="button"
-                      onClick={() => copyText("desc", effectiveActiveVideo.description)}
-                      className="text-xs font-medium text-slate-700 hover:text-teal-700"
-                    >
-                      {copiedKey === "desc" ? "Copied!" : "Copy description"}
-                    </button>
+
+                  <div className="space-y-1.5 text-xs">
+                    {[
+                      {
+                        key: "cleanStem" as const,
+                        label: "Clean isolated vocal stem (BGM ducked ≤ -24 dB for dubbing)",
+                      },
+                      {
+                        key: "noHardsubs" as const,
+                        label: "Zero baked-in full-paragraph subtitles (transient stamps only)",
+                      },
+                      {
+                        key: "authorizedVoice" as const,
+                        label: "Original human or authorized voice (passes Reused Content check)",
+                      },
+                      {
+                        key: "pacingHeadroom" as const,
+                        label: "0.84x–1.0x pacing headroom for translated phrasing expansion",
+                      },
+                    ].map((item) => (
+                      <label
+                        key={item.key}
+                        className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 hover:bg-white"
+                      >
+                        <span className="text-slate-700">{item.label}</span>
+                        <input
+                          type="checkbox"
+                          checked={dubChecks[item.key]}
+                          onChange={(e) =>
+                            setDubChecks((prev) => ({ ...prev, [item.key]: e.target.checked }))
+                          }
+                          className="h-4 w-4 shrink-0 rounded accent-teal-600"
+                        />
+                      </label>
+                    ))}
                   </div>
-                  <p className="line-clamp-3 text-xs text-slate-600">
-                    {effectiveActiveVideo.description}
-                  </p>
+
+                  <div className="flex flex-wrap items-center gap-1 pt-1">
+                    {AUTO_DUB_SAMPLE_LANGS.map((lang) => (
+                      <span
+                        key={lang}
+                        className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-600"
+                      >
+                        {lang}
+                      </span>
+                    ))}
+                    <span className="rounded-md border border-teal-200 bg-teal-50/70 px-1.5 py-0.5 text-[10px] font-semibold text-teal-700">
+                      +17 more
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* Scene Timeline Cards */}
-              <div className="studio-card p-4">
-                <h3 className="mb-3 text-sm font-semibold text-slate-900">
-                  Scene Breakdown ({effectiveActiveVideo.scenes.length} Scenes)
-                </h3>
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  {effectiveActiveVideo.scenes.map((scene) => (
-                    <div
-                      key={scene.index}
-                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-teal-700">
-                          Scene {scene.index + 1} · {scene.title}
+              {/* 1-Click Export Pack: OpenReel v1.2.0 JSON, .srt Captions & Colab L4 Render Script */}
+              <div className="studio-card space-y-4 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                      <Download className="h-4 w-4 text-teal-600" />
+                      1-Click Export Pack (OpenReel v1.2.0 + .srt + Colab L4 Cloud Render)
+                    </h3>
+                    <p className="text-xs text-slate-600">
+                      Download production-ready project files for OpenReel Video, YouTube multi-language captions, and Google Colab L4 GPU rendering.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleDownloadFullExportPack}
+                    className="studio-btn-primary px-4 py-2 text-xs"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download All 3 Export Files
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                  {/* OpenReel v1.2.0 JSON */}
+                  <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                          <FileJson className="h-4 w-4 text-teal-600" />
+                          OpenReel v1.2.0 JSON
                         </span>
-                        <span className="rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] text-slate-700">
-                          {scene.start_sec.toFixed(1)}s–{scene.end_sec.toFixed(1)}s
+                        <span className="rounded bg-teal-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-teal-700">
+                          .openreel.json
                         </span>
                       </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-800">
-                        {scene.narration}
+                      <p className="mt-1 text-[11px] text-slate-600">
+                        Multi-track timeline with visual clips, transient stamps, and word timings.
                       </p>
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
-                        <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-600">
-                          {scene.motion_vector}
-                        </span>
-                        <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-600">
-                          {scene.geometry_kind}
-                        </span>
-                        {scene.transient_stamp && (
-                          <span className="rounded border border-amber-200 bg-amber-50/70 px-2 py-0.5 font-semibold text-amber-700">
-                            Stamp: {scene.transient_stamp}
-                          </span>
-                        )}
-                      </div>
                     </div>
-                  ))}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadTextFile(
+                            `${effectiveActiveVideo.id}.openreel.json`,
+                            JSON.stringify(effectiveActiveVideo.openreel_project, null, 2),
+                            "application/json"
+                          )
+                        }
+                        className="studio-btn-secondary flex-1 py-1.5 text-xs"
+                      >
+                        <Download className="h-3.5 w-3.5" /> Download
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyText(
+                            "openreel",
+                            JSON.stringify(effectiveActiveVideo.openreel_project, null, 2)
+                          )
+                        }
+                        className="studio-btn-secondary px-2.5 py-1.5 text-xs"
+                        title="Copy JSON"
+                      >
+                        {copiedKey === "openreel" ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* .srt Captions */}
+                  <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                          <FileText className="h-4 w-4 text-amber-600" />
+                          .srt Captions
+                        </span>
+                        <span className="rounded bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-700">
+                          .srt
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-slate-600">
+                        Time-coded SubRip captions ready for YouTube Studio &amp; 27-language dubbing.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadTextFile(
+                            `${effectiveActiveVideo.id}.srt`,
+                            effectiveActiveVideo.srt_content
+                          )
+                        }
+                        className="studio-btn-secondary flex-1 py-1.5 text-xs"
+                      >
+                        <Download className="h-3.5 w-3.5" /> Download
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => copyText("srt", effectiveActiveVideo.srt_content)}
+                        className="studio-btn-secondary px-2.5 py-1.5 text-xs"
+                        title="Copy SRT"
+                      >
+                        {copiedKey === "srt" ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Colab L4 Cloud Render Script */}
+                  <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                          <FileCode2 className="h-4 w-4 text-sky-600" />
+                          Colab L4 Render Script
+                        </span>
+                        <span className="rounded bg-sky-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-sky-700">
+                          .py
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-slate-600">
+                        Offload 1080p NVENC rendering &amp; Whisper sync to Colab L4 GPU (zero local heat).
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadTextFile(
+                            `colab_l4_render_${effectiveActiveVideo.id}.py`,
+                            effectiveActiveVideo.colab_l4_script
+                          )
+                        }
+                        className="studio-btn-secondary flex-1 py-1.5 text-xs"
+                      >
+                        <Download className="h-3.5 w-3.5" /> Download
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => copyText("colab", effectiveActiveVideo.colab_l4_script)}
+                        className="studio-btn-secondary px-2.5 py-1.5 text-xs"
+                        title="Copy Colab Script"
+                      >
+                        {copiedKey === "colab" ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Compact Export Source Inspector */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                      Export Payload Inspector
+                    </span>
+                    <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+                      {(
+                        [
+                          { id: "colab", label: "Colab L4 Script" },
+                          { id: "srt", label: ".srt Captions" },
+                          { id: "openreel", label: "OpenReel v1.2.0" },
+                        ] as const
+                      ).map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setExportInspectTab(tab.id)}
+                          className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                            exportInspectTab === tab.id
+                              ? "bg-teal-600 text-white"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <pre className="max-h-44 overflow-auto rounded-lg border border-slate-200 bg-white p-3 font-mono text-[11px] text-slate-800">
+                    {exportInspectTab === "colab"
+                      ? effectiveActiveVideo.colab_l4_script
+                      : exportInspectTab === "srt"
+                      ? effectiveActiveVideo.srt_content
+                      : JSON.stringify(effectiveActiveVideo.openreel_project, null, 2)}
+                  </pre>
                 </div>
               </div>
             </>
           ) : (
-            <div className="studio-card flex min-h-[460px] flex-col items-center justify-center p-8 text-center">
-              <Film className="mb-3 h-10 w-10 text-teal-600/60" />
+            <div className="studio-card flex min-h-[380px] flex-col items-center justify-center p-8 text-center">
+              <Sparkles className="mb-3 h-10 w-10 text-teal-600/60" />
               <h3 className="text-base font-semibold text-slate-900">
-                Ready to Synthesize Your Next Faceless Video
+                Select or Generate a Video First
               </h3>
               <p className="mt-1 max-w-md text-xs text-slate-600">
-                Enter a topic on the left, pick a visual style and format, and click Generate Video Project to launch the live 60fps Canvas preview & Colab L4 render pack.
+                Packaging, Test &amp; Compare titles, 27-Language Auto-Dubbing checks, and the 1-Click Export Pack unlock once a project is selected.
               </p>
+              <button
+                type="button"
+                onClick={() => setActiveStep("brief")}
+                className="studio-btn-primary mt-4 px-4 py-2 text-xs"
+              >
+                Go to 1. Brief, Format &amp; Script
+              </button>
             </div>
           )}
         </div>
-      </div>
+      )}
+
+      {/* Section Navigation Footer */}
+      <SectionNavFooter
+        sections={studioSections}
+        activeId={activeStep}
+        onChange={(id) => setActiveStep(id as VideoStepId)}
+      />
 
       {/* Character Vault Drawer */}
       {vaultOpen && (
