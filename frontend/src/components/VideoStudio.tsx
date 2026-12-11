@@ -1,10 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Activity,
   AlertTriangle,
   Check,
   CheckCircle2,
   Copy,
+  Download,
   Film,
+  Image as ImageIcon,
+  Layers,
   Loader2,
   Palette,
   Plus,
@@ -24,6 +28,365 @@ interface VideoStudioProps {
   onRemixConsumed?: () => void;
   focusVideoId?: string | null;
   onFocusVideoConsumed?: () => void;
+}
+
+const THUMB_STOP_WORDS = new Set([
+  "THE",
+  "A",
+  "AN",
+  "IN",
+  "ON",
+  "AT",
+  "TO",
+  "FOR",
+  "OF",
+  "AND",
+  "OR",
+  "WITH",
+  "HOW",
+  "WHY",
+  "WHAT",
+  "WHEN",
+  "YOUR",
+  "THIS",
+  "THAT",
+  "INTO",
+]);
+
+function extractPosterHeadline(title: string): string[] {
+  const cleaned = title
+    .replace(/[^a-zA-Z0-9\s]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const strong = cleaned.filter((w) => !THUMB_STOP_WORDS.has(w.toUpperCase()));
+  const source = strong.length >= 3 ? strong : cleaned;
+  const top3 = source.slice(0, 3).map((w) => w.toUpperCase());
+  if (top3.length === 0) return ["DEEP", "FOCUS", "SYSTEM"];
+  return top3;
+}
+
+function drawThumbnailPoster(canvas: HTMLCanvasElement, video: VideoProject) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const W = 1280;
+  const H = 720;
+  ctx.clearRect(0, 0, W, H);
+
+  // 1. Left Half: Dark crimson / midnight indigo dramatic panel
+  const leftGrad = ctx.createLinearGradient(0, 0, 680, H);
+  leftGrad.addColorStop(0, "#1e1b4b");
+  leftGrad.addColorStop(0.55, "#450a0a");
+  leftGrad.addColorStop(1, "#090d1a");
+  ctx.fillStyle = leftGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle theatrical crimson velvet rays on left
+  const velvetGlow = ctx.createRadialGradient(260, H * 0.52, 20, 260, H * 0.52, 460);
+  velvetGlow.addColorStop(0, "rgba(220, 38, 38, 0.28)");
+  velvetGlow.addColorStop(0.6, "rgba(127, 29, 29, 0.12)");
+  velvetGlow.addColorStop(1, "rgba(2, 6, 23, 0)");
+  ctx.fillStyle = velvetGlow;
+  ctx.fillRect(0, 0, 740, H);
+
+  // 2. Right Half: Stylized geometric backdrop + warm rim glow matching activeVideo.style
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(600, 0);
+  ctx.lineTo(W, 0);
+  ctx.lineTo(W, H);
+  ctx.lineTo(540, H);
+  ctx.closePath();
+  ctx.clip();
+
+  const styleBgMap: Record<VisualStyle, [string, string, string]> = {
+    paper_billions: ["#064e3b", "#0f766e", "#f59e0b"],
+    cinematic_noir: ["#020617", "#1e1b4b", "#f59e0b"],
+    watercolor_storybook: ["#0c4a6e", "#0369a1", "#fb7185"],
+    slate_blueprint: ["#020617", "#0f172a", "#10b981"],
+    anime_cel: ["#1e3a8a", "#9f1239", "#fde047"],
+    whiteboard_sketch: ["#1e293b", "#0f172a", "#38bdf8"],
+    "3d_diorama": ["#3b0764", "#1e1b4b", "#a855f7"],
+  };
+  const [rTop, rBot, rAccent] = styleBgMap[video.style] ?? styleBgMap.paper_billions;
+
+  const rightGrad = ctx.createLinearGradient(600, 0, W, H);
+  rightGrad.addColorStop(0, rTop);
+  rightGrad.addColorStop(1, rBot);
+  ctx.fillStyle = rightGrad;
+  ctx.fillRect(540, 0, 740, H);
+
+  // Warm rim glow behind hero subject
+  const rimGlow = ctx.createRadialGradient(935, 340, 30, 935, 340, 340);
+  rimGlow.addColorStop(0, "rgba(251, 191, 36, 0.55)");
+  rimGlow.addColorStop(0.45, "rgba(245, 158, 11, 0.22)");
+  rimGlow.addColorStop(1, "rgba(2, 6, 23, 0)");
+  ctx.fillStyle = rimGlow;
+  ctx.fillRect(540, 0, 740, H);
+
+  // Stylized geometric hero subject per visual style (kept clear of lower-right badge zone)
+  const heroX = 940;
+  const heroY = 335;
+
+  if (video.style === "paper_billions") {
+    // Layered paper-cut sun + rising mountains + golden monolith
+    ctx.fillStyle = "rgba(253, 224, 71, 0.85)";
+    ctx.beginPath();
+    ctx.arc(heroX + 80, 195, 76, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#10b981";
+    ctx.beginPath();
+    ctx.moveTo(580, 620);
+    ctx.lineTo(840, 290);
+    ctx.lineTo(1110, 620);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#fb7185";
+    ctx.beginPath();
+    ctx.moveTo(740, 620);
+    ctx.lineTo(1010, 240);
+    ctx.lineTo(1260, 560);
+    ctx.lineTo(1260, 620);
+    ctx.closePath();
+    ctx.fill();
+  } else if (video.style === "slate_blueprint") {
+    ctx.strokeStyle = "rgba(16, 185, 129, 0.2)";
+    ctx.lineWidth = 1.5;
+    for (let gx = 580; gx < W; gx += 44) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, H);
+      ctx.stroke();
+    }
+    for (let gy = 0; gy < H; gy += 44) {
+      ctx.beginPath();
+      ctx.moveTo(560, gy);
+      ctx.lineTo(W, gy);
+      ctx.stroke();
+    }
+    // Isometric wireframe prism
+    ctx.strokeStyle = "#10b981";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(heroX, heroY - 165);
+    ctx.lineTo(heroX + 155, heroY - 75);
+    ctx.lineTo(heroX + 155, heroY + 95);
+    ctx.lineTo(heroX, heroY + 185);
+    ctx.lineTo(heroX - 155, heroY + 95);
+    ctx.lineTo(heroX - 155, heroY - 75);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(heroX - 155, heroY - 75);
+    ctx.lineTo(heroX, heroY + 15);
+    ctx.lineTo(heroX + 155, heroY - 75);
+    ctx.moveTo(heroX, heroY + 15);
+    ctx.lineTo(heroX, heroY + 185);
+    ctx.stroke();
+  } else if (video.style === "anime_cel") {
+    // Dynamic speed beams + radiant hero star crest
+    ctx.strokeStyle = "rgba(253, 224, 71, 0.25)";
+    ctx.lineWidth = 6;
+    for (let i = 0; i < 12; i++) {
+      const ang = (i / 12) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(heroX + Math.cos(ang) * 90, heroY + Math.sin(ang) * 90);
+      ctx.lineTo(heroX + Math.cos(ang) * 340, heroY + Math.sin(ang) * 340);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const r = i % 2 === 0 ? 150 : 62;
+      const a = (i * Math.PI) / 4 - Math.PI / 2;
+      if (i === 0) ctx.moveTo(heroX + Math.cos(a) * r, heroY + Math.sin(a) * r);
+      else ctx.lineTo(heroX + Math.cos(a) * r, heroY + Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    // Geometric hero emblem + orbital rings with golden rim light
+    ctx.strokeStyle = "rgba(251, 191, 36, 0.7)";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(heroX, heroY, 165, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = rAccent;
+    ctx.lineWidth = 4;
+    ctx.setLineDash([16, 12]);
+    ctx.beginPath();
+    ctx.arc(heroX, heroY, 215, 0.3, Math.PI * 1.8);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const coreGrad = ctx.createLinearGradient(heroX - 110, heroY - 120, heroX + 110, heroY + 120);
+    coreGrad.addColorStop(0, "#fef08a");
+    coreGrad.addColorStop(0.5, rAccent);
+    coreGrad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.moveTo(heroX, heroY - 135);
+    ctx.lineTo(heroX + 125, heroY);
+    ctx.lineTo(heroX, heroY + 135);
+    ctx.lineTo(heroX - 125, heroY);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Rim light split beam at 50/50 boundary
+  const seamGrad = ctx.createLinearGradient(540, H, 605, 0);
+  seamGrad.addColorStop(0, "rgba(251, 191, 36, 0.15)");
+  seamGrad.addColorStop(0.5, "rgba(253, 224, 71, 0.9)");
+  seamGrad.addColorStop(1, "rgba(251, 191, 36, 0.15)");
+  ctx.strokeStyle = seamGrad;
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(540, H);
+  ctx.lineTo(600, 0);
+  ctx.stroke();
+
+  // Keep lower-right YouTube timestamp safe zone clean & dark
+  const safeVignette = ctx.createRadialGradient(W - 90, H - 50, 20, W - 90, H - 50, 220);
+  safeVignette.addColorStop(0, "rgba(2, 6, 23, 0.88)");
+  safeVignette.addColorStop(1, "rgba(2, 6, 23, 0)");
+  ctx.fillStyle = safeVignette;
+  ctx.fillRect(W - 320, H - 170, 320, 170);
+
+  ctx.restore();
+
+  // 3. Left Half 2-Tier Theatrical Typography
+  // Tier 1: Midnight-indigo pill badge
+  const pillText = video.format.replace(/_/g, " ").toUpperCase();
+  ctx.font = "800 26px Inter, system-ui, sans-serif";
+  const pillTextW = ctx.measureText(pillText).width;
+  const pillW = Math.min(480, pillTextW + 52);
+  const pillX = 56;
+  const pillY = 122;
+
+  ctx.fillStyle = "#0f172a";
+  const pillR = 27;
+  ctx.beginPath();
+  ctx.moveTo(pillX + pillR, pillY);
+  ctx.lineTo(pillX + pillW - pillR, pillY);
+  ctx.quadraticCurveTo(pillX + pillW, pillY, pillX + pillW, pillY + pillR);
+  ctx.lineTo(pillX + pillW, pillY + 54 - pillR);
+  ctx.quadraticCurveTo(pillX + pillW, pillY + 54, pillX + pillW - pillR, pillY + 54);
+  ctx.lineTo(pillX + pillR, pillY + 54);
+  ctx.quadraticCurveTo(pillX, pillY + 54, pillX, pillY + 54 - pillR);
+  ctx.lineTo(pillX, pillY + pillR);
+  ctx.quadraticCurveTo(pillX, pillY, pillX + pillR, pillY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "#fbbf24";
+  ctx.stroke();
+
+  ctx.fillStyle = "#fde68a";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(pillText, pillX + 26, pillY + 28, pillW - 52);
+
+  // Tier 2: Monumental 3D Solid-Gold 3-Word Headline
+  const words = extractPosterHeadline(video.title);
+  const startY = words.length === 3 ? 280 : 320;
+  const lineStep = 114;
+
+  words.forEach((word, idx) => {
+    const y = startY + idx * lineStep;
+    const fontSize = word.length > 9 ? 82 : word.length > 6 ? 94 : 106;
+    ctx.font = `900 ${fontSize}px Inter, Impact, system-ui, sans-serif`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+
+    // Deep 3D extrusion stack
+    for (let depth = 10; depth >= 1; depth--) {
+      ctx.fillStyle = depth > 6 ? "#2a0808" : "#78350f";
+      ctx.fillText(word, 56 + depth * 1.4, y + depth * 1.8, 505);
+    }
+
+    // Metallic 3D gold gradient face
+    const goldGrad = ctx.createLinearGradient(56, y - fontSize * 0.5, 56, y + fontSize * 0.5);
+    goldGrad.addColorStop(0, "#fef9c3");
+    goldGrad.addColorStop(0.35, "#fbbf24");
+    goldGrad.addColorStop(0.7, "#d97706");
+    goldGrad.addColorStop(1, "#fef08a");
+    ctx.fillStyle = goldGrad;
+    ctx.fillText(word, 56, y, 505);
+
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+    ctx.strokeText(word, 56, y, 505);
+  });
+
+  // Subtle style tag in lower-left (leaving lower-right completely clear)
+  ctx.fillStyle = "rgba(248, 250, 252, 0.72)";
+  ctx.font = "600 20px Inter, system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(
+    `${video.style.replace(/_/g, " ").toUpperCase()} · ${Math.round(video.duration_sec)}S`,
+    58,
+    H - 54
+  );
+}
+
+interface RetentionPoint {
+  sec: number;
+  pct: number;
+  isSceneStart?: boolean;
+}
+
+function buildRetentionCurve(video: VideoProject): {
+  points: RetentionPoint[];
+  avgRetention: number;
+} {
+  const totalDur = Math.max(1, video.duration_sec || 1);
+  const scenes = video.scenes;
+  if (scenes.length === 0) {
+    return {
+      points: [
+        { sec: 0, pct: 100 },
+        { sec: totalDur, pct: 64 },
+      ],
+      avgRetention: 78,
+    };
+  }
+
+  const pts: RetentionPoint[] = [{ sec: 0, pct: 100, isSceneStart: true }];
+  let currentPct = 100;
+
+  scenes.forEach((sc, idx) => {
+    const start = Math.max(0, sc.start_sec);
+    const end = Math.min(totalDur, sc.end_sec);
+    const mid = start + (end - start) * 0.55;
+
+    if (idx === 0) {
+      // Natural hook stabilization
+      currentPct = 91;
+      pts.push({ sec: Math.min(totalDur, start + (end - start) * 0.35), pct: 95 });
+      pts.push({ sec: end, pct: currentPct });
+    } else {
+      // Scene transition pattern-interrupt lift (+3.5% if transient stamp present, +2% otherwise)
+      const lift = sc.transient_stamp ? 3.5 : 2.0;
+      const lifted = Math.min(96, currentPct + lift);
+      pts.push({ sec: start + 0.1, pct: Number(lifted.toFixed(1)), isSceneStart: true });
+      const drop = 4.2 + (idx % 2) * 1.4;
+      const midVal = Math.max(52, lifted - drop * 0.45);
+      currentPct = Math.max(48, lifted - drop);
+      pts.push({ sec: mid, pct: Number(midVal.toFixed(1)) });
+      pts.push({ sec: end, pct: Number(currentPct.toFixed(1)) });
+    }
+  });
+
+  const avg =
+    pts.reduce((acc, p) => acc + p.pct, 0) / Math.max(1, pts.length);
+  return { points: pts, avgRetention: Math.round(avg) };
 }
 
 export const VideoStudio: React.FC<VideoStudioProps> = ({
@@ -51,6 +414,9 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [playheadSec, setPlayheadSec] = useState(0);
+  const [seekToSec, setSeekToSec] = useState<number | null>(null);
+  const thumbCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Character Vault drawer state
   const [vaultOpen, setVaultOpen] = useState(false);
@@ -180,6 +546,42 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
     navigator.clipboard.writeText(value);
     setCopiedKey(key);
     setTimeout(() => setCopiedKey(null), 1500);
+  };
+
+  // Reset seek trigger shortly after dispatch so repeated clicks on the same scene seek cleanly
+  useEffect(() => {
+    if (seekToSec === null) return;
+    const t = setTimeout(() => setSeekToSec(null), 50);
+    return () => clearTimeout(t);
+  }, [seekToSec]);
+
+  useEffect(() => {
+    setPlayheadSec(0);
+    if (activeVideo && thumbCanvasRef.current) {
+      drawThumbnailPoster(thumbCanvasRef.current, activeVideo);
+    }
+  }, [activeVideo]);
+
+  const retentionData = useMemo(() => {
+    if (!activeVideo) return null;
+    return buildRetentionCurve(activeVideo);
+  }, [activeVideo]);
+
+  const handleJumpToTime = (sec: number) => {
+    setSeekToSec(sec);
+    setPlayheadSec(sec);
+  };
+
+  const handleDownloadThumbnail = () => {
+    const canvas = thumbCanvasRef.current;
+    if (!canvas || !activeVideo) return;
+    const dataUrl = canvas.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = `${activeVideo.id}-thumbnail.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   };
 
   return (
@@ -424,7 +826,296 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
         <div className="space-y-5 xl:col-span-8">
           {activeVideo ? (
             <>
-              <CanvasVideoPlayer project={activeVideo} />
+              <CanvasVideoPlayer
+                project={activeVideo}
+                seekToSec={seekToSec}
+                onTimeUpdate={setPlayheadSec}
+              />
+
+              {/* Interactive 3-Track OpenReel Timeline + Predicted Retention % Curve */}
+              {(() => {
+                const totalDur = Math.max(1, activeVideo.duration_sec || 1);
+                const playheadPct = Math.max(0, Math.min(100, (playheadSec / totalDur) * 100));
+                const svgW = 800;
+                const svgH = 92;
+                const padX = 8;
+                const padY = 10;
+                const plotW = svgW - padX * 2;
+                const plotH = svgH - padY * 2;
+                const pts = retentionData?.points ?? [];
+                const mapX = (sec: number) =>
+                  padX + Math.max(0, Math.min(1, sec / totalDur)) * plotW;
+                const mapY = (pct: number) =>
+                  padY + (1 - Math.max(0, Math.min(100, pct)) / 100) * plotH;
+                const linePath = pts
+                  .map((p, i) => `${i === 0 ? "M" : "L"} ${mapX(p.sec).toFixed(1)} ${mapY(p.pct).toFixed(1)}`)
+                  .join(" ");
+                const areaPath =
+                  pts.length > 0
+                    ? `${linePath} L ${mapX(pts[pts.length - 1].sec).toFixed(1)} ${(padY + plotH).toFixed(1)} L ${mapX(pts[0].sec).toFixed(1)} ${(padY + plotH).toFixed(1)} Z`
+                    : "";
+
+                return (
+                  <div className="studio-card space-y-3 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Layers className="h-4 w-4 text-emerald-400" />
+                        <h3 className="text-sm font-semibold text-slate-100">
+                          Interactive 3-Track OpenReel Timeline & Retention Curve
+                        </h3>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-semibold text-emerald-300">
+                          <Activity className="h-3 w-3" />
+                          Predicted Avg Retention: {retentionData?.avgRetention ?? 78}%
+                        </span>
+                        <span className="font-mono text-[11px] text-slate-400">
+                          {playheadSec.toFixed(1)}s / {totalDur.toFixed(1)}s
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Predicted Viewer Retention % Curve (SVG) */}
+                    <div className="rounded-xl border border-slate-800 bg-[#020617]/80 p-2.5">
+                      <div className="mb-1 flex items-center justify-between text-[10px] font-medium text-slate-400">
+                        <span>Predicted Viewer Retention % (Hook Hold + Scene Pattern-Interrupt Lifts)</span>
+                        <span className="text-emerald-400">Click any timeline clip below to seek</span>
+                      </div>
+                      <svg
+                        viewBox={`0 0 ${svgW} ${svgH}`}
+                        className="h-24 w-full overflow-visible"
+                        preserveAspectRatio="none"
+                      >
+                        <defs>
+                          <linearGradient id="retentionAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#10b981" stopOpacity="0.35" />
+                            <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
+                          </linearGradient>
+                        </defs>
+
+                        {/* Horizontal percentage reference lines */}
+                        {[100, 75, 50].map((lvl) => {
+                          const y = mapY(lvl);
+                          return (
+                            <g key={lvl}>
+                              <line
+                                x1={padX}
+                                y1={y}
+                                x2={svgW - padX}
+                                y2={y}
+                                stroke="#1e293b"
+                                strokeDasharray="4 4"
+                                strokeWidth="1"
+                              />
+                              <text x={padX + 2} y={y - 2} fill="#64748b" fontSize="9">
+                                {lvl}%
+                              </text>
+                            </g>
+                          );
+                        })}
+
+                        {/* Scene boundary ticks */}
+                        {activeVideo.scenes.map((sc) => (
+                          <line
+                            key={`ret-sc-${sc.index}`}
+                            x1={mapX(sc.start_sec)}
+                            y1={padY}
+                            x2={mapX(sc.start_sec)}
+                            y2={padY + plotH}
+                            stroke="#334155"
+                            strokeDasharray="2 3"
+                            strokeWidth="1"
+                          />
+                        ))}
+
+                        {areaPath && <path d={areaPath} fill="url(#retentionAreaGrad)" />}
+                        {linePath && (
+                          <path
+                            d={linePath}
+                            fill="none"
+                            stroke="#10b981"
+                            strokeWidth="2.2"
+                            strokeLinejoin="round"
+                          />
+                        )}
+
+                        {pts
+                          .filter((p) => p.isSceneStart)
+                          .map((p, idx) => (
+                            <circle
+                              key={`ret-dot-${idx}`}
+                              cx={mapX(p.sec)}
+                              cy={mapY(p.pct)}
+                              r="3.2"
+                              fill="#fbbf24"
+                              stroke="#020617"
+                              strokeWidth="1"
+                            />
+                          ))}
+
+                        {/* Live Playhead */}
+                        <line
+                          x1={mapX(playheadSec)}
+                          y1={padY - 2}
+                          x2={mapX(playheadSec)}
+                          y2={padY + plotH + 2}
+                          stroke="#f59e0b"
+                          strokeWidth="2"
+                        />
+                      </svg>
+                    </div>
+
+                    {/* 3-Track Interactive NLE Timeline */}
+                    <div className="space-y-2 rounded-xl border border-slate-800 bg-[#020617]/80 p-3">
+                      {/* Track 1: Visuals & Motion */}
+                      <div className="flex items-center gap-2">
+                        <span className="w-28 shrink-0 text-[11px] font-semibold text-slate-300">
+                          Visuals & Motion
+                        </span>
+                        <div className="relative h-9 flex-1 overflow-hidden rounded-lg border border-slate-800 bg-slate-950/90">
+                          {activeVideo.scenes.map((scene) => {
+                            const left = (scene.start_sec / totalDur) * 100;
+                            const width = Math.max(
+                              2,
+                              ((scene.end_sec - scene.start_sec) / totalDur) * 100
+                            );
+                            const isActive =
+                              playheadSec >= scene.start_sec && playheadSec < scene.end_sec;
+                            return (
+                              <button
+                                key={`vis-${scene.index}`}
+                                type="button"
+                                onClick={() => handleJumpToTime(scene.start_sec)}
+                                style={{ left: `${left}%`, width: `${width}%` }}
+                                title={`Jump to Scene ${scene.index + 1}: ${scene.title} (${scene.start_sec.toFixed(1)}s)`}
+                                className={`absolute top-0.5 bottom-0.5 flex flex-col justify-center overflow-hidden rounded border px-1.5 text-left transition ${
+                                  isActive
+                                    ? "border-emerald-400 bg-emerald-500/25 text-emerald-100"
+                                    : "border-slate-700/80 bg-slate-800/80 text-slate-300 hover:border-emerald-500/60 hover:bg-slate-800"
+                                }`}
+                              >
+                                <span className="truncate text-[10px] font-semibold">
+                                  S{scene.index + 1} · {scene.title}
+                                </span>
+                                <span className="truncate text-[9px] text-slate-400">
+                                  {scene.motion_vector}
+                                </span>
+                              </button>
+                            );
+                          })}
+                          <div
+                            className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-amber-400"
+                            style={{ left: `${playheadPct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Track 2: Transient Stamps */}
+                      <div className="flex items-center gap-2">
+                        <span className="w-28 shrink-0 text-[11px] font-semibold text-amber-300">
+                          Transient Stamps
+                        </span>
+                        <div className="relative h-7 flex-1 overflow-hidden rounded-lg border border-slate-800 bg-slate-950/90">
+                          {activeVideo.scenes
+                            .filter((s) => Boolean(s.transient_stamp))
+                            .map((scene) => {
+                              const sStart = scene.stamp_start_sec ?? scene.start_sec + 0.25;
+                              const sEnd =
+                                scene.stamp_end_sec ?? Math.min(scene.end_sec, sStart + 2.0);
+                              const left = (sStart / totalDur) * 100;
+                              const width = Math.max(3, ((sEnd - sStart) / totalDur) * 100);
+                              return (
+                                <button
+                                  key={`stamp-${scene.index}`}
+                                  type="button"
+                                  onClick={() => handleJumpToTime(scene.start_sec)}
+                                  style={{ left: `${left}%`, width: `${width}%` }}
+                                  title={`Stamp "${scene.transient_stamp}" @ ${sStart.toFixed(1)}s`}
+                                  className="absolute top-1 bottom-1 truncate rounded border border-amber-400/60 bg-amber-500/25 px-1.5 text-left text-[10px] font-bold text-amber-200 hover:bg-amber-500/40"
+                                >
+                                  {scene.transient_stamp}
+                                </button>
+                              );
+                            })}
+                          <div
+                            className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-amber-400"
+                            style={{ left: `${playheadPct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Track 3: Karaoke Captions */}
+                      <div className="flex items-center gap-2">
+                        <span className="w-28 shrink-0 text-[11px] font-semibold text-sky-300">
+                          Karaoke Captions
+                        </span>
+                        <div className="relative h-7 flex-1 overflow-hidden rounded-lg border border-slate-800 bg-slate-950/90">
+                          {activeVideo.scenes.map((scene) => {
+                            const left = (scene.start_sec / totalDur) * 100;
+                            const width = Math.max(
+                              2,
+                              ((scene.end_sec - scene.start_sec) / totalDur) * 100
+                            );
+                            const wordCount =
+                              scene.word_timings?.length ||
+                              scene.narration.trim().split(/\s+/).filter(Boolean).length;
+                            return (
+                              <button
+                                key={`cap-${scene.index}`}
+                                type="button"
+                                onClick={() => handleJumpToTime(scene.start_sec)}
+                                style={{ left: `${left}%`, width: `${width}%` }}
+                                title={`Seek captions to Scene ${scene.index + 1} (${wordCount} words)`}
+                                className="absolute top-1 bottom-1 truncate rounded border border-sky-500/40 bg-sky-500/15 px-1.5 text-left text-[10px] font-medium text-sky-200 hover:bg-sky-500/30"
+                              >
+                                {wordCount}w · {scene.narration}
+                              </button>
+                            );
+                          })}
+                          <div
+                            className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-amber-400"
+                            style={{ left: `${playheadPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Live 16:9 Movie-Poster Thumbnail Canvas Generator */}
+              <div className="studio-card space-y-3 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <ImageIcon className="h-4 w-4 text-amber-400" />
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-100">
+                        16:9 Thumbnail Poster Preview (1280×720)
+                      </h3>
+                      <p className="text-[11px] text-slate-400">
+                        50/50 theatrical crimson-indigo + 3D gold headline & style-matched hero with clean lower-right duration safe zone
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleDownloadThumbnail}
+                    className="studio-btn-amber px-3 py-1.5 text-xs"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download Thumbnail (.png)
+                  </button>
+                </div>
+
+                <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#020617] p-2">
+                  <canvas
+                    ref={thumbCanvasRef}
+                    width={1280}
+                    height={720}
+                    className="aspect-video w-full rounded-lg shadow-xl"
+                  />
+                </div>
+              </div>
 
               {/* Pre-Flight YPP Safety & Metadata */}
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

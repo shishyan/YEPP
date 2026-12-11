@@ -5,6 +5,7 @@ import {
   FileJson,
   FileText,
   Film,
+  Music,
   Pause,
   Play,
   RotateCcw,
@@ -16,6 +17,8 @@ import type { SceneDescriptor, VideoProject, VisualStyle, WordTiming } from "../
 
 interface CanvasVideoPlayerProps {
   project: VideoProject;
+  seekToSec?: number | null;
+  onTimeUpdate?: (sec: number) => void;
 }
 
 interface StylePalette {
@@ -146,17 +149,28 @@ function getEffectiveTimings(scene: SceneDescriptor): WordTiming[] {
   }));
 }
 
-export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({ project }) => {
+export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({
+  project,
+  seekToSec,
+  onTimeUpdate,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastFrameTsRef = useRef<number>(0);
   const currentTimeRef = useRef<number>(0);
   const spokenSceneIdxRef = useRef<number>(-1);
+  const chimeSceneIdxRef = useRef<number>(-1);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+
+  // WebAudio ambient synthesizer refs
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const padGainRef = useRef<GainNode | null>(null);
+  const padOscsRef = useRef<OscillatorNode[]>([]);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [ambientEnabled, setAmbientEnabled] = useState(true);
   const [isRecording, setIsRecording] = useState(false);
   const [recordStatus, setRecordStatus] = useState<string | null>(null);
 
@@ -194,17 +208,160 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({ project })
     [voiceEnabled, project.voice_id]
   );
 
-  // Stop speech on project change or unmount
+  const ensureAudioEngine = useCallback((): AudioContext | null => {
+    if (typeof window === "undefined") return null;
+    try {
+      if (!audioCtxRef.current) {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtx) return null;
+        const ctx = new AudioCtx();
+
+        const lowpass = ctx.createBiquadFilter();
+        lowpass.type = "lowpass";
+        lowpass.frequency.value = 620;
+        lowpass.Q.value = 0.7;
+
+        const padGain = ctx.createGain();
+        padGain.gain.value = 0.0001;
+
+        lowpass.connect(padGain);
+        padGain.connect(ctx.destination);
+
+        // Harmonic drone pad: root (C3) + fifth (G3) + octave (C4)
+        const voices: Array<{ freq: number; type: OscillatorType; detune: number }> = [
+          { freq: 130.81, type: "sine", detune: -3 },
+          { freq: 196.0, type: "triangle", detune: 2 },
+          { freq: 261.63, type: "sine", detune: 4 },
+        ];
+        const oscs = voices.map((v) => {
+          const osc = ctx.createOscillator();
+          osc.type = v.type;
+          osc.frequency.value = v.freq;
+          osc.detune.value = v.detune;
+          osc.connect(lowpass);
+          osc.start();
+          return osc;
+        });
+
+        audioCtxRef.current = ctx;
+        padGainRef.current = padGain;
+        padOscsRef.current = oscs;
+      }
+      return audioCtxRef.current;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const syncAmbientPlayback = useCallback(
+    (shouldPlay: boolean) => {
+      try {
+        if (shouldPlay) {
+          const ctx = ensureAudioEngine();
+          if (!ctx || !padGainRef.current) return;
+          if (ctx.state === "suspended") {
+            void ctx.resume().catch(() => {});
+          }
+          padGainRef.current.gain.setTargetAtTime(0.04, ctx.currentTime, 0.22);
+        } else if (audioCtxRef.current && padGainRef.current) {
+          const ctx = audioCtxRef.current;
+          padGainRef.current.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
+          if (ctx.state === "running") {
+            void ctx.suspend().catch(() => {});
+          }
+        }
+      } catch {
+        // Ignore WebAudio autoplay or state exceptions
+      }
+    },
+    [ensureAudioEngine]
+  );
+
+  const playTransitionChime = useCallback(
+    (sceneIdx: number) => {
+      if (!ambientEnabled) return;
+      try {
+        const ctx = ensureAudioEngine();
+        if (!ctx || ctx.state !== "running") return;
+        const notes = [523.25, 587.33, 659.25, 783.99, 880.0];
+        const freq = notes[sceneIdx % notes.length];
+        const osc = ctx.createOscillator();
+        const chimeGain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        chimeGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        chimeGain.gain.linearRampToValueAtTime(0.032, ctx.currentTime + 0.025);
+        chimeGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.65);
+        osc.connect(chimeGain);
+        chimeGain.connect(ctx.destination);
+        osc.onended = () => {
+          try {
+            osc.disconnect();
+            chimeGain.disconnect();
+          } catch {
+            // ignore
+          }
+        };
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.68);
+      } catch {
+        // Ignore WebAudio autoplay restrictions
+      }
+    },
+    [ambientEnabled, ensureAudioEngine]
+  );
+
+  const closeAudioEngine = useCallback(() => {
+    try {
+      padOscsRef.current.forEach((osc) => {
+        try {
+          osc.stop();
+          osc.disconnect();
+        } catch {
+          // ignore
+        }
+      });
+      padOscsRef.current = [];
+      padGainRef.current = null;
+      if (audioCtxRef.current) {
+        const ctx = audioCtxRef.current;
+        audioCtxRef.current = null;
+        if (ctx.state !== "closed") {
+          void ctx.close().catch(() => {});
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Keep WebAudio ambient pad synchronized with play/pause and toggle state
+  useEffect(() => {
+    syncAmbientPlayback(isPlaying && ambientEnabled);
+  }, [isPlaying, ambientEnabled, syncAmbientPlayback]);
+
+  // Stop speech & reset on project change, close AudioContext on unmount
   useEffect(() => {
     setIsPlaying(false);
     currentTimeRef.current = 0;
     setCurrentTime(0);
+    chimeSceneIdxRef.current = -1;
+    onTimeUpdate?.(0);
     stopSpeech();
+    syncAmbientPlayback(false);
     return () => {
       stopSpeech();
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [project.id, stopSpeech]);
+  }, [project.id, stopSpeech, syncAmbientPlayback, onTimeUpdate]);
+
+  useEffect(() => {
+    return () => {
+      closeAudioEngine();
+    };
+  }, [closeAudioEngine]);
 
   const renderFrame = useCallback(
     (timeSec: number) => {
@@ -679,6 +836,7 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({ project })
       if (nextTime >= totalDuration) {
         currentTimeRef.current = totalDuration;
         setCurrentTime(totalDuration);
+        onTimeUpdate?.(totalDuration);
         renderFrame(totalDuration);
         setIsPlaying(false);
         stopSpeech();
@@ -690,13 +848,20 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({ project })
 
       currentTimeRef.current = nextTime;
       setCurrentTime(nextTime);
+      onTimeUpdate?.(nextTime);
       renderFrame(nextTime);
 
-      // Trigger speech synthesis when entering a new scene
+      // Trigger speech synthesis & soft transition chime when entering a new scene
       const scene = project.scenes.find((s) => nextTime >= s.start_sec && nextTime < s.end_sec);
-      if (scene && scene.index !== spokenSceneIdxRef.current) {
-        spokenSceneIdxRef.current = scene.index;
-        speakScene(scene);
+      if (scene) {
+        if (scene.index !== spokenSceneIdxRef.current) {
+          spokenSceneIdxRef.current = scene.index;
+          speakScene(scene);
+        }
+        if (scene.index !== chimeSceneIdxRef.current) {
+          chimeSceneIdxRef.current = scene.index;
+          playTransitionChime(scene.index);
+        }
       }
 
       rafRef.current = requestAnimationFrame(tick);
@@ -706,32 +871,62 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({ project })
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [isPlaying, totalDuration, project.scenes, renderFrame, speakScene, stopSpeech]);
+  }, [
+    isPlaying,
+    totalDuration,
+    project.scenes,
+    renderFrame,
+    speakScene,
+    stopSpeech,
+    playTransitionChime,
+    onTimeUpdate,
+  ]);
+
+  const handleSeek = useCallback(
+    (val: number) => {
+      const clamped = Math.max(0, Math.min(totalDuration, val));
+      currentTimeRef.current = clamped;
+      setCurrentTime(clamped);
+      onTimeUpdate?.(clamped);
+      renderFrame(clamped);
+      stopSpeech();
+      const scene = project.scenes.find((s) => clamped >= s.start_sec && clamped < s.end_sec);
+      chimeSceneIdxRef.current = scene ? scene.index : -1;
+      if (isPlaying && scene) {
+        spokenSceneIdxRef.current = scene.index;
+        speakScene(scene);
+      }
+    },
+    [totalDuration, project.scenes, isPlaying, renderFrame, speakScene, stopSpeech, onTimeUpdate]
+  );
+
+  const handleSeekRef = useRef(handleSeek);
+  handleSeekRef.current = handleSeek;
+
+  // External seek synchronization from VideoStudio timeline
+  useEffect(() => {
+    if (seekToSec !== null && seekToSec !== undefined && Number.isFinite(seekToSec)) {
+      handleSeekRef.current(seekToSec);
+    }
+  }, [seekToSec]);
 
   const togglePlay = () => {
     if (isPlaying) {
       setIsPlaying(false);
       stopSpeech();
+      syncAmbientPlayback(false);
     } else {
       if (currentTimeRef.current >= totalDuration - 0.05) {
         currentTimeRef.current = 0;
         setCurrentTime(0);
+        onTimeUpdate?.(0);
       }
       spokenSceneIdxRef.current = -1;
-      setIsPlaying(true);
-    }
-  };
-
-  const handleSeek = (val: number) => {
-    currentTimeRef.current = val;
-    setCurrentTime(val);
-    stopSpeech();
-    if (isPlaying) {
-      const scene = project.scenes.find((s) => val >= s.start_sec && val < s.end_sec);
-      if (scene) {
-        spokenSceneIdxRef.current = scene.index;
-        speakScene(scene);
+      chimeSceneIdxRef.current = -1;
+      if (ambientEnabled) {
+        syncAmbientPlayback(true);
       }
+      setIsPlaying(true);
     }
   };
 
@@ -918,6 +1113,24 @@ export const CanvasVideoPlayer: React.FC<CanvasVideoPlayerProps> = ({ project })
           >
             {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             <span className="hidden sm:inline">Voiceover</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const next = !ambientEnabled;
+              setAmbientEnabled(next);
+              syncAmbientPlayback(isPlaying && next);
+            }}
+            className={`flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition ${
+              ambientEnabled
+                ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                : "border-slate-700 bg-slate-800 text-slate-400"
+            }`}
+            title="Toggle procedural WebAudio ambient soundtrack"
+          >
+            <Music className="h-4 w-4" />
+            <span className="hidden sm:inline">Ambient Music</span>
           </button>
         </div>
 

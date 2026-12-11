@@ -126,6 +126,7 @@ export interface YppAuditReport {
   avg_views: number;
   dimensions: DimensionScore[];
   top_winners: AuditVideoItem[];
+  recent_uploads?: AuditVideoItem[];
   whats_working: string[];
   needs_attention: string[];
   remediation_checklist: string[];
@@ -258,6 +259,7 @@ export interface PromptGenerateResponse {
 }
 
 export type StudioTab =
+  | "dashboard"
   | "video"
   | "auditor"
   | "research"

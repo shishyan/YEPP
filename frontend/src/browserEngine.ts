@@ -1,4 +1,5 @@
 import type {
+  AuditVideoItem,
   AutopilotScheduleRequest,
   AutopilotSlot,
   CharacterCreateRequest,
@@ -25,12 +26,12 @@ import type {
 } from "./types";
 
 const KEYS = {
-  videos: "yepp_studio_v1_videos",
-  characters: "yepp_studio_v1_characters",
-  audits: "yepp_studio_v1_audits",
-  coach: "yepp_studio_v1_coach",
-  autopilot: "yepp_studio_v1_autopilot",
-  products: "yepp_studio_v1_products",
+  videos: "yepp_studio_v2_videos",
+  characters: "yepp_studio_v2_characters",
+  audits: "yepp_studio_v2_audits",
+  coach: "yepp_studio_v2_coach",
+  autopilot: "yepp_studio_v2_autopilot",
+  products: "yepp_studio_v2_products",
 };
 
 const STYLE_PALETTES: Record<VisualStyle, string[]> = {
@@ -51,6 +52,7 @@ const CTA_REGEXES = [
   /\blike and subscribe\b/gi,
   /\bfollow for more\b/gi,
   /\bdon'?t forget to like\b/gi,
+  /சப்ஸ்கிரைப்/gi,
 ];
 
 function nowIso(): string {
@@ -93,7 +95,7 @@ function writeStore<T>(key: string, items: T[]): void {
   }
 }
 
-function assertZeroCta(text: string): { passed: boolean; violations: string[] } {
+export function assertZeroCta(text: string): { passed: boolean; violations: string[] } {
   const violations: string[] = [];
   for (const re of CTA_REGEXES) {
     const matches = text.match(re);
@@ -330,50 +332,182 @@ const FACELESS_CATALOG: FacelessChannelEntry[] = Array.from({ length: 42 }, (_, 
   };
 });
 
+function dimStatus(score: number): "pass" | "warn" | "fail" {
+  return score >= 7.5 ? "pass" : score >= 5.0 ? "warn" : "fail";
+}
+
+function auditCustomVideos(
+  handle: string,
+  catalog: AuditVideoItem[],
+  source: YppAuditReport["source"]
+): YppAuditReport {
+  const total = Math.max(1, catalog.length);
+  const longForms = catalog.filter((v) => !v.is_short);
+  const shorts = catalog.filter((v) => v.is_short);
+  const sortedViews = [...catalog].map((v) => v.views).sort((a, b) => a - b);
+  const medianViews = sortedViews[Math.floor(sortedViews.length / 2)] ?? 0;
+  const avgViews = Math.round(sortedViews.reduce((a, b) => a + b, 0) / total);
+
+  // 1. Velocity
+  const dateCounts = new Map<string, number>();
+  catalog.forEach((v) => {
+    if (v.published_at) dateCounts.set(v.published_at, (dateCounts.get(v.published_at) ?? 0) + 1);
+  });
+  const maxSameDay = dateCounts.size > 0 ? Math.max(...dateCounts.values()) : 1;
+  const velScore = maxSameDay > 10 ? 2.0 : maxSameDay > 3 ? 6.0 : maxSameDay > 2 ? 8.0 : 10.0;
+
+  // 2. Diversity (Swap Test)
+  const durCounts = new Map<number, number>();
+  shorts.forEach((s) => durCounts.set(s.duration_sec, (durCounts.get(s.duration_sec) ?? 0) + 1));
+  const maxDurCount = durCounts.size > 0 ? Math.max(...durCounts.values()) : 0;
+  const rigidShare = shorts.length > 0 ? maxDurCount / shorts.length : 0;
+  const prefixCounts = new Map<string, number>();
+  catalog.forEach((v) => {
+    const p = v.title.slice(0, 18).toLowerCase();
+    prefixCounts.set(p, (prefixCounts.get(p) ?? 0) + 1);
+  });
+  const maxPrefixShare = Math.max(...prefixCounts.values()) / total;
+  let divScore = 10.0;
+  if (shorts.length >= 4 && rigidShare >= 0.5) divScore -= 3.5;
+  if (total >= 4 && maxPrefixShare > 0.55) divScore -= 3.5;
+  divScore = Math.max(0, Number(divScore.toFixed(1)));
+
+  // 3. Duplicates
+  const titleCounts = new Map<string, number>();
+  catalog.forEach((v) => {
+    const norm = v.title.toLowerCase().replace(/[^a-z0-9\u0b80-\u0bff]+/g, " ").trim();
+    titleCounts.set(norm, (titleCounts.get(norm) ?? 0) + 1);
+  });
+  let dupTitles = 0;
+  titleCounts.forEach((c) => {
+    if (c > 1) dupTitles += c - 1;
+  });
+  const dupScore = Math.max(0, Number((10.0 - Math.min(7.0, dupTitles * 2.0)).toFixed(1)));
+
+  // 4. Title & Hashtag Hygiene
+  let hygIssues = 0;
+  catalog.forEach((v) => {
+    const t = v.title.trim();
+    if (/#(viral|trending|fyp)\b/i.test(`${t} ${v.description}`)) hygIssues += 1;
+    if ((t.match(/#/g) ?? []).length > 3 || (v.description.match(/#/g) ?? []).length > 12) hygIssues += 1;
+    if (t.endsWith("க்") || t.endsWith("ச்") || t.endsWith("த்") || t.endsWith("ப்")) hygIssues += 1;
+  });
+  const hygScore = Math.max(0, Number((10.0 - Math.min(8.0, hygIssues * 1.5)).toFixed(1)));
+
+  // 5. Synthetic Disclosure
+  const disclosedCount = catalog.filter((v) => v.contains_synthetic_media === true).length;
+  const synScore = disclosedCount === total ? 10.0 : disclosedCount > 0 ? 8.0 : 7.5;
+
+  // 6. Reach & Dead-Short Drag
+  const deadShorts = shorts.filter((s) => s.views < 100).length;
+  const deadRatio = shorts.length > 0 ? deadShorts / shorts.length : 0;
+  const lowReach = catalog.filter((v) => v.views < 10).length / total;
+  let reachScore = 10.0;
+  if (lowReach > 0.35) reachScore -= 4.0;
+  else if (lowReach > 0.15) reachScore -= 2.0;
+  if (shorts.length >= 4 && deadRatio > 0.45) reachScore -= 2.5;
+  reachScore = Math.max(0, Number(reachScore.toFixed(1)));
+
+  // 7. Zero-CTA & YMYL Purity
+  let ctaHits = 0;
+  catalog.forEach((v) => {
+    if (!assertZeroCta(`${v.title} ${v.description}`).passed) ctaHits += 1;
+  });
+  const polScore = Math.max(0, Number((10.0 - Math.min(7.0, ctaHits * 2.0)).toFixed(1)));
+
+  const dimensions: DimensionScore[] = [
+    { key: "upload_velocity", name: "Upload Velocity & Anti-Farm", score: velScore, max_score: 10, status: dimStatus(velScore), finding: `Peak single-day cluster: ${maxSameDay} upload(s) across ${total} videos.`, recommendation: "Cap public releases at <= 2 videos/day with 24h review buffer." },
+    { key: "template_diversity", name: 'Template & Duration Diversity ("Swap Test")', score: divScore, max_score: 10, status: dimStatus(divScore), finding: `Top title prefix share: ${Math.round(maxPrefixShare * 100)}%; identical Short duration share: ${Math.round(rigidShare * 100)}%.`, recommendation: "Use dynamic phrase-boundary durations (27s–57s) and varied hooks." },
+    { key: "zero_duplicates", name: "Zero Duplicates & Self-Reuse", score: dupScore, max_score: 10, status: dimStatus(dupScore), finding: `Normalized title collisions: ${dupTitles}.`, recommendation: "Keep only latest remasters Public; delete clones and unused Private drafts." },
+    { key: "title_hygiene", name: "Title, Sandhi & Hashtag Hygiene", score: hygScore, max_score: 10, status: dimStatus(hygScore), finding: `Detected ${hygIssues} truncation, Tamil sandhi cutoff, or hashtag spam issue(s).`, recommendation: "Eliminate #viral/#fyp tags and stay under 5 clean hashtags." },
+    { key: "synthetic_disclosure", name: "Synthetic Media Disclosure", score: synScore, max_score: 10, status: dimStatus(synScore), finding: `${disclosedCount}/${total} items carry synthetic-media disclosure metadata.`, recommendation: "Enable 'Altered or synthetic content' in YouTube Studio for AI scenes." },
+    { key: "catalog_reach", name: "Catalog Reach & Dead-Short Drag", score: reachScore, max_score: 10, status: dimStatus(reachScore), finding: `Median views: ${medianViews.toLocaleString()}; dead-Short share: ${Math.round(deadRatio * 100)}%.`, recommendation: "Unlist <100-view Shorts >14d old to restore Shorts shelf impression velocity." },
+    { key: "policy_zero_cta", name: "Policy, YMYL & Zero-CTA Purity", score: polScore, max_score: 10, status: dimStatus(polScore), finding: `Zero-CTA violations: ${ctaHits}.`, recommendation: "Keep 100% of titles, descriptions, and scripts free of subscribe/like begging." },
+  ];
+
+  const overall = Number(((dimensions.reduce((a, d) => a + d.score, 0) / 70) * 100).toFixed(1));
+  const risk_tier =
+    overall >= 75
+      ? "Low Risk (YPP-Ready Clean)"
+      : overall >= 52
+        ? "Moderate Risk (Cleanup Advised)"
+        : "High Risk (Inauthentic / Repetitious Content Flag)";
+
+  const top_winners = [...catalog].sort((a, b) => b.views - a.views).slice(0, 3);
+  return {
+    id: uid("aud"),
+    channel_handle: handle,
+    source,
+    overall_score: overall,
+    risk_tier,
+    total_videos_analyzed: catalog.length,
+    long_form_count: longForms.length,
+    shorts_count: shorts.length,
+    median_views: medianViews,
+    avg_views: avgViews,
+    dimensions,
+    top_winners,
+    recent_uploads: catalog.slice(0, 16),
+    whats_working: dimensions.filter((d) => d.status === "pass").map((d) => d.finding),
+    needs_attention: dimensions.filter((d) => d.status !== "pass").map((d) => `${d.name}: ${d.finding}`),
+    remediation_checklist:
+      dimensions.filter((d) => d.status !== "pass").map((d) => d.recommendation).length > 0
+        ? dimensions.filter((d) => d.status !== "pass").map((d) => d.recommendation)
+        : ["Maintain <= 2 posts/day cadence, Zero-CTA scripts, and explicit synthetic media disclosure."],
+    created_at: nowIso(),
+  };
+}
+
 function buildAuditReport(handleOrUrl: string): YppAuditReport {
   const handle = handleOrUrl.trim().startsWith("@")
     ? handleOrUrl.trim()
     : `@${handleOrUrl.trim().replace(/^@+/, "") || "DemoChannel"}`;
   const tag = handle.slice(1);
   const seed = hashNum(handle.toLowerCase());
-  const dims: DimensionScore[] = [
-    { key: "upload_velocity", name: "Upload Velocity & Anti-Farm", score: 9.0, max_score: 10, status: "pass", finding: "Peak single-day cadence <= 2 uploads/day across inspected window.", recommendation: "Keep daily public releases capped at <= 2/day." },
-    { key: "template_diversity", name: 'Template & Duration Diversity ("Swap Test")', score: 8.5, max_score: 10, status: "pass", finding: "Varied phrase-boundary durations and distinct topic-led title hooks.", recommendation: "Rotate visual motion vectors every scene." },
-    { key: "zero_duplicates", name: "Zero Duplicates & Self-Reuse", score: 9.5, max_score: 10, status: "pass", finding: "0 normalized title collisions; clean master catalog.", recommendation: "Continue deleting superseded drafts cleanly." },
-    { key: "title_hygiene", name: "Title, Sandhi & Hashtag Hygiene", score: 8.8, max_score: 10, status: "pass", finding: "Zero 100-char mid-word truncations or #viral/#fyp spam tags.", recommendation: "Keep descriptions under 5 targeted hashtags." },
-    { key: "synthetic_disclosure", name: "Synthetic Media Disclosure", score: 7.5, max_score: 10, status: "warn", finding: "Browser standalone check: confirm Studio 'Altered or synthetic content' flag is enabled.", recommendation: "Enable synthetic disclosure in YouTube Studio for realistic AI scenes/voices." },
-    { key: "catalog_reach", name: "Catalog Reach & Dead-Short Drag", score: Number((7.2 + (seed % 24) / 10).toFixed(1)), max_score: 10, status: "pass", finding: "Healthy median-to-top outlier ratio across recent uploads.", recommendation: "Unlist <100-view legacy Shorts older than 14 days." },
-    { key: "policy_zero_cta", name: "Policy, YMYL & Zero-CTA Purity", score: 10.0, max_score: 10, status: "pass", finding: "Zero subscribe/like/bell begging detected; educational framing clean.", recommendation: "Maintain strict Zero-CTA standard." },
+
+  const titles = [
+    `Why 90% of ${tag} Systems Fail Before Month 3`,
+    `The Hidden Architecture Behind ${tag} Growth`,
+    `3 Mental Models That Rewire Daily Focus`,
+    `How Compounding Decisions Beat Raw Speed`,
+    `The Silent Bottleneck Nobody Talks About`,
+    `2030 Blueprint: Solo Operator Leverage`,
+    `Why Speed Without Direction Multiplies Burnout`,
+    `Deep Work Protocol for Knowledge Builders`,
+    `${tag} Dawn Habit #1`,
+    `Micro-Shift for Deep Focus`,
+    `Why Trackers Break After Week 2`,
+    `Silent Focus Protocol Explained`,
+    `60-Second Contrarian Rule`,
+    `One Chart That Changes Everything`,
+    `Stop Overcomplicating Workflows`,
+    `The 4-Sentence Evening Reset`,
   ];
-  const overall = Number(((dims.reduce((a, d) => a + d.score, 0) / 70) * 100).toFixed(1));
-  return {
-    id: uid("aud"),
-    channel_handle: handle,
-    source: "benchmark_preset",
-    overall_score: overall,
-    risk_tier: overall >= 75 ? "Low Risk (YPP-Ready Clean)" : "Moderate Risk (Cleanup Advised)",
-    total_videos_analyzed: 8,
-    long_form_count: 4,
-    shorts_count: 4,
-    median_views: 11250 + (seed % 8500),
-    avg_views: 16800 + (seed % 11000),
-    dimensions: dims,
-    top_winners: [
-      { id: `${tag}_v1`, title: `Why 90% of ${tag} Systems Fail Before Month 3`, views: 48200 + (seed % 19000), duration_sec: 612, published_at: "20261201", is_short: false, description: "", contains_synthetic_media: true },
-      { id: `${tag}_v2`, title: `The Hidden Architecture Behind ${tag} Growth`, views: 19400 + (seed % 9000), duration_sec: 540, published_at: "20261128", is_short: false, description: "", contains_synthetic_media: true },
-      { id: `${tag}_s1`, title: `${tag} Dawn Protocol`, views: 12900 + (seed % 5000), duration_sec: 38, published_at: "20261202", is_short: true, description: "", contains_synthetic_media: true },
-    ],
-    whats_working: dims.filter((d) => d.status === "pass").map((d) => d.finding),
-    needs_attention: dims.filter((d) => d.status !== "pass").map((d) => `${d.name}: ${d.finding}`),
-    remediation_checklist: dims.filter((d) => d.status !== "pass").map((d) => d.recommendation),
-    created_at: nowIso(),
-  };
+
+  const catalog: AuditVideoItem[] = titles.map((title, idx) => {
+    const isShort = idx >= 8;
+    const baseViews = isShort ? 3800 : 12400;
+    const mult = idx === 0 ? 4.2 : idx === 1 ? 2.4 : idx === 8 ? 3.1 : idx === 13 ? 0.02 : 0.7 + ((seed + idx * 19) % 13) / 10;
+    const day = String(Math.max(1, 16 - idx)).padStart(2, "0");
+    return {
+      id: `${tag}_u${idx + 1}`,
+      title,
+      views: Math.round(baseViews * mult),
+      duration_sec: isShort ? 31 + ((idx * 7) % 24) : 460 + ((idx * 43) % 320),
+      published_at: `202612${day}`,
+      is_short: isShort,
+      description: "",
+      contains_synthetic_media: idx !== 5,
+    };
+  });
+
+  return auditCustomVideos(handle, catalog, "benchmark_preset");
 }
 
 export const browserEngine = {
   health: (): HealthResponse => ({
     ok: true,
-    version: "1.0.0-pages",
+    version: "2.0.0-pages",
     mcp_endpoint: "/mcp (run local Python server for MCP)",
     llm_mode: "browser-standalone",
   }),
@@ -430,13 +564,23 @@ export const browserEngine = {
   },
 
   runAudit: (payload: YppAuditRequest): YppAuditReport => {
-    const rep = buildAuditReport(payload.handle_or_url);
+    const handle = payload.handle_or_url.trim().startsWith("@")
+      ? payload.handle_or_url.trim()
+      : `@${payload.handle_or_url.trim().replace(/^@+/, "") || "CustomChannel"}`;
+    const rep =
+      payload.videos && payload.videos.length > 0
+        ? auditCustomVideos(handle, payload.videos, "custom_catalog")
+        : buildAuditReport(handle);
     writeStore(KEYS.audits, [rep, ...browserEngine.listAudits()]);
     return rep;
   },
 
   listAudits: (): YppAuditReport[] =>
-    readStore<YppAuditReport>(KEYS.audits, () => [buildAuditReport("@Influenzian")]),
+    readStore<YppAuditReport>(KEYS.audits, () => [
+      buildAuditReport("@influenzian"),
+      buildAuditReport("@guru-kula-desam"),
+      buildAuditReport("@karmicgenie"),
+    ]),
 
   findFacelessChannels: (params: { niche?: string; min_subs?: number | string; format?: string; q?: string }): FacelessChannelEntry[] => {
     let res = FACELESS_CATALOG;
@@ -513,7 +657,23 @@ export const browserEngine = {
     };
   },
 
-  getCoachHistory: (): CoachMessage[] => readStore<CoachMessage>(KEYS.coach),
+  getCoachHistory: (): CoachMessage[] =>
+    readStore<CoachMessage>(KEYS.coach, () => [
+      {
+        id: "msg_seed_welcome",
+        role: "assistant",
+        content:
+          "Welcome to **YEPP! Coach**. Ask me to build a Zero-CTA video, audit any `@channel`, discover breakout outliers, or queue a `<=2/day` Autopilot schedule.",
+        action_card: {
+          action_type: "audit_channel",
+          label: "Run 7-Dim Audit on @influenzian",
+          summary: "Inspects velocity, Swap-Test diversity, duplicates, and Zero-CTA purity.",
+          payload: { handle_or_url: "@influenzian", use_live_ytdlp: false },
+          executed: false,
+        },
+        created_at: nowIso(),
+      },
+    ]),
 
   executeCoachAction: (action_type: string, payload: Record<string, unknown>): { ok: boolean; result_summary: string; data: unknown } => {
     if (action_type === "create_video") {
@@ -578,7 +738,34 @@ export const browserEngine = {
     return asstMsg;
   },
 
-  listAutopilotSlots: (): AutopilotSlot[] => readStore<AutopilotSlot>(KEYS.autopilot),
+  listAutopilotSlots: (): AutopilotSlot[] =>
+    readStore<AutopilotSlot>(KEYS.autopilot, () => {
+      const seedTopics = [
+        "The 3-Layer Focus Architecture for Solo AI Builders",
+        "Why Automated Channels Fail Without Human Review Gates",
+        "Compound Knowledge Systems: Turning Daily Notes into Assets",
+        "Zero-Cost GPU Cloud Rendering vs SaaS Credits",
+        "The Swap Test: Designing Visually Distinct Scenes",
+        "Digital Product Funnels That Out-Earn AdSense 4:1",
+      ];
+      return seedTopics.map((topic, idx) => {
+        const d = new Date(Date.now() + (idx + 1) * 86400000);
+        const rev = new Date(d.getTime() - 86400000).toISOString().replace(/\.\d{3}Z$/, "Z");
+        return {
+          id: `aut_seed_${idx + 1}`,
+          channel_handle: "@influenzian",
+          topic,
+          scheduled_date: d.toISOString().slice(0, 10),
+          scheduled_time_utc: idx % 2 === 0 ? "13:30" : "19:30",
+          format: idx === 2 ? "whiteboard" : idx === 4 ? "shorts" : "multi_scene",
+          style: idx === 2 ? "whiteboard_sketch" : "paper_billions",
+          voice_id: "am_michael",
+          status: idx === 0 ? "ready_for_review" : "queued",
+          review_ready_at: rev,
+          video_id: null,
+        };
+      });
+    }),
 
   scheduleAutopilot: (payload: AutopilotScheduleRequest): AutopilotSlot[] => {
     const capped = Math.min(2, Math.max(1, payload.posts_per_day));
@@ -600,8 +787,9 @@ export const browserEngine = {
         video_id: null,
       };
     });
-    writeStore(KEYS.autopilot, [...browserEngine.listAutopilotSlots(), ...slots]);
-    return slots;
+    const next = [...browserEngine.listAutopilotSlots(), ...slots];
+    writeStore(KEYS.autopilot, next);
+    return next;
   },
 
   buildAutopilotSlot: (slotId: string): { slot: AutopilotSlot; video: VideoProject } => {
@@ -621,9 +809,25 @@ export const browserEngine = {
     return { slot: updated, video };
   },
 
-  listProducts: (): DigitalProductRecord[] => readStore<DigitalProductRecord>(KEYS.products),
+  listProducts: (): DigitalProductRecord[] =>
+    readStore<DigitalProductRecord>(KEYS.products, () => [
+      browserEngine._makeProduct({
+        product_type: "ebook",
+        niche: "AI Productivity & Focus Systems",
+        title: "The Solo AI Operator Playbook",
+        target_audience: "Solo creators & knowledge workers",
+        price_usd: 29,
+      }),
+      browserEngine._makeProduct({
+        product_type: "spreadsheet",
+        niche: "YouTube Channel Economics",
+        title: "YPP Survival & Outlier Revenue Tracker",
+        target_audience: "Faceless channel founders",
+        price_usd: 19,
+      }),
+    ]),
 
-  createProduct: (payload: DigitalProductRequest): DigitalProductRecord => {
+  _makeProduct: (payload: DigitalProductRequest): DigitalProductRecord => {
     const slug = payload.title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40) || "product";
     const sections = ["1. Core Bottleneck", "2. First-Principles System", "3. 7-Day Execution Checklist", "4. Metrics & Safeguards"];
     const filename =
@@ -636,7 +840,7 @@ export const browserEngine = {
             : `${slug}_storefront.html`;
     const primary_content =
       payload.product_type === "spreadsheet"
-        ? `Task,Category,Target,Status\nOutlier Hook Audit,${payload.niche},3 videos,PASS\nLong-Form Deep Dive,${payload.niche},10 min,PASS\n`
+        ? `Task,Category,Target,Status\nOutlier Hook Audit,${payload.niche},3 videos,PASS\nLong-Form Deep Dive,${payload.niche},10 min,PASS\nZero-CTA Verification,${payload.niche},100%,PASS\n`
         : payload.product_type === "ebook"
           ? `# ${payload.title}\n\n**Niche:** ${payload.niche} | **Price:** $${payload.price_usd}\n\n` + sections.map((s) => `## ${s}\nPractical frameworks for ${payload.target_audience}.`).join("\n\n")
           : `<!doctype html><html><body style="font-family:system-ui;max-width:760px;margin:32px auto;padding:24px;background:#0f172a;color:#f8fafc"><h1>${payload.title}</h1><p>${payload.niche} • $${payload.price_usd}</p><ul>${sections.map((s) => `<li>${s}</li>`).join("")}</ul></body></html>`;
@@ -645,7 +849,7 @@ export const browserEngine = {
         ? primary_content
         : `<!doctype html><html><body style="font-family:system-ui;padding:24px;background:#0f172a;color:#e2e8f0"><h2>${payload.title}</h2><pre style="white-space:pre-wrap;background:#020617;padding:16px;border-radius:12px">${primary_content.replace(/</g, "&lt;")}</pre></body></html>`;
 
-    const rec: DigitalProductRecord = {
+    return {
       id: uid("prd"),
       ...payload,
       outline_sections: sections,
@@ -654,6 +858,10 @@ export const browserEngine = {
       preview_html,
       created_at: nowIso(),
     };
+  },
+
+  createProduct: (payload: DigitalProductRequest): DigitalProductRecord => {
+    const rec = browserEngine._makeProduct(payload);
     writeStore(KEYS.products, [rec, ...browserEngine.listProducts()]);
     return rec;
   },

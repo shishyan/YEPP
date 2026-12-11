@@ -4,6 +4,7 @@ import {
   CalendarClock,
   Compass,
   Film,
+  LayoutDashboard,
   Menu,
   Package,
   ShieldCheck,
@@ -14,6 +15,7 @@ import {
 import { api } from "./api";
 import { AiCoach } from "./components/AiCoach";
 import { AutopilotView } from "./components/AutopilotView";
+import { CommandCenter } from "./components/CommandCenter";
 import { ProductSuite } from "./components/ProductSuite";
 import { PromptStudio } from "./components/PromptStudio";
 import { ResearchHub } from "./components/ResearchHub";
@@ -27,9 +29,10 @@ const NAV_ITEMS: Array<{
   subtitle: string;
   icon: React.FC<{ className?: string }>;
 }> = [
-  { id: "video", label: "Video Studio", subtitle: "Canvas & L4 Export", icon: Film },
-  { id: "auditor", label: "YEPP! Auditor", subtitle: "7-Dim Compliance", icon: ShieldCheck },
-  { id: "research", label: "Research Hub", subtitle: "Channels & Outliers", icon: Compass },
+  { id: "dashboard", label: "Command Center", subtitle: "Charts & YPP Runway", icon: LayoutDashboard },
+  { id: "video", label: "Video Studio", subtitle: "Canvas, Audio & PNG", icon: Film },
+  { id: "auditor", label: "YEPP! Auditor", subtitle: "7-Dim Radar & CSV", icon: ShieldCheck },
+  { id: "research", label: "Research Hub", subtitle: "Niches, Outliers, Trends", icon: Compass },
   { id: "coach", label: "AI Coach", subtitle: "Strategy & Actions", icon: Bot },
   { id: "autopilot", label: "Autopilot", subtitle: "≤2/day Safe Queue", icon: CalendarClock },
   { id: "products", label: "Digital Products", subtitle: "Funnels & Store Spy", icon: Package },
@@ -37,7 +40,7 @@ const NAV_ITEMS: Array<{
 ];
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<StudioTab>("video");
+  const [activeTab, setActiveTab] = useState<StudioTab>("dashboard");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthOffline, setHealthOffline] = useState(false);
@@ -97,7 +100,7 @@ export function App() {
               <div className="flex items-center gap-1.5">
                 <span className="text-base font-extrabold tracking-tight text-white">YEPP!</span>
                 <span className="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
-                  STUDIO
+                  v2.0
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">Faceless Creator OS</p>
@@ -146,7 +149,7 @@ export function App() {
       {/* Backend Health Status Footer */}
       <div className="rounded-xl border border-slate-800 bg-[#020617]/80 p-3 text-xs">
         <div className="flex items-center justify-between">
-          <span className="font-semibold text-slate-300">Backend Engine</span>
+          <span className="font-semibold text-slate-300">Studio Engine</span>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
               health?.ok && !healthOffline
@@ -164,7 +167,7 @@ export function App() {
         </div>
         {health ? (
           <div className="mt-2 space-y-0.5 font-mono text-[10px] text-slate-400">
-            <p>v{health.version} · mode: {health.llm_mode}</p>
+            <p>v{health.version} · {health.llm_mode}</p>
             <p className="truncate">MCP: {health.mcp_endpoint}</p>
           </div>
         ) : (
@@ -219,6 +222,12 @@ export function App() {
         </header>
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
+          {activeTab === "dashboard" && (
+            <CommandCenter
+              onNavigateTab={handleSelectTab}
+              onRemixToVideo={handleRemixToVideo}
+            />
+          )}
           {activeTab === "video" && (
             <VideoStudio
               remixTopic={remixTopic}

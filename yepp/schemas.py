@@ -149,6 +149,7 @@ class YppAuditReport(BaseModel):
     avg_views: int
     dimensions: list[DimensionScore]
     top_winners: list[AuditVideoItem]
+    recent_uploads: list[AuditVideoItem] = Field(default_factory=list)
     whats_working: list[str]
     needs_attention: list[str]
     remediation_checklist: list[str]

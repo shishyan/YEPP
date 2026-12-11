@@ -328,6 +328,7 @@ def audit_channel_catalog(
         avg_views=avg_views,
         dimensions=dimensions,
         top_winners=top_winners,
+        recent_uploads=catalog[:16],
         whats_working=whats_working,
         needs_attention=needs_attention,
         remediation_checklist=remediation,

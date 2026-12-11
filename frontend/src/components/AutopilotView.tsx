@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  BarChart3,
   CalendarClock,
   CheckCircle2,
   Clock,
@@ -392,8 +393,163 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
               No autopilot slots queued yet. Configure your topic queue on the left to populate your YPP-safe calendar.
             </div>
           ) : (
-            <div className="max-h-[620px] space-y-4 overflow-y-auto pr-1">
-              {groupedByDate.map(([dateStr, daySlots]) => (
+            <div className="space-y-4">
+              {/* Daily Upload Density vs. 2/day Anti-Farm Cap Bar Chart (SVG) */}
+              {(() => {
+                const maxCount = Math.max(
+                  3,
+                  ...groupedByDate.map(([, daySlots]) => daySlots.length)
+                );
+                const svgW = 640;
+                const svgH = 148;
+                const padL = 36;
+                const padR = 16;
+                const padT = 20;
+                const padB = 28;
+                const chartW = svgW - padL - padR;
+                const chartH = svgH - padT - padB;
+                const slotCount = groupedByDate.length;
+                const stepW = chartW / Math.max(1, slotCount);
+                const barW = Math.min(36, Math.max(12, stepW * 0.56));
+                const capY = padT + chartH - (2 / maxCount) * chartH;
+                const allSafe = groupedByDate.every(([, daySlots]) => daySlots.length <= 2);
+
+                return (
+                  <div className="rounded-xl border border-slate-800 bg-[#020617]/80 p-3.5">
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                        <BarChart3 className="h-3.5 w-3.5 text-emerald-400" />
+                        Daily Upload Density vs. 2/day Anti-Farm Cap
+                      </div>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          allSafe
+                            ? "bg-emerald-500/15 text-emerald-300"
+                            : "bg-rose-500/15 text-rose-300"
+                        }`}
+                      >
+                        {allSafe ? "All Days ≤ 2/day Safe" : "Cap Exceeded"}
+                      </span>
+                    </div>
+
+                    <svg
+                      viewBox={`0 0 ${svgW} ${svgH}`}
+                      className="h-36 w-full"
+                      preserveAspectRatio="xMidYMid meet"
+                    >
+                      {/* Y-axis ticks (0, 1, 2, 3) */}
+                      {[0, 1, 2, 3].map((tick) => {
+                        const y = padT + chartH - (tick / maxCount) * chartH;
+                        return (
+                          <g key={`y-${tick}`}>
+                            <line
+                              x1={padL}
+                              y1={y}
+                              x2={svgW - padR}
+                              y2={y}
+                              stroke="#1e293b"
+                              strokeWidth="1"
+                            />
+                            <text
+                              x={padL - 8}
+                              y={y + 3}
+                              textAnchor="end"
+                              fill="#64748b"
+                              fontSize="10"
+                            >
+                              {tick}
+                            </text>
+                          </g>
+                        );
+                      })}
+
+                      {/* Bars per scheduled date */}
+                      {groupedByDate.map(([dateStr, daySlots], idx) => {
+                        const count = daySlots.length;
+                        const bh = Math.max(4, (count / maxCount) * chartH);
+                        const cx = padL + stepW * idx + stepW / 2;
+                        const bx = cx - barW / 2;
+                        const by = padT + chartH - bh;
+                        const isOver = count > 2;
+                        const isAtCap = count === 2;
+                        const fillColor = isOver
+                          ? "#f43f5e"
+                          : isAtCap
+                          ? "#f59e0b"
+                          : "#10b981";
+                        const shortLabel = dateStr.length >= 10 ? dateStr.slice(5) : dateStr;
+
+                        return (
+                          <g key={`bar-${dateStr}`}>
+                            <rect
+                              x={bx}
+                              y={by}
+                              width={barW}
+                              height={bh}
+                              rx="4"
+                              fill={fillColor}
+                              fillOpacity="0.88"
+                            />
+                            <text
+                              x={cx}
+                              y={by - 5}
+                              textAnchor="middle"
+                              fill={fillColor}
+                              fontSize="10"
+                              fontWeight="700"
+                            >
+                              {count}
+                            </text>
+                            <text
+                              x={cx}
+                              y={svgH - 8}
+                              textAnchor="middle"
+                              fill="#94a3b8"
+                              fontSize="9.5"
+                            >
+                              {shortLabel}
+                            </text>
+                          </g>
+                        );
+                      })}
+
+                      {/* Dashed Red/Amber MAX 2/DAY YPP CAP threshold line */}
+                      <line
+                        x1={padL}
+                        y1={capY}
+                        x2={svgW - padR}
+                        y2={capY}
+                        stroke="#f59e0b"
+                        strokeWidth="1.8"
+                        strokeDasharray="6 4"
+                      />
+                      <rect
+                        x={svgW - padR - 122}
+                        y={capY - 17}
+                        width="120"
+                        height="14"
+                        rx="4"
+                        fill="#451a03"
+                        stroke="#ef4444"
+                        strokeWidth="0.8"
+                      />
+                      <text
+                        x={svgW - padR - 62}
+                        y={capY - 7}
+                        textAnchor="middle"
+                        fill="#fbbf24"
+                        fontSize="8.5"
+                        fontWeight="700"
+                      >
+                        MAX 2/DAY YPP CAP
+                      </text>
+                    </svg>
+                  </div>
+                );
+              })()}
+
+              <div className="max-h-[480px] space-y-4 overflow-y-auto pr-1">
+                {groupedByDate.map(([dateStr, daySlots]) => (
                 <div
                   key={dateStr}
                   className="rounded-xl border border-slate-800 bg-[#020617]/70 p-3.5"
@@ -473,6 +629,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
                   </div>
                 </div>
               ))}
+              </div>
             </div>
           )}
         </div>

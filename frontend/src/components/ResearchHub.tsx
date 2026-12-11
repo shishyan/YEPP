@@ -1,15 +1,20 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Activity,
+  BarChart2,
   Calculator,
   Compass,
   DollarSign,
+  Eye,
+  EyeOff,
   Flame,
   Loader2,
+  Plus,
   Search,
   Sparkles,
   TrendingUp,
   Video,
+  X,
 } from "lucide-react";
 import { api } from "../api";
 import type { FacelessChannelEntry, OutlierEntry, TrendResponse } from "../types";
@@ -19,6 +24,36 @@ interface ResearchHubProps {
 }
 
 type ResearchSubTab = "faceless" | "outliers" | "trends";
+
+const QUICK_NICHE_CHIPS = [
+  "All",
+  "Money & Finance",
+  "AI & Tech Workflows",
+  "Stoic Philosophy",
+  "Space & Deep Science",
+  "Whiteboard Explainers",
+] as const;
+
+const TREND_SERIES_COLORS = [
+  { stroke: "#10b981", pill: "border-emerald-500/50 bg-emerald-500/15 text-emerald-300", dot: "bg-emerald-400", text: "text-emerald-300", gradId: "trendAreaGrad0" },
+  { stroke: "#f59e0b", pill: "border-amber-500/50 bg-amber-500/15 text-amber-300", dot: "bg-amber-400", text: "text-amber-300", gradId: "trendAreaGrad1" },
+  { stroke: "#38bdf8", pill: "border-sky-500/50 bg-sky-500/15 text-sky-300", dot: "bg-sky-400", text: "text-sky-300", gradId: "trendAreaGrad2" },
+] as const;
+
+const TREND_PRESETS: Array<{ label: string; queries: string[] }> = [
+  {
+    label: "Compare Top 3: AI Workflows vs Stoicism vs Finance",
+    queries: ["AI Workflow Automation", "Stoic Philosophy", "Personal Finance"],
+  },
+  {
+    label: "Builders: AI Agents vs Deep Science vs Whiteboard",
+    queries: ["AI Agents", "Space & Deep Science", "Whiteboard Explainers"],
+  },
+  {
+    label: "Mindset vs Wealth: Dopamine Detox vs Index Investing",
+    queries: ["Dopamine Detox", "Index Investing", "Morning Habits"],
+  },
+];
 
 function fmtCompact(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
@@ -36,6 +71,7 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
   const [minSubs, setMinSubs] = useState<string>("0");
   const [channels, setChannels] = useState<FacelessChannelEntry[]>([]);
   const [loadingFaceless, setLoadingFaceless] = useState(false);
+  const [hoveredNicheRow, setHoveredNicheRow] = useState<string | null>(null);
 
   // RPM Revenue Estimator
   const [estMonthlyViews, setEstMonthlyViews] = useState(250000);
@@ -49,23 +85,34 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
   const [outliers, setOutliers] = useState<OutlierEntry[]>([]);
   const [loadingOutliers, setLoadingOutliers] = useState(false);
 
-  // Trend Finder
+  // Trend Finder (Multi-Query up to 3 simultaneous series)
   const [trendQuery, setTrendQuery] = useState("AI Workflow Automation");
-  const [trendData, setTrendData] = useState<TrendResponse | null>(null);
+  const [trendSeries, setTrendSeries] = useState<TrendResponse[]>([]);
+  const [hiddenQueries, setHiddenQueries] = useState<Record<string, boolean>>({});
+  const [selectedTrendIdx, setSelectedTrendIdx] = useState(0);
   const [loadingTrends, setLoadingTrends] = useState(false);
   const [hoveredMonthIdx, setHoveredMonthIdx] = useState<number | null>(null);
 
   const [error, setError] = useState<string | null>(null);
 
-  const loadFaceless = async () => {
+  const loadFaceless = async (overrides?: {
+    q?: string;
+    niche?: string;
+    format?: string;
+    min_subs?: string;
+  }) => {
     setLoadingFaceless(true);
     setError(null);
+    const qVal = (overrides?.q ?? facelessQ).trim();
+    const nicheVal = (overrides?.niche ?? facelessNiche).trim();
+    const formatVal = (overrides?.format ?? facelessFormat).trim();
+    const minSubsVal = overrides?.min_subs ?? minSubs;
     try {
       const res = await api.findFacelessChannels({
-        q: facelessQ.trim(),
-        niche: facelessNiche.trim(),
-        format: facelessFormat.trim(),
-        min_subs: minSubs ? Number(minSubs) : undefined,
+        q: qVal,
+        niche: nicheVal,
+        format: formatVal,
+        min_subs: minSubsVal ? Number(minSubsVal) : undefined,
       });
       setChannels(res);
     } catch (err) {
@@ -91,16 +138,20 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
     }
   };
 
-  const loadTrends = async (queryOverride?: string) => {
-    const q = (queryOverride ?? trendQuery).trim();
-    if (!q) return;
-    setTrendQuery(q);
+  const loadTrendQueries = async (queries: string[]) => {
+    const clean = Array.from(
+      new Set(queries.map((q) => q.trim()).filter(Boolean))
+    ).slice(0, 3);
+    if (clean.length === 0) return;
     setLoadingTrends(true);
     setError(null);
     try {
-      const res = await api.findTrends(q);
-      setTrendData(res);
+      const results = await Promise.all(clean.map((q) => api.findTrends(q)));
+      setTrendSeries(results);
+      setHiddenQueries({});
+      setSelectedTrendIdx(0);
       setHoveredMonthIdx(null);
+      setTrendQuery(results[0].query);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch trends.");
     } finally {
@@ -108,10 +159,50 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
     }
   };
 
+  const addTrendToCompare = async (queryOverride?: string) => {
+    const q = (queryOverride ?? trendQuery).trim();
+    if (!q) return;
+    if (
+      trendSeries.some(
+        (s) => s.query.toLowerCase() === q.toLowerCase()
+      )
+    ) {
+      return;
+    }
+    if (trendSeries.length >= 3) {
+      setError("Up to 3 trend queries can be compared simultaneously. Remove one to add another.");
+      return;
+    }
+    setLoadingTrends(true);
+    setError(null);
+    try {
+      const res = await api.findTrends(q);
+      setTrendSeries((prev) => {
+        const next = [...prev, res].slice(0, 3);
+        setSelectedTrendIdx(next.length - 1);
+        return next;
+      });
+      setHoveredMonthIdx(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to add comparison trend.");
+    } finally {
+      setLoadingTrends(false);
+    }
+  };
+
+  const removeTrendQuery = (idxToRemove: number) => {
+    setTrendSeries((prev) => {
+      if (prev.length <= 1) return prev;
+      const next = prev.filter((_, i) => i !== idxToRemove);
+      setSelectedTrendIdx((cur) => Math.min(cur, next.length - 1));
+      return next;
+    });
+  };
+
   useEffect(() => {
     void loadFaceless();
     void loadOutliers();
-    void loadTrends("AI Workflow Automation");
+    void loadTrendQueries(["AI Workflow Automation"]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -120,44 +211,150 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
     estMonthlyViews * (estProductConvPct / 100) * estProductPrice;
   const estTotalMonthly = estAdRevenue + estDigitalProductRevenue;
 
-  // SVG Chart Geometry
-  const chartGeometry = useMemo(() => {
-    const series = trendData?.monthly_series ?? [];
-    if (series.length === 0) return null;
+  // Faceless Niche Aggregation for Horizontal Bar Chart (SVG)
+  const nicheAggChart = useMemo(() => {
+    if (channels.length === 0) return null;
+    const grouped = new Map<
+      string,
+      { niche: string; count: number; rpmSum: number; totalRev: number }
+    >();
+    for (const ch of channels) {
+      const prev = grouped.get(ch.niche) ?? {
+        niche: ch.niche,
+        count: 0,
+        rpmSum: 0,
+        totalRev: 0,
+      };
+      prev.count += 1;
+      prev.rpmSum += ch.niche_rpm_usd;
+      prev.totalRev += ch.est_monthly_revenue_usd;
+      grouped.set(ch.niche, prev);
+    }
+
+    const rows = Array.from(grouped.values())
+      .map((g) => ({
+        niche: g.niche,
+        count: g.count,
+        avgRpm: g.rpmSum / g.count,
+        totalRev: g.totalRev,
+      }))
+      .sort((a, b) => b.totalRev - a.totalRev)
+      .slice(0, 8);
+
+    const maxRev = Math.max(1000, ...rows.map((r) => r.totalRev));
+    const maxRpm = Math.max(5, ...rows.map((r) => r.avgRpm));
     const width = 760;
-    const height = 240;
+    const labelW = 168;
+    const rightPad = 152;
+    const barAreaW = width - labelW - rightPad;
+    const rowH = 38;
+    const padTop = 26;
+    const height = padTop + rows.length * rowH + 16;
+
+    return {
+      width,
+      height,
+      labelW,
+      barAreaW,
+      rowH,
+      padTop,
+      maxRev,
+      maxRpm,
+      rows,
+    };
+  }, [channels]);
+
+  // Outlier max multiplier for proportional comparison bars
+  const maxOutlierMultiplier = useMemo(() => {
+    if (outliers.length === 0) return 10;
+    return Math.max(10, ...outliers.map((o) => o.outlier_multiplier));
+  }, [outliers]);
+
+  // Multi-Query Trend Chart Geometry (up to 3 overlaid lines)
+  const multiChartGeometry = useMemo(() => {
+    if (trendSeries.length === 0) return null;
+    const baseMonths = trendSeries[0]?.monthly_series ?? [];
+    if (baseMonths.length === 0) return null;
+
+    const width = 760;
+    const height = 260;
     const padX = 44;
     const padY = 28;
     const innerW = width - padX * 2;
     const innerH = height - padY * 2;
-    const values = series.map((p) => Number(p.interest) || 0);
-    const maxVal = Math.max(100, ...values);
-    const minVal = Math.min(0, ...values);
-    const span = Math.max(1, maxVal - minVal);
 
-    const points = series.map((pt, i) => {
-      const x =
-        series.length === 1 ? padX + innerW / 2 : padX + (i / (series.length - 1)) * innerW;
-      const y = padY + innerH - ((Number(pt.interest) - minVal) / span) * innerH;
-      return { x, y, month: String(pt.month), interest: Number(pt.interest) };
+    const allVals = trendSeries.flatMap((s) =>
+      s.monthly_series.map((p) => Number(p.interest) || 0)
+    );
+    const maxVal = Math.max(100, ...allVals);
+    const minVal = Math.min(0, ...allVals);
+    const span = Math.max(1, maxVal - minVal);
+    const count = baseMonths.length;
+
+    const seriesLines = trendSeries.map((series, sIdx) => {
+      const colorCfg = TREND_SERIES_COLORS[sIdx % TREND_SERIES_COLORS.length];
+      const pts = series.monthly_series.map((pt, i) => {
+        const x =
+          count === 1 ? padX + innerW / 2 : padX + (i / (count - 1)) * innerW;
+        const val = Number(pt.interest) || 0;
+        const y = padY + innerH - ((val - minVal) / span) * innerH;
+        return { x, y, month: String(pt.month), interest: val };
+      });
+      const linePath = pts
+        .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+        .join(" ");
+      const areaPath =
+        pts.length > 0
+          ? `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(
+              padY + innerH
+            ).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padY + innerH).toFixed(1)} Z`
+          : "";
+
+      return {
+        query: series.query,
+        seriesIndex: sIdx,
+        colorCfg,
+        visible: !hiddenQueries[series.query],
+        points: pts,
+        linePath,
+        areaPath,
+      };
     });
 
-    const linePath = points
-      .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-      .join(" ");
-    const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(
-      padY + innerH
-    ).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padY + innerH).toFixed(1)} Z`;
+    const xColumns = baseMonths.map((pt, i) => {
+      const x =
+        count === 1 ? padX + innerW / 2 : padX + (i / (count - 1)) * innerW;
+      const colW = count > 1 ? innerW / (count - 1) : innerW;
+      return {
+        idx: i,
+        month: String(pt.month),
+        x,
+        hitX: Math.max(padX - 14, x - colW / 2),
+        hitW: colW,
+      };
+    });
 
-    return { width, height, padX, padY, innerW, innerH, maxVal, points, linePath, areaPath };
-  }, [trendData]);
+    return {
+      width,
+      height,
+      padX,
+      padY,
+      innerW,
+      innerH,
+      maxVal,
+      seriesLines,
+      xColumns,
+    };
+  }, [trendSeries, hiddenQueries]);
+
+  const activeTrendDetail = trendSeries[selectedTrendIdx] ?? trendSeries[0] ?? null;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-100">
-            Research & Discovery Hub
+            Research &amp; Discovery Hub
           </h1>
           <p className="text-sm text-slate-400">
             Benchmark winning faceless channels, spot 5x+ viral outliers, and validate rising niches before producing.
@@ -227,6 +424,35 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                 <Search className="h-4 w-4 text-emerald-400" />
                 Channel Discovery Filters
               </h2>
+
+              {/* Quick-Filter Niche Chips */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {QUICK_NICHE_CHIPS.map((chip) => {
+                  const targetNiche = chip === "All" ? "" : chip;
+                  const active =
+                    chip === "All"
+                      ? facelessNiche.trim() === ""
+                      : facelessNiche.trim().toLowerCase() === chip.toLowerCase();
+                  return (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => {
+                        setFacelessNiche(targetNiche);
+                        void loadFaceless({ niche: targetNiche });
+                      }}
+                      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                        active
+                          ? "border-emerald-500 bg-emerald-500/20 text-emerald-300"
+                          : "border-slate-700 bg-[#020617]/75 text-slate-300 hover:border-emerald-500/40 hover:text-emerald-200"
+                      }`}
+                    >
+                      {chip}
+                    </button>
+                  );
+                })}
+              </div>
+
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <input
                   type="text"
@@ -261,7 +487,10 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                   <option value="500000">500K+ Subscribers</option>
                 </select>
               </div>
-              <div className="flex justify-end">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] text-slate-500">
+                  Showing <span className="font-semibold text-slate-300">{channels.length}</span> matching channels
+                </span>
                 <button type="submit" disabled={loadingFaceless} className="studio-btn-primary">
                   {loadingFaceless ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -349,6 +578,144 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
             </div>
           </div>
 
+          {/* Niche RPM & Revenue Horizontal Bar Chart (SVG) */}
+          {nicheAggChart && (
+            <div className="studio-card p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
+                    <BarChart2 className="h-4 w-4 text-emerald-400" />
+                    Niche RPM &amp; Est. Monthly Revenue Breakdown
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Aggregated across {channels.length} filtered faceless channels (click a niche bar to filter).
+                  </p>
+                </div>
+                <div className="flex items-center gap-4 text-[11px] text-slate-300">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
+                    Total Monthly Revenue
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-amber-400" />
+                    Avg Niche RPM ($/1K)
+                  </span>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <svg
+                  viewBox={`0 0 ${nicheAggChart.width} ${nicheAggChart.height}`}
+                  className="w-full min-w-[560px]"
+                  style={{ height: `${Math.max(160, nicheAggChart.height)}px` }}
+                >
+                  {nicheAggChart.rows.map((row, idx) => {
+                    const yBase = nicheAggChart.padTop + idx * nicheAggChart.rowH;
+                    const revW = Math.max(
+                      6,
+                      (row.totalRev / nicheAggChart.maxRev) * nicheAggChart.barAreaW
+                    );
+                    const rpmW = Math.max(
+                      6,
+                      (row.avgRpm / nicheAggChart.maxRpm) * nicheAggChart.barAreaW
+                    );
+                    const isHovered = hoveredNicheRow === row.niche;
+                    return (
+                      <g
+                        key={row.niche}
+                        onMouseEnter={() => setHoveredNicheRow(row.niche)}
+                        onMouseLeave={() => setHoveredNicheRow(null)}
+                        onClick={() => {
+                          setFacelessNiche(row.niche);
+                          void loadFaceless({ niche: row.niche });
+                        }}
+                        className="cursor-pointer"
+                      >
+                        <rect
+                          x={4}
+                          y={yBase - 4}
+                          width={nicheAggChart.width - 8}
+                          height={nicheAggChart.rowH - 4}
+                          rx="6"
+                          fill={isHovered ? "rgba(30, 41, 59, 0.75)" : "transparent"}
+                        />
+                        <text
+                          x={nicheAggChart.labelW - 12}
+                          y={yBase + 13}
+                          textAnchor="end"
+                          fill={isHovered ? "#f8fafc" : "#cbd5e1"}
+                          fontSize="11"
+                          fontWeight={isHovered ? "700" : "500"}
+                        >
+                          {row.niche} ({row.count})
+                        </text>
+
+                        {/* Revenue Track + Bar */}
+                        <rect
+                          x={nicheAggChart.labelW}
+                          y={yBase + 2}
+                          width={nicheAggChart.barAreaW}
+                          height={10}
+                          rx="3"
+                          fill="#0f172a"
+                        />
+                        <rect
+                          x={nicheAggChart.labelW}
+                          y={yBase + 2}
+                          width={revW}
+                          height={10}
+                          rx="3"
+                          fill="#10b981"
+                          fillOpacity={isHovered ? 1 : 0.88}
+                        />
+
+                        {/* RPM Track + Bar */}
+                        <rect
+                          x={nicheAggChart.labelW}
+                          y={yBase + 15}
+                          width={nicheAggChart.barAreaW}
+                          height={7}
+                          rx="3"
+                          fill="#0f172a"
+                        />
+                        <rect
+                          x={nicheAggChart.labelW}
+                          y={yBase + 15}
+                          width={rpmW}
+                          height={7}
+                          rx="3"
+                          fill="#f59e0b"
+                          fillOpacity={isHovered ? 1 : 0.85}
+                        />
+
+                        {/* Right Metric Readout */}
+                        <text
+                          x={nicheAggChart.labelW + nicheAggChart.barAreaW + 10}
+                          y={yBase + 11}
+                          fill="#34d399"
+                          fontSize="10.5"
+                          fontWeight="700"
+                          fontFamily="monospace"
+                        >
+                          ${fmtCompact(row.totalRev)}/mo
+                        </text>
+                        <text
+                          x={nicheAggChart.labelW + nicheAggChart.barAreaW + 10}
+                          y={yBase + 22}
+                          fill="#fbbf24"
+                          fontSize="9.5"
+                          fontFamily="monospace"
+                        >
+                          ${row.avgRpm.toFixed(2)} RPM
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+            </div>
+          )}
+
           {/* Channels List */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {channels.map((ch) => (
@@ -420,16 +787,26 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                       </span>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEstMonthlyViews(ch.monthly_views);
-                      setEstRpmUsd(ch.niche_rpm_usd);
-                    }}
-                    className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
-                  >
-                    Load into Estimator
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEstMonthlyViews(ch.monthly_views);
+                        setEstRpmUsd(ch.niche_rpm_usd);
+                      }}
+                      className="text-xs font-medium text-slate-300 transition hover:text-emerald-300"
+                    >
+                      Load into Estimator
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onRemixToVideo(ch.sample_hook)}
+                      className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500 hover:text-slate-950"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      Remix Hook
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -472,55 +849,110 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
           </form>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {outliers.map((item) => (
-              <div key={item.id} className="studio-card flex flex-col justify-between p-4">
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-bold text-amber-300">
-                        <Flame className="h-3.5 w-3.5" />
-                        {item.outlier_multiplier.toFixed(1)}x Outlier
-                      </span>
-                      <h3 className="mt-2 text-sm font-bold text-slate-100">{item.title}</h3>
-                      <p className="mt-0.5 text-xs text-slate-400">
-                        {item.channel_handle} · {item.niche} · {Math.round(item.duration_sec / 60)}m{" "}
-                        {item.duration_sec % 60}s
-                      </p>
+            {outliers.map((item) => {
+              const baselinePct = Math.max(
+                6,
+                Math.min(100, (1 / maxOutlierMultiplier) * 100)
+              );
+              const outlierPct = Math.max(
+                12,
+                Math.min(100, (item.outlier_multiplier / maxOutlierMultiplier) * 100)
+              );
+              const isMegaOutlier = item.outlier_multiplier >= 7.0;
+
+              return (
+                <div key={item.id} className="studio-card flex flex-col justify-between p-4">
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-bold text-amber-300">
+                          <Flame className="h-3.5 w-3.5" />
+                          {item.outlier_multiplier.toFixed(1)}x Outlier
+                        </span>
+                        <h3 className="mt-2 text-sm font-bold text-slate-100">{item.title}</h3>
+                        <p className="mt-0.5 text-xs text-slate-400">
+                          {item.channel_handle} · {item.niche} · {Math.round(item.duration_sec / 60)}m{" "}
+                          {item.duration_sec % 60}s
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-bold text-emerald-400">
+                          {fmtCompact(item.views)}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          vs {fmtCompact(item.channel_median_views)} med
+                        </p>
+                        <p className="mt-0.5 font-mono text-[11px] text-amber-300">
+                          {item.vph_estimate.toLocaleString()} VPH
+                        </p>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm font-bold text-emerald-400">
-                        {fmtCompact(item.views)}
-                      </p>
-                      <p className="text-[11px] text-slate-500">
-                        vs {fmtCompact(item.channel_median_views)} med
-                      </p>
-                      <p className="mt-0.5 font-mono text-[11px] text-amber-300">
-                        {item.vph_estimate.toLocaleString()} VPH
-                      </p>
+
+                    {/* Dual-Bar Multiplier vs. Median Comparison Visual */}
+                    <div className="mt-3 space-y-2 rounded-lg border border-slate-800/90 bg-[#020617]/75 p-3">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-slate-400">Channel Median Baseline (1.0x)</span>
+                        <span className="font-mono text-slate-300">
+                          {fmtCompact(item.channel_median_views)} views
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-900">
+                        <div
+                          className="h-full rounded-full bg-slate-500/80 transition-all duration-500"
+                          style={{ width: `${baselinePct}%` }}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between pt-0.5 text-[11px]">
+                        <span
+                          className={`font-semibold ${
+                            isMegaOutlier ? "text-amber-300" : "text-emerald-300"
+                          }`}
+                        >
+                          Breakout Video ({item.outlier_multiplier.toFixed(1)}x)
+                        </span>
+                        <span
+                          className={`font-mono font-bold ${
+                            isMegaOutlier ? "text-amber-300" : "text-emerald-400"
+                          }`}
+                        >
+                          {fmtCompact(item.views)} views
+                        </span>
+                      </div>
+                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-900">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${
+                            isMegaOutlier
+                              ? "bg-gradient-to-r from-amber-500 to-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.55)]"
+                              : "bg-gradient-to-r from-emerald-600 to-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.55)]"
+                          }`}
+                          style={{ width: `${outlierPct}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mt-3 rounded-lg border border-slate-800 bg-[#020617]/80 p-3 text-xs">
+                      <p className="font-semibold text-emerald-400">Hook Anatomy</p>
+                      <p className="mt-1 text-slate-300">{item.hook_anatomy}</p>
                     </div>
                   </div>
 
-                  <div className="mt-3 rounded-lg border border-slate-800 bg-[#020617]/80 p-3 text-xs">
-                    <p className="font-semibold text-emerald-400">Hook Anatomy</p>
-                    <p className="mt-1 text-slate-300">{item.hook_anatomy}</p>
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-3">
+                    <p className="truncate text-[11px] text-slate-400">
+                      Angle: <span className="text-slate-200">{item.remix_topic}</span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onRemixToVideo(item.remix_topic)}
+                      className="studio-btn-primary shrink-0 px-3 py-1.5 text-xs"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      Remix into Video
+                    </button>
                   </div>
                 </div>
-
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-3">
-                  <p className="truncate text-[11px] text-slate-400">
-                    Angle: <span className="text-slate-200">{item.remix_topic}</span>
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => onRemixToVideo(item.remix_topic)}
-                    className="studio-btn-primary shrink-0 px-3 py-1.5 text-xs"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Remix into Video
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -528,112 +960,245 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
       {/* SUB-TAB 3: TREND FINDER */}
       {subTab === "trends" && (
         <div className="space-y-5">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void loadTrends();
-            }}
-            className="studio-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center"
-          >
-            <div className="relative flex-1">
-              <TrendingUp className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-400" />
-              <input
-                type="text"
-                value={trendQuery}
-                onChange={(e) => setTrendQuery(e.target.value)}
-                placeholder="Analyze search momentum for any niche or topic..."
-                className="studio-input pl-9"
-                required
-              />
-            </div>
-            <button type="submit" disabled={loadingTrends} className="studio-btn-primary">
-              {loadingTrends ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Activity className="h-4 w-4" />
-              )}
-              Analyze Trend
-            </button>
-          </form>
+          <div className="studio-card space-y-3 p-4">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void loadTrendQueries([trendQuery]);
+              }}
+              className="flex flex-col gap-3 sm:flex-row sm:items-center"
+            >
+              <div className="relative flex-1">
+                <TrendingUp className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-400" />
+                <input
+                  type="text"
+                  value={trendQuery}
+                  onChange={(e) => setTrendQuery(e.target.value)}
+                  placeholder="Analyze or overlay up to 3 trend queries..."
+                  className="studio-input pl-9"
+                  required
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <button type="submit" disabled={loadingTrends} className="studio-btn-primary">
+                  {loadingTrends ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Activity className="h-4 w-4" />
+                  )}
+                  Analyze Trend
+                </button>
+                <button
+                  type="button"
+                  disabled={loadingTrends || trendSeries.length >= 3}
+                  onClick={() => void addTrendToCompare()}
+                  className="studio-btn-secondary"
+                  title="Overlay another query on the 12-month chart (max 3)"
+                >
+                  <Plus className="h-4 w-4 text-amber-400" />
+                  Compare ({trendSeries.length}/3)
+                </button>
+              </div>
+            </form>
 
-          {trendData && (
+            {/* Preset Comparison Chips */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-medium text-slate-500">Presets:</span>
+              {TREND_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  disabled={loadingTrends}
+                  onClick={() => void loadTrendQueries(preset.queries)}
+                  className="rounded-md border border-slate-700/80 bg-[#020617]/80 px-2.5 py-1 text-xs text-slate-300 transition hover:border-emerald-500/40 hover:text-emerald-300"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Active Compared Queries & Legend Toggles */}
+            {trendSeries.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3">
+                <span className="text-[11px] font-medium text-slate-400">
+                  Active Overlay ({trendSeries.length}/3):
+                </span>
+                {trendSeries.map((series, idx) => {
+                  const cfg = TREND_SERIES_COLORS[idx % TREND_SERIES_COLORS.length];
+                  const isHidden = !!hiddenQueries[series.query];
+                  const isSelected = selectedTrendIdx === idx;
+                  return (
+                    <div
+                      key={series.query}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${
+                        isHidden
+                          ? "border-slate-700 bg-slate-900/60 text-slate-500"
+                          : cfg.pill
+                      } ${isSelected ? "ring-1 ring-white/40" : ""}`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setHiddenQueries((prev) => ({
+                            ...prev,
+                            [series.query]: !prev[series.query],
+                          }))
+                        }
+                        title={isHidden ? "Show series on chart" : "Hide series on chart"}
+                        className="inline-flex items-center gap-1"
+                      >
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            isHidden ? "bg-slate-600" : cfg.dot
+                          }`}
+                        />
+                        {isHidden ? (
+                          <EyeOff className="h-3 w-3 opacity-70" />
+                        ) : (
+                          <Eye className="h-3 w-3 opacity-80" />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTrendIdx(idx)}
+                        className="font-semibold"
+                        title="Inspect KPIs & video ideas for this query"
+                      >
+                        {series.query}
+                      </button>
+
+                      {trendSeries.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeTrendQuery(idx)}
+                          className="ml-0.5 rounded-full p-0.5 opacity-75 hover:bg-black/30 hover:opacity-100"
+                          aria-label={`Remove ${series.query}`}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {activeTrendDetail && (
             <>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <div className="studio-card p-4">
-                  <p className="text-xs text-slate-400">Current Momentum</p>
+                  <p className="text-xs text-slate-400">
+                    Current Momentum ({activeTrendDetail.query})
+                  </p>
                   <p className="mt-1 text-2xl font-bold text-emerald-400">
-                    {trendData.current_momentum}/100
+                    {activeTrendDetail.current_momentum}/100
                   </p>
                 </div>
                 <div className="studio-card p-4">
                   <p className="text-xs text-slate-400">YoY Growth</p>
                   <p className="mt-1 text-2xl font-bold text-amber-400">
-                    +{trendData.yoy_growth_pct}%
+                    +{activeTrendDetail.yoy_growth_pct}%
                   </p>
                 </div>
                 <div className="studio-card p-4">
                   <p className="text-xs text-slate-400">Saturation Level</p>
                   <p className="mt-1 text-2xl font-bold text-slate-100">
-                    {trendData.saturation_level}
+                    {activeTrendDetail.saturation_level}
                   </p>
                 </div>
                 <div className="studio-card p-4">
                   <p className="text-xs text-slate-400">Est. Niche RPM</p>
                   <p className="mt-1 flex items-center gap-1 text-2xl font-bold text-emerald-400">
                     <DollarSign className="h-5 w-5" />
-                    {trendData.est_rpm_usd.toFixed(2)}
+                    {activeTrendDetail.est_rpm_usd.toFixed(2)}
                   </p>
                 </div>
               </div>
 
-              {/* SVG Line Chart */}
+              {/* Multi-Query Overlay SVG Line Chart */}
               <div className="studio-card p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-semibold text-slate-100">
-                      12-Month Search & Viewer Interest — {trendData.query}
+                      12-Month Search &amp; Viewer Interest Comparison
                     </h3>
-                    <p className="text-xs text-emerald-300">{trendData.verdict}</p>
+                    <p className="text-xs text-emerald-300">{activeTrendDetail.verdict}</p>
                   </div>
-                  {hoveredMonthIdx !== null && chartGeometry?.points[hoveredMonthIdx] && (
-                    <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-200">
-                      {chartGeometry.points[hoveredMonthIdx].month}:{" "}
-                      {chartGeometry.points[hoveredMonthIdx].interest}/100
+
+                  {/* Interactive Hover Readout of All Visible Series */}
+                  {hoveredMonthIdx !== null &&
+                  multiChartGeometry?.xColumns[hoveredMonthIdx] ? (
+                    <div className="flex flex-wrap items-center gap-2.5 rounded-lg border border-slate-700 bg-[#020617]/90 px-3 py-1.5 font-mono text-xs">
+                      <span className="font-bold text-slate-200">
+                        {multiChartGeometry.xColumns[hoveredMonthIdx].month}:
+                      </span>
+                      {multiChartGeometry.seriesLines
+                        .filter((s) => s.visible)
+                        .map((s) => {
+                          const pt = s.points[hoveredMonthIdx];
+                          return (
+                            <span
+                              key={s.query}
+                              className={`inline-flex items-center gap-1 font-semibold ${s.colorCfg.text}`}
+                            >
+                              <span
+                                className={`h-2 w-2 rounded-full ${s.colorCfg.dot}`}
+                              />
+                              {s.query}: {pt ? pt.interest : 0}
+                            </span>
+                          );
+                        })}
                     </div>
+                  ) : (
+                    <span className="text-[11px] text-slate-500">
+                      Hover chart to compare monthly scores across all active queries
+                    </span>
                   )}
                 </div>
 
-                {chartGeometry && (
+                {multiChartGeometry && (
                   <div className="overflow-x-auto">
                     <svg
-                      viewBox={`0 0 ${chartGeometry.width} ${chartGeometry.height}`}
-                      className="h-60 w-full min-w-[520px]"
+                      viewBox={`0 0 ${multiChartGeometry.width} ${multiChartGeometry.height}`}
+                      className="h-64 w-full min-w-[540px]"
+                      onMouseLeave={() => setHoveredMonthIdx(null)}
                     >
                       <defs>
-                        <linearGradient id="trendAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#10b981" stopOpacity="0.38" />
-                          <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
-                        </linearGradient>
+                        {TREND_SERIES_COLORS.map((c) => (
+                          <linearGradient
+                            key={c.gradId}
+                            id={c.gradId}
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                          >
+                            <stop offset="0%" stopColor={c.stroke} stopOpacity="0.28" />
+                            <stop offset="100%" stopColor={c.stroke} stopOpacity="0.01" />
+                          </linearGradient>
+                        ))}
                       </defs>
 
                       {/* Horizontal grid lines */}
                       {[0, 25, 50, 75, 100].map((tick) => {
                         const y =
-                          chartGeometry.padY +
-                          chartGeometry.innerH -
-                          (tick / chartGeometry.maxVal) * chartGeometry.innerH;
+                          multiChartGeometry.padY +
+                          multiChartGeometry.innerH -
+                          (tick / multiChartGeometry.maxVal) * multiChartGeometry.innerH;
                         return (
                           <g key={tick}>
                             <line
-                              x1={chartGeometry.padX}
+                              x1={multiChartGeometry.padX}
                               y1={y}
-                              x2={chartGeometry.width - chartGeometry.padX}
+                              x2={multiChartGeometry.width - multiChartGeometry.padX}
                               y2={y}
                               stroke="#1e293b"
                               strokeDasharray="4 4"
                             />
                             <text
-                              x={chartGeometry.padX - 8}
+                              x={multiChartGeometry.padX - 8}
                               y={y + 4}
                               textAnchor="end"
                               fill="#64748b"
@@ -645,40 +1210,72 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                         );
                       })}
 
-                      <path d={chartGeometry.areaPath} fill="url(#trendAreaGrad)" />
-                      <path
-                        d={chartGeometry.linePath}
-                        fill="none"
-                        stroke="#10b981"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-
-                      {chartGeometry.points.map((pt, idx) => (
-                        <g
-                          key={pt.month}
-                          onMouseEnter={() => setHoveredMonthIdx(idx)}
-                          onMouseLeave={() => setHoveredMonthIdx(null)}
-                          className="cursor-pointer"
-                        >
-                          <circle
-                            cx={pt.x}
-                            cy={pt.y}
-                            r={hoveredMonthIdx === idx ? 7 : 4.5}
-                            fill={hoveredMonthIdx === idx ? "#f59e0b" : "#10b981"}
-                            stroke="#020617"
-                            strokeWidth="2"
+                      {/* Hover Vertical Crosshair */}
+                      {hoveredMonthIdx !== null &&
+                        multiChartGeometry.xColumns[hoveredMonthIdx] && (
+                          <line
+                            x1={multiChartGeometry.xColumns[hoveredMonthIdx].x}
+                            y1={multiChartGeometry.padY}
+                            x2={multiChartGeometry.xColumns[hoveredMonthIdx].x}
+                            y2={multiChartGeometry.padY + multiChartGeometry.innerH}
+                            stroke="#94a3b8"
+                            strokeWidth="1.25"
+                            strokeDasharray="4 3"
                           />
+                        )}
+
+                      {/* Area + Line Paths for Visible Series */}
+                      {multiChartGeometry.seriesLines
+                        .filter((s) => s.visible)
+                        .map((s) => (
+                          <g key={s.query}>
+                            <path d={s.areaPath} fill={`url(#${s.colorCfg.gradId})`} />
+                            <path
+                              d={s.linePath}
+                              fill="none"
+                              stroke={s.colorCfg.stroke}
+                              strokeWidth="2.75"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                            {s.points.map((pt, idx) => (
+                              <circle
+                                key={`${s.query}-${pt.month}`}
+                                cx={pt.x}
+                                cy={pt.y}
+                                r={hoveredMonthIdx === idx ? 6.5 : 4}
+                                fill={s.colorCfg.stroke}
+                                stroke="#020617"
+                                strokeWidth="2"
+                              />
+                            ))}
+                          </g>
+                        ))}
+
+                      {/* X-Axis Labels & Full-Height Column Hit Targets */}
+                      {multiChartGeometry.xColumns.map((col) => (
+                        <g
+                          key={col.month}
+                          onMouseEnter={() => setHoveredMonthIdx(col.idx)}
+                          className="cursor-crosshair"
+                        >
                           <text
-                            x={pt.x}
-                            y={chartGeometry.height - 6}
+                            x={col.x}
+                            y={multiChartGeometry.height - 6}
                             textAnchor="middle"
-                            fill="#94a3b8"
+                            fill={hoveredMonthIdx === col.idx ? "#f8fafc" : "#94a3b8"}
+                            fontWeight={hoveredMonthIdx === col.idx ? "700" : "400"}
                             fontSize="10"
                           >
-                            {pt.month}
+                            {col.month}
                           </text>
+                          <rect
+                            x={col.hitX}
+                            y={multiChartGeometry.padY}
+                            width={col.hitW}
+                            height={multiChartGeometry.innerH + 22}
+                            fill="transparent"
+                          />
                         </g>
                       ))}
                     </svg>
@@ -688,27 +1285,43 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
 
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="studio-card p-4 lg:col-span-4">
-                  <h3 className="mb-3 text-sm font-semibold text-slate-100">Rising Sub-Queries</h3>
+                  <h3 className="mb-3 text-sm font-semibold text-slate-100">
+                    Rising Sub-Queries ({activeTrendDetail.query})
+                  </h3>
                   <div className="flex flex-wrap gap-2">
-                    {trendData.rising_queries.map((rq) => (
-                      <button
+                    {activeTrendDetail.rising_queries.map((rq) => (
+                      <div
                         key={rq}
-                        type="button"
-                        onClick={() => void loadTrends(rq)}
-                        className="rounded-lg border border-slate-700 bg-[#020617]/80 px-2.5 py-1.5 text-xs text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-300"
+                        className="inline-flex items-center overflow-hidden rounded-lg border border-slate-700 bg-[#020617]/80 text-xs"
                       >
-                        ↗ {rq}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => void loadTrendQueries([rq])}
+                          className="px-2.5 py-1.5 text-slate-200 transition hover:text-emerald-300"
+                        >
+                          ↗ {rq}
+                        </button>
+                        {trendSeries.length < 3 && (
+                          <button
+                            type="button"
+                            onClick={() => void addTrendToCompare(rq)}
+                            title={`Add "${rq}" to overlay comparison`}
+                            className="border-l border-slate-700 px-2 py-1.5 text-amber-300 transition hover:bg-amber-500/15"
+                          >
+                            +
+                          </button>
+                        )}
+                      </div>
                     ))}
                   </div>
                 </div>
 
                 <div className="studio-card p-4 lg:col-span-8">
                   <h3 className="mb-3 text-sm font-semibold text-slate-100">
-                    High-Conviction Video Concepts
+                    High-Conviction Video Concepts ({activeTrendDetail.query})
                   </h3>
                   <div className="space-y-2.5">
-                    {trendData.video_ideas.map((idea, idx) => (
+                    {activeTrendDetail.video_ideas.map((idea, idx) => (
                       <div
                         key={idx}
                         className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#020617]/75 p-3"

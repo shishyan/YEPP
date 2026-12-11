@@ -49,15 +49,38 @@ export const ProductSuite: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     api
       .listProducts()
       .then((list) => {
+        if (cancelled) return;
         setProducts(list);
         if (list.length > 0) setActiveProduct(list[0]);
       })
-      .catch((err) =>
-        setError(err instanceof Error ? err.message : "Failed to load digital products.")
-      );
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to load digital products.");
+        }
+      });
+
+    setAnalyzingStore(true);
+    api
+      .analyzeStore("gumroad.com/l/focus-system", "Productivity Planners")
+      .then((res) => {
+        if (!cancelled) setStoreAnalysis(res);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Store analysis failed.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setAnalyzingStore(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleCreateProduct = async (e: React.FormEvent) => {
@@ -398,6 +421,213 @@ export const ProductSuite: React.FC = () => {
                     </p>
                   </div>
                 </div>
+
+                {/* 4-Stage Creator Monetization Funnel Waterfall Chart (SVG) */}
+                {(() => {
+                  const visitors = Math.max(1, storeAnalysis.est_monthly_visitors);
+                  const clicks = Math.max(1, Math.round(visitors * 0.08));
+                  const leads = Math.max(1, Math.round(clicks * 0.28));
+                  const paidCustomers = Math.max(
+                    1,
+                    Math.round(
+                      storeAnalysis.est_monthly_revenue_usd /
+                        Math.max(1, storeAnalysis.avg_order_value_usd)
+                    )
+                  );
+                  const leadToPaidPct = ((paidCustomers / leads) * 100).toFixed(1);
+
+                  const stages = [
+                    {
+                      label: "Monthly Visitors",
+                      sub: "100% Top of Funnel",
+                      value: visitors,
+                      color: "#38bdf8",
+                      barRatio: 1.0,
+                    },
+                    {
+                      label: "Funnel Clicks (8%)",
+                      sub: "8.0% Bio / Video CTR",
+                      value: clicks,
+                      color: "#10b981",
+                      barRatio: 0.68,
+                    },
+                    {
+                      label: "Email Leads (28%)",
+                      sub: "28.0% Opt-in Capture",
+                      value: leads,
+                      color: "#a855f7",
+                      barRatio: 0.44,
+                    },
+                    {
+                      label: "Paid Customers",
+                      sub: `${leadToPaidPct}% Lead→Sale (${storeAnalysis.est_conversion_rate_pct.toFixed(1)}% Store CVR)`,
+                      value: paidCustomers,
+                      color: "#f59e0b",
+                      barRatio: 0.26,
+                    },
+                  ];
+
+                  const svgW = 680;
+                  const svgH = 224;
+                  const labelW = 152;
+                  const barAreaW = 365;
+                  const rowH = 34;
+                  const rowGap = 8;
+                  const topPad = 14;
+                  const revBarY = topPad + stages.length * (rowH + rowGap) + 10;
+                  const revTarget = Math.max(10000, storeAnalysis.est_monthly_revenue_usd * 1.25);
+                  const revRatio = Math.min(
+                    1,
+                    Math.max(0.12, storeAnalysis.est_monthly_revenue_usd / revTarget)
+                  );
+
+                  return (
+                    <div className="rounded-xl border border-slate-800 bg-[#020617]/80 p-3.5">
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="text-xs font-semibold text-slate-200">
+                          4-Stage Creator Monetization Funnel Waterfall
+                        </h4>
+                        <span className="font-mono text-[11px] text-amber-300">
+                          {storeAnalysis.store} · AOV ${storeAnalysis.avg_order_value_usd.toFixed(0)}
+                        </span>
+                      </div>
+
+                      <svg
+                        viewBox={`0 0 ${svgW} ${svgH}`}
+                        className="h-56 w-full"
+                        preserveAspectRatio="xMidYMid meet"
+                      >
+                        <defs>
+                          <linearGradient id="revBarGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stopColor="#10b981" />
+                            <stop offset="100%" stopColor="#f59e0b" />
+                          </linearGradient>
+                        </defs>
+
+                        {stages.map((st, idx) => {
+                          const y = topPad + idx * (rowH + rowGap);
+                          const bw = Math.max(24, barAreaW * st.barRatio);
+                          const xStart = labelW;
+                          const nextStage = stages[idx + 1];
+                          const nextBw = nextStage
+                            ? Math.max(24, barAreaW * nextStage.barRatio)
+                            : 0;
+
+                          return (
+                            <g key={st.label}>
+                              {/* Waterfall step-down connector */}
+                              {nextStage && (
+                                <path
+                                  d={`M ${xStart + bw} ${y + rowH} L ${xStart + nextBw} ${y + rowH + rowGap}`}
+                                  stroke="#475569"
+                                  strokeWidth="1.5"
+                                  strokeDasharray="3 3"
+                                />
+                              )}
+
+                              <text
+                                x={labelW - 10}
+                                y={y + 14}
+                                textAnchor="end"
+                                fill="#e2e8f0"
+                                fontSize="11"
+                                fontWeight="600"
+                              >
+                                {st.label}
+                              </text>
+                              <text
+                                x={labelW - 10}
+                                y={y + 27}
+                                textAnchor="end"
+                                fill="#64748b"
+                                fontSize="9.5"
+                              >
+                                {st.sub}
+                              </text>
+
+                              <rect
+                                x={xStart}
+                                y={y + 3}
+                                width={barAreaW}
+                                height={rowH - 6}
+                                rx="6"
+                                fill="#0f172a"
+                                stroke="#1e293b"
+                                strokeWidth="1"
+                              />
+                              <rect
+                                x={xStart}
+                                y={y + 3}
+                                width={bw}
+                                height={rowH - 6}
+                                rx="6"
+                                fill={st.color}
+                                fillOpacity="0.86"
+                              />
+
+                              <text
+                                x={xStart + barAreaW + 12}
+                                y={y + 21}
+                                fill={st.color}
+                                fontSize="12"
+                                fontWeight="700"
+                              >
+                                {st.value.toLocaleString()}
+                              </text>
+                            </g>
+                          );
+                        })}
+
+                        {/* Projected Monthly Revenue Bar */}
+                        <line
+                          x1={12}
+                          y1={revBarY - 6}
+                          x2={svgW - 12}
+                          y2={revBarY - 6}
+                          stroke="#1e293b"
+                          strokeWidth="1"
+                        />
+                        <text
+                          x={labelW - 10}
+                          y={revBarY + 18}
+                          textAnchor="end"
+                          fill="#fbbf24"
+                          fontSize="11.5"
+                          fontWeight="700"
+                        >
+                          Projected Revenue
+                        </text>
+                        <rect
+                          x={labelW}
+                          y={revBarY + 2}
+                          width={barAreaW}
+                          height={24}
+                          rx="6"
+                          fill="#0f172a"
+                          stroke="#334155"
+                          strokeWidth="1"
+                        />
+                        <rect
+                          x={labelW}
+                          y={revBarY + 2}
+                          width={barAreaW * revRatio}
+                          height={24}
+                          rx="6"
+                          fill="url(#revBarGrad)"
+                        />
+                        <text
+                          x={labelW + barAreaW + 12}
+                          y={revBarY + 18}
+                          fill="#10b981"
+                          fontSize="13"
+                          fontWeight="800"
+                        >
+                          ${storeAnalysis.est_monthly_revenue_usd.toLocaleString()}/mo
+                        </text>
+                      </svg>
+                    </div>
+                  );
+                })()}
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <div className="rounded-xl border border-slate-800 bg-[#020617]/75 p-3">
