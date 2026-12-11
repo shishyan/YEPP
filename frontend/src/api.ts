@@ -1,3 +1,4 @@
+import { browserEngine } from "./browserEngine";
 import type {
   AutopilotScheduleRequest,
   AutopilotSlot,
@@ -20,6 +21,26 @@ import type {
   YppAuditReport,
   YppAuditRequest,
 } from "./types";
+
+let backendLivePromise: Promise<boolean> | null = null;
+
+async function isBackendLive(): Promise<boolean> {
+  if (!backendLivePromise) {
+    backendLivePromise = (async () => {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 1500);
+        const res = await fetch("./api/health", { signal: ctrl.signal });
+        clearTimeout(timer);
+        const ct = res.headers.get("content-type") || "";
+        return res.ok && ct.includes("application/json");
+      } catch {
+        return false;
+      }
+    })();
+  }
+  return backendLivePromise;
+}
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -94,43 +115,45 @@ export function downloadTextFile(filename: string, content: string, mime = "text
 }
 
 export const api = {
-  health: () => request<HealthResponse>("/api/health"),
+  health: async () =>
+    (await isBackendLive()) ? request<HealthResponse>("/api/health") : browserEngine.health(),
 
   // Videos
-  listVideos: () => request<VideoProject[]>("/api/videos"),
-  createVideo: (payload: VideoCreateRequest) =>
-    request<VideoProject>("/api/videos", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  deleteVideo: (id: string) =>
-    request<{ deleted: boolean }>(`/api/videos/${encodeURIComponent(id)}`, {
-      method: "DELETE",
-    }),
+  listVideos: async () =>
+    (await isBackendLive()) ? request<VideoProject[]>("/api/videos") : browserEngine.listVideos(),
+  createVideo: async (payload: VideoCreateRequest) =>
+    (await isBackendLive())
+      ? request<VideoProject>("/api/videos", { method: "POST", body: JSON.stringify(payload) })
+      : browserEngine.createVideo(payload),
+  deleteVideo: async (id: string) =>
+    (await isBackendLive())
+      ? request<{ deleted: boolean }>(`/api/videos/${encodeURIComponent(id)}`, { method: "DELETE" })
+      : browserEngine.deleteVideo(id),
 
   // Characters
-  listCharacters: () => request<CharacterRecord[]>("/api/characters"),
-  createCharacter: (payload: CharacterCreateRequest) =>
-    request<CharacterRecord>("/api/characters", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+  listCharacters: async () =>
+    (await isBackendLive()) ? request<CharacterRecord[]>("/api/characters") : browserEngine.listCharacters(),
+  createCharacter: async (payload: CharacterCreateRequest) =>
+    (await isBackendLive())
+      ? request<CharacterRecord>("/api/characters", { method: "POST", body: JSON.stringify(payload) })
+      : browserEngine.createCharacter(payload),
 
   // YEPP! Auditor
-  runAudit: (payload: YppAuditRequest) =>
-    request<YppAuditReport>("/api/yepp/audit", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  listAudits: () => request<YppAuditReport[]>("/api/yepp/audits"),
+  runAudit: async (payload: YppAuditRequest) =>
+    (await isBackendLive())
+      ? request<YppAuditReport>("/api/yepp/audit", { method: "POST", body: JSON.stringify(payload) })
+      : browserEngine.runAudit(payload),
+  listAudits: async () =>
+    (await isBackendLive()) ? request<YppAuditReport[]>("/api/yepp/audits") : browserEngine.listAudits(),
 
   // Research Hub
-  findFacelessChannels: (params: {
+  findFacelessChannels: async (params: {
     niche?: string;
     min_subs?: number | string;
     format?: string;
     q?: string;
   }) => {
+    if (!(await isBackendLive())) return browserEngine.findFacelessChannels(params);
     const qs = new URLSearchParams();
     if (params.niche) qs.set("niche", params.niche);
     if (params.min_subs !== undefined && params.min_subs !== "") {
@@ -140,60 +163,73 @@ export const api = {
     if (params.q) qs.set("q", params.q);
     return request<FacelessChannelEntry[]>(`/api/research/faceless?${qs.toString()}`);
   },
-  findOutliers: (params: { niche?: string; q?: string }) => {
+  findOutliers: async (params: { niche?: string; q?: string }) => {
+    if (!(await isBackendLive())) return browserEngine.findOutliers(params);
     const qs = new URLSearchParams();
     if (params.niche) qs.set("niche", params.niche);
     if (params.q) qs.set("q", params.q);
     return request<OutlierEntry[]>(`/api/research/outliers?${qs.toString()}`);
   },
-  findTrends: (query: string) => {
+  findTrends: async (query: string) => {
+    if (!(await isBackendLive())) return browserEngine.findTrends(query);
     const qs = new URLSearchParams({ query });
     return request<TrendResponse>(`/api/research/trends?${qs.toString()}`);
   },
 
   // AI Coach
-  getCoachHistory: () => request<CoachMessage[]>("/api/coach/history"),
-  sendCoachChat: (message: string, executeImmediately: boolean) =>
-    request<CoachMessage>("/api/coach/chat", {
-      method: "POST",
-      body: JSON.stringify({ message, execute_immediately: executeImmediately }),
-    }),
-  executeCoachAction: (action_type: string, payload: Record<string, unknown>) =>
-    request<{ ok: boolean; result_summary: string; data: unknown }>("/api/coach/execute", {
-      method: "POST",
-      body: JSON.stringify({ action_type, payload }),
-    }),
+  getCoachHistory: async () =>
+    (await isBackendLive()) ? request<CoachMessage[]>("/api/coach/history") : browserEngine.getCoachHistory(),
+  sendCoachChat: async (message: string, executeImmediately: boolean) =>
+    (await isBackendLive())
+      ? request<CoachMessage>("/api/coach/chat", {
+          method: "POST",
+          body: JSON.stringify({ message, execute_immediately: executeImmediately }),
+        })
+      : browserEngine.sendCoachChat(message, executeImmediately),
+  executeCoachAction: async (action_type: string, payload: Record<string, unknown>) =>
+    (await isBackendLive())
+      ? request<{ ok: boolean; result_summary: string; data: unknown }>("/api/coach/execute", {
+          method: "POST",
+          body: JSON.stringify({ action_type, payload }),
+        })
+      : browserEngine.executeCoachAction(action_type, payload),
 
   // Autopilot
-  listAutopilotSlots: () => request<AutopilotSlot[]>("/api/autopilot/slots"),
-  scheduleAutopilot: (payload: AutopilotScheduleRequest) =>
-    request<AutopilotSlot[]>("/api/autopilot/schedule", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  buildAutopilotSlot: (slotId: string) =>
-    request<{ slot: AutopilotSlot; video: VideoProject }>(
-      `/api/autopilot/slots/${encodeURIComponent(slotId)}/build`,
-      { method: "POST" }
-    ),
+  listAutopilotSlots: async () =>
+    (await isBackendLive()) ? request<AutopilotSlot[]>("/api/autopilot/slots") : browserEngine.listAutopilotSlots(),
+  scheduleAutopilot: async (payload: AutopilotScheduleRequest) =>
+    (await isBackendLive())
+      ? request<AutopilotSlot[]>("/api/autopilot/schedule", { method: "POST", body: JSON.stringify(payload) })
+      : browserEngine.scheduleAutopilot(payload),
+  buildAutopilotSlot: async (slotId: string) =>
+    (await isBackendLive())
+      ? request<{ slot: AutopilotSlot; video: VideoProject }>(
+          `/api/autopilot/slots/${encodeURIComponent(slotId)}/build`,
+          { method: "POST" }
+        )
+      : browserEngine.buildAutopilotSlot(slotId),
 
   // Digital Products & Store Analyzer
-  listProducts: () => request<DigitalProductRecord[]>("/api/products"),
-  createProduct: (payload: DigitalProductRequest) =>
-    request<DigitalProductRecord>("/api/products", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  analyzeStore: (store_name_or_url: string, niche: string) =>
-    request<StoreAnalysisResponse>("/api/products/analyze-store", {
-      method: "POST",
-      body: JSON.stringify({ store_name_or_url, niche }),
-    }),
+  listProducts: async () =>
+    (await isBackendLive()) ? request<DigitalProductRecord[]>("/api/products") : browserEngine.listProducts(),
+  createProduct: async (payload: DigitalProductRequest) =>
+    (await isBackendLive())
+      ? request<DigitalProductRecord>("/api/products", { method: "POST", body: JSON.stringify(payload) })
+      : browserEngine.createProduct(payload),
+  analyzeStore: async (store_name_or_url: string, niche: string) =>
+    (await isBackendLive())
+      ? request<StoreAnalysisResponse>("/api/products/analyze-store", {
+          method: "POST",
+          body: JSON.stringify({ store_name_or_url, niche }),
+        })
+      : browserEngine.analyzeStore(store_name_or_url, niche),
 
   // AI Prompts
-  generatePrompt: (payload: PromptGenerateRequest) =>
-    request<PromptGenerateResponse>("/api/prompts/generate", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+  generatePrompt: async (payload: PromptGenerateRequest) =>
+    (await isBackendLive())
+      ? request<PromptGenerateResponse>("/api/prompts/generate", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        })
+      : browserEngine.generatePrompt(payload),
 };
