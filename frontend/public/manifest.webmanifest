@@ -1,0 +1,18 @@
+{
+  "name": "YEPP! — Universal YouTube Creator & YPP Growth Studio (Offline OS)",
+  "short_name": "YEPP! Studio",
+  "description": "Offline-capable YouTube Partner Program (YPP 2027) compliance auditor, channel archetype studio, watch-time test lab, and creator workspace.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "./icons/yepp-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -940,6 +940,9 @@ export const YeppAuditor: React.FC = () => {
                           <span className="font-semibold text-slate-800">vs. &ldquo;Reused Content&rdquo;:</span>{" "}
                           Third-party clips, raw silent gameplay, or unedited podcast/stream re-clips must add original commentary, critique, or transformative visual narrative.
                         </p>
+                        <p className="text-[11px] font-medium text-teal-800">
+                          <span className="font-semibold">Original POV Shield:</span> Copycatting another creator&apos;s exact hooks or structure wastes irreplaceable time and fails human originality checks.
+                        </p>
                       </div>
                     </div>
 

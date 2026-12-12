@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronRight,
   Compass,
+  Download,
   Film,
   Home,
   LayoutDashboard,
@@ -16,10 +17,11 @@ import {
   Wand2,
   X,
 } from "lucide-react";
-import { api } from "./api";
+import { api, isStandaloneFileMode } from "./api";
 import { AiCoach } from "./components/AiCoach";
 import { AutopilotView } from "./components/AutopilotView";
 import { CommandCenter } from "./components/CommandCenter";
+import { OfflineDownloadModal } from "./components/OfflineDownloadModal";
 import { ProductSuite } from "./components/ProductSuite";
 import { PromptStudio } from "./components/PromptStudio";
 import { ResearchHub } from "./components/ResearchHub";
@@ -80,10 +82,36 @@ export function App() {
   });
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthOffline, setHealthOffline] = useState(false);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== "undefined" ? navigator.onLine : true
+  );
+  const [offlineModalOpen, setOfflineModalOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<
+    (Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> }) | null
+  >(null);
 
   const [remixTopic, setRemixTopic] = useState<string | null>(null);
   const [focusVideoId, setFocusVideoId] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(
+        e as Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> }
+      );
+    };
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+    };
+  }, []);
 
   const handleChangeArchetype = (next: CreatorArchetype) => {
     setArchetype(next);
@@ -214,17 +242,34 @@ export function App() {
             }`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${health?.ok && !healthOffline ? "bg-teal-900" : "bg-amber-900"}`} />
-            {health?.ok && !healthOffline ? "ONLINE" : "CONNECTING"}
+            {isStandaloneFileMode() || !isOnline || health?.llm_mode === "browser-local"
+              ? "OFFLINE READY"
+              : health?.ok && !healthOffline
+                ? "ONLINE"
+                : "LOCAL MODE"}
           </span>
         </div>
         {health ? (
           <div className="mt-2 space-y-0.5 font-mono text-[10px] text-teal-50">
             <p>v{health.version} · {health.llm_mode}</p>
-            <p className="truncate text-teal-100/85">MCP: {health.mcp_endpoint}</p>
+            <p className="truncate text-teal-100/85">
+              {isStandaloneFileMode() ? "Portable HTML Local Engine" : `MCP: ${health.mcp_endpoint}`}
+            </p>
           </div>
         ) : (
-          <p className="mt-1.5 text-[10px] text-teal-100/80">Proxy: /api → 127.0.0.1:8787</p>
+          <p className="mt-1.5 text-[10px] text-teal-100/80">Local Browser Workspace</p>
         )}
+        <button
+          type="button"
+          onClick={() => {
+            setSidebarOpen(false);
+            setOfflineModalOpen(true);
+          }}
+          className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-white/20 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/30"
+        >
+          <Download className="h-3.5 w-3.5" />
+          Download Offline App
+        </button>
       </div>
     </div>
   );
@@ -380,6 +425,15 @@ export function App() {
 
               <button
                 type="button"
+                onClick={() => setOfflineModalOpen(true)}
+                className="studio-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+                title="Download YEPP! for 100% offline use or install PWA"
+              >
+                <Download className="h-3.5 w-3.5 text-teal-600" />
+                <span className="hidden sm:inline">Offline App</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => handleSelectTab("auditor")}
                 className="studio-btn-secondary hidden px-3 py-1.5 text-xs xl:inline-flex"
               >
@@ -415,12 +469,14 @@ export function App() {
         )}
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
+          {/* tabs */}
           {activeTab === "welcome" && (
             <WelcomePage
               archetype={archetype}
               onChangeArchetype={handleChangeArchetype}
               onNavigateTab={handleSelectTab}
               onRemixToVideo={handleRemixToVideo}
+              onOpenOfflineModal={() => setOfflineModalOpen(true)}
             />
           )}
           {activeTab === "dashboard" && (
@@ -453,6 +509,13 @@ export function App() {
           {activeTab === "prompts" && <PromptStudio mcpEndpoint={health?.mcp_endpoint} />}
         </main>
       </div>
+      <OfflineDownloadModal
+        open={offlineModalOpen}
+        onClose={() => setOfflineModalOpen(false)}
+        isOnline={isOnline}
+        installPrompt={installPrompt}
+        onInstallTriggered={() => setInstallPrompt(null)}
+      />
     </div>
   );
 }

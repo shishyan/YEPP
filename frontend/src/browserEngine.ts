@@ -912,8 +912,58 @@ export const browserEngine = {
       compiled_prompt: compiled,
       usage_notes: [
         "Includes YEPP! Zero-CTA and Swap-Test scene diversity rules.",
-        "Connect the local Python backend (`python3 -m yepp`) for live yt-dlp channel extraction & MCP.",
+        "Runs 100% locally in your browser offline or connects automatically to a local Python backend (`python3 -m yepp`) when running.",
       ],
     };
+  },
+
+  exportWorkspaceSnapshot: (): string => {
+    const data: Record<string, unknown> = {};
+    for (const [label, storageKey] of Object.entries(KEYS)) {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw !== null) data[label] = JSON.parse(raw);
+      } catch {
+        // ignore parse errors
+      }
+    }
+    try {
+      const arch = localStorage.getItem("yepp_creator_archetype");
+      if (arch) data.archetype = arch;
+    } catch {
+      // ignore
+    }
+    return JSON.stringify(
+      {
+        app: "YEPP! Universal YouTube Creator & YPP Growth Studio",
+        version: "4.1.0",
+        exportedAt: nowIso(),
+        data,
+      },
+      null,
+      2
+    );
+  },
+
+  importWorkspaceSnapshot: (rawJson: string): { importedKeys: number } => {
+    const parsed = JSON.parse(rawJson) as { data?: Record<string, unknown> };
+    const payload = parsed?.data && typeof parsed.data === "object" ? parsed.data : (parsed as Record<string, unknown>);
+    let importedKeys = 0;
+    for (const [label, storageKey] of Object.entries(KEYS)) {
+      const val = payload ? payload[label] : undefined;
+      if (Array.isArray(val)) {
+        writeStore(storageKey, val);
+        importedKeys += 1;
+      }
+    }
+    if (payload && typeof payload.archetype === "string") {
+      try {
+        localStorage.setItem("yepp_creator_archetype", payload.archetype);
+        importedKeys += 1;
+      } catch {
+        // ignore
+      }
+    }
+    return { importedKeys };
   },
 };

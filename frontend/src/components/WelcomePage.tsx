@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Compass,
   DollarSign,
+  Download,
   ExternalLink,
   Film,
   Globe2,
@@ -32,6 +33,7 @@ interface WelcomePageProps {
   onChangeArchetype: (a: CreatorArchetype) => void;
   onNavigateTab: (tab: StudioTab) => void;
   onRemixToVideo: (topic: string) => void;
+  onOpenOfflineModal?: () => void;
 }
 
 const WELCOME_SECTIONS: FlowSection[] = [
@@ -48,6 +50,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
   onChangeArchetype,
   onNavigateTab,
   onRemixToVideo,
+  onOpenOfflineModal,
 }) => {
   const [section, setSection] = useState<string>("overview");
   const [heroTopic, setHeroTopic] = useState("How to Structure a High-Retention Video Essay in 2026");
@@ -142,6 +145,16 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
                     <ShieldCheck className="h-4 w-4 text-emerald-600" />
                     Audit Any @Channel
                   </button>
+                  {onOpenOfflineModal && (
+                    <button
+                      type="button"
+                      onClick={onOpenOfflineModal}
+                      className="studio-btn-secondary border-teal-300 bg-teal-50/70 text-teal-800 hover:bg-teal-100/70"
+                    >
+                      <Download className="h-4 w-4 text-teal-600" />
+                      Download Offline App (.html / .zip)
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setSection("channels")}
@@ -257,6 +270,34 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
                   )}
                 </div>
               </div>
+            </div>
+          </section>
+
+          {/* Originality & Finite Time Manifesto Banner */}
+          <section className="rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50/90 via-white to-amber-50/70 p-5 shadow-sm">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+              <div className="space-y-1">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-700">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                  The First Law of YouTube &amp; 2027 YPP Survival
+                </span>
+                <h2 className="text-base font-extrabold text-slate-900">
+                  Be Unmistakably Yourself &mdash; Never Spend Your Priceless Time Living Another Creator&apos;s Dream
+                </h2>
+                <p className="max-w-3xl text-xs leading-relaxed text-slate-600">
+                  YouTube exists for authentic self-expression. Copying another channel&apos;s script or format doesn&apos;t just waste finite hours you could spend crafting your own version &mdash; it is also the #1 trigger for July 2025 <strong>Inauthentic Content</strong> demonetization. Run YEPP! completely offline anywhere via Portable HTML or PWA.
+                </p>
+              </div>
+              {onOpenOfflineModal && (
+                <button
+                  type="button"
+                  onClick={onOpenOfflineModal}
+                  className="studio-btn-primary shrink-0 px-4 py-2 text-xs"
+                >
+                  <Download className="h-4 w-4" />
+                  Get Offline Copy
+                </button>
+              )}
             </div>
           </section>
 

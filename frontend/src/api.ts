@@ -24,12 +24,26 @@ import type {
 
 let backendLivePromise: Promise<boolean> | null = null;
 
+export function isStandaloneFileMode(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    (window.location.protocol === "file:" ||
+      Boolean((window as unknown as { __YEPP_STANDALONE_OFFLINE__?: boolean }).__YEPP_STANDALONE_OFFLINE__))
+  );
+}
+
 async function isBackendLive(): Promise<boolean> {
+  if (isStandaloneFileMode()) {
+    return false;
+  }
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return false;
+  }
   if (!backendLivePromise) {
     backendLivePromise = (async () => {
       try {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 1500);
+        const timer = setTimeout(() => ctrl.abort(), 1200);
         const res = await fetch("./api/health", { signal: ctrl.signal });
         clearTimeout(timer);
         const ct = res.headers.get("content-type") || "";
@@ -232,4 +246,8 @@ export const api = {
           body: JSON.stringify(payload),
         })
       : browserEngine.generatePrompt(payload),
+
+  // Offline Workspace Portability
+  exportWorkspace: () => browserEngine.exportWorkspaceSnapshot(),
+  importWorkspace: (rawJson: string) => browserEngine.importWorkspaceSnapshot(rawJson),
 };
