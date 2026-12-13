@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { api } from "../api";
 import type { FacelessChannelEntry, OutlierEntry, TrendResponse } from "../types";
+import { PageHeroCard } from "./PageHeroCard";
 import { FlowSection, SectionFlowBar, SectionNavFooter } from "./SectionFlowBar";
 
 interface ResearchHubProps {
@@ -582,14 +583,17 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">
-          Research &amp; Discovery Hub
-        </h1>
-        <p className="text-sm text-slate-600">
-          Benchmark winning YouTube channels across all formats &mdash; On-Camera Educators, Video Podcasts, Tech &amp; Shopping Affiliates, Whiteboard, Documentary &amp; Faceless 2D &mdash; spot 5x+ outliers, and validate rising trends.
-        </p>
-      </div>
+      <PageHeroCard
+        accent="sky_orange"
+        badge="MARKET INTELLIGENCE"
+        title="Universal Channel, Outlier & Trend Observatory"
+        subtitle="Benchmark winning channels across On-Camera Educators, Podcasts, Tech & Shopping Affiliates, Whiteboard, Documentary & Faceless 2D, spot 5x+ outliers, and validate rising trends."
+        icon={Compass}
+        metrics={[
+          { label: "Benchmarks", value: `${channels.length} Channels` },
+          { label: "Outliers", value: `${outliers.length} Angles` },
+        ]}
+      />
 
       {/* 3-Section Flow Bar */}
       <SectionFlowBar

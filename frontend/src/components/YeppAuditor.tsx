@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { api, downloadTextFile } from "../api";
 import type { AuditVideoItem, DimensionScore, YppAuditReport } from "../types";
+import { PageHeroCard } from "./PageHeroCard";
 import { FlowSection, SectionFlowBar, SectionNavFooter } from "./SectionFlowBar";
 
 type AuditSectionId = "scorecard" | "charts" | "breakdown";
@@ -620,14 +621,17 @@ export const YeppAuditor: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">
-          YEPP! 7-Dimension YPP Compliance &amp; Channel Auditor
-        </h1>
-        <p className="text-sm text-slate-600">
-          Audit any channel type (On-Camera, Podcasts, Gaming/Live, Tech &amp; Shopping, Music, Kids, or Faceless) against 2025&ndash;2027 Inauthentic vs. Reused Content rules, Synthetic/Paid disclosures, and 2027 readiness.
-        </p>
-      </div>
+      <PageHeroCard
+        accent="emerald_amber"
+        badge="7-DIMENSION COMPLIANCE AUDIT"
+        title="YEPP! Channel & YPP 2027 Risk Auditor"
+        subtitle="Audit any channel type (On-Camera, Podcasts, Gaming, Shopping, Music, Kids, or Faceless) against July 2025 Inauthentic vs. Reused Content rules, disclosures, and 2027 readiness."
+        icon={ShieldCheck}
+        metrics={[
+          { label: "Active Audit", value: report ? `${report.overall_score.toFixed(0)}/100` : "Ready" },
+          { label: "Dimensions", value: "7 Axes" },
+        ]}
+      />
 
       {/* Persistent Search / Preset Input Bar */}
       <div className="studio-card p-4">

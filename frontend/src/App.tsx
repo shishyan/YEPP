@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
+  ArrowRight,
   Bot,
   CalendarClock,
   ChevronDown,
@@ -22,6 +24,7 @@ import { AiCoach } from "./components/AiCoach";
 import { AutopilotView } from "./components/AutopilotView";
 import { CommandCenter } from "./components/CommandCenter";
 import { OfflineDownloadModal } from "./components/OfflineDownloadModal";
+import { PageBusinessBackdrop } from "./components/PageBusinessBackdrop";
 import { ProductSuite } from "./components/ProductSuite";
 import { PromptStudio } from "./components/PromptStudio";
 import { ResearchHub } from "./components/ResearchHub";
@@ -67,8 +70,15 @@ const MENU_GROUPS: Array<{
   { key: "monetization", label: "Monetization & API", items: ["products", "prompts"] },
 ];
 
+function readTabFromHash(): StudioTab {
+  if (typeof window === "undefined") return "welcome";
+  const h = window.location.hash.replace(/^#\/?/, "").trim() as StudioTab;
+  return NAV_ITEMS.some((n) => n.id === h) ? h : "welcome";
+}
+
 export function App() {
-  const [activeTab, setActiveTab] = useState<StudioTab>("welcome");
+  const [activeTab, setActiveTab] = useState<StudioTab>(() => readTabFromHash());
+  const [navHistory, setNavHistory] = useState<StudioTab[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false); // Hidden by default
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [archetype, setArchetype] = useState<CreatorArchetype>(() => {
@@ -155,10 +165,64 @@ export function App() {
     return () => document.removeEventListener("mousedown", onDocClick);
   }, []);
 
+  useEffect(() => {
+    const onPopState = () => {
+      setActiveTab(readTabFromHash());
+      setOpenDropdown(null);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey && e.key === "ArrowLeft") {
+        e.preventDefault();
+        window.history.back();
+      } else if (e.altKey && e.key === "ArrowRight") {
+        e.preventDefault();
+        window.history.forward();
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
   const handleSelectTab = (tab: StudioTab) => {
+    if (tab !== activeTab) {
+      setNavHistory((prev) => [...prev.slice(-14), activeTab]);
+      try {
+        window.history.pushState({ tab }, "", `#${tab}`);
+      } catch {
+        // ignore in restricted file:// sandboxes
+      }
+    }
     setActiveTab(tab);
     setOpenDropdown(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const activeNavIdx = Math.max(
+    0,
+    NAV_ITEMS.findIndex((n) => n.id === activeTab)
+  );
+  const prevSeqNav = activeNavIdx > 0 ? NAV_ITEMS[activeNavIdx - 1] : null;
+  const nextSeqNav = activeNavIdx < NAV_ITEMS.length - 1 ? NAV_ITEMS[activeNavIdx + 1] : null;
+  const backTargetTab = navHistory.length > 0 ? navHistory[navHistory.length - 1] : prevSeqNav?.id ?? null;
+
+  const handleGoBack = () => {
+    if (navHistory.length > 0) {
+      const target = navHistory[navHistory.length - 1];
+      setNavHistory((prev) => prev.slice(0, -1));
+      setActiveTab(target);
+      try {
+        window.history.replaceState({ tab: target }, "", `#${target}`);
+      } catch {
+        // ignore
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (prevSeqNav) {
+      handleSelectTab(prevSeqNav.id);
+    }
   };
 
   const handleRemixToVideo = (topic: string) => {
@@ -275,10 +339,12 @@ export function App() {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#fafafa] text-slate-900">
+    <div className="relative flex min-h-screen bg-[#fafafa] text-slate-900">
+      <PageBusinessBackdrop activeTab={activeTab} />
+
       {/* Collapsible Desktop Teal-Green Sidebar (Hidden by Default) */}
       {sidebarOpen && (
-        <aside className="hidden w-64 shrink-0 bg-gradient-to-b from-[#0d9488] via-[#0f766e] to-[#065f46] shadow-xl shadow-teal-950/15 lg:block">
+        <aside className="relative z-20 hidden w-64 shrink-0 bg-gradient-to-b from-[#0d9488] via-[#0f766e] to-[#065f46] shadow-xl shadow-teal-950/15 lg:block">
           <div className="sticky top-0 h-screen overflow-y-auto">{SidebarContent}</div>
         </aside>
       )}
@@ -294,8 +360,8 @@ export function App() {
       )}
 
       {/* Main Content Shell */}
-      <div className="flex min-w-0 flex-1 flex-col bg-[#fafafa]">
-        <header ref={headerRef} className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col bg-transparent">
+        <header ref={headerRef} className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
           <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
             {/* Left: Intuitive Menu Icon + Brand */}
             <div className="flex items-center gap-3">
@@ -450,10 +516,70 @@ export function App() {
           </div>
         </header>
 
+        {/* Quick Intuitive Back / Workspace Pill Rail / Next Bar */}
+        <div className="border-b border-slate-200/70 bg-white/75 backdrop-blur-md">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-2 sm:px-6">
+            <button
+              type="button"
+              disabled={!backTargetTab}
+              onClick={handleGoBack}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white/90 px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-teal-400 hover:text-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
+              title="Go back (Alt+Left)"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back
+            </button>
+
+            <div className="flex flex-1 items-center gap-1.5 overflow-x-auto px-1 py-0.5">
+              {NAV_ITEMS.map((item, idx) => {
+                const Icon = item.icon;
+                const active = item.id === activeTab;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectTab(item.id)}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                      active
+                        ? "bg-gradient-to-r from-[#0d9488] to-emerald-600 text-white shadow-sm"
+                        : "border border-slate-200/80 bg-white/80 text-slate-600 hover:border-teal-300 hover:bg-teal-50/70 hover:text-teal-800"
+                    }`}
+                  >
+                    <Icon className="h-3 w-3" />
+                    <span>{idx + 1}. {item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {nextSeqNav ? (
+              <button
+                type="button"
+                onClick={() => handleSelectTab(nextSeqNav.id)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-teal-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-500"
+                title={`Next workspace: ${nextSeqNav.label}`}
+              >
+                <span className="hidden sm:inline">Next: {nextSeqNav.label}</span>
+                <span className="sm:hidden">Next</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleSelectTab("welcome")}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800"
+              >
+                Home
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+
         {/* Inner Tool Breadcrumb Bar */}
         {activeTab !== "welcome" && (
-          <div className="border-b border-slate-200/80 bg-white/70">
-            <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-2 text-xs sm:px-6">
+          <div className="border-b border-slate-200/60 bg-white/60 backdrop-blur-sm">
+            <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-1.5 text-xs sm:px-6">
               <div className="flex items-center gap-1.5 text-slate-500">
                 <button type="button" onClick={() => handleSelectTab("welcome")} className="font-semibold text-teal-700 hover:underline">
                   Home
@@ -463,7 +589,7 @@ export function App() {
                 <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
                 <span className="font-bold text-slate-900">{activeNav.label}</span>
               </div>
-              <span className="hidden text-[11px] text-slate-400 sm:inline">{activeNav.subtitle}</span>
+              <span className="hidden text-[11px] text-slate-500 sm:inline">{activeNav.subtitle}</span>
             </div>
           </div>
         )}
@@ -507,6 +633,30 @@ export function App() {
           {activeTab === "autopilot" && <AutopilotView onOpenBuiltVideo={handleOpenBuiltVideo} />}
           {activeTab === "products" && <ProductSuite />}
           {activeTab === "prompts" && <PromptStudio mcpEndpoint={health?.mcp_endpoint} />}
+
+          {/* Bottom Intuitive Page-to-Page Navigation Bar */}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/90 bg-white/85 px-4 py-3 shadow-sm ring-1 ring-slate-900/[0.06] backdrop-blur-md">
+            <button
+              type="button"
+              disabled={!prevSeqNav}
+              onClick={() => prevSeqNav && handleSelectTab(prevSeqNav.id)}
+              className="studio-btn-secondary px-3.5 py-1.5 text-xs disabled:opacity-40"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              {prevSeqNav ? `Previous Page: ${prevSeqNav.label}` : "Start of Workspace"}
+            </button>
+            <span className="text-[11px] font-semibold text-slate-500">
+              Page {activeNavIdx + 1} of {NAV_ITEMS.length} · {activeNav.label}
+            </span>
+            <button
+              type="button"
+              onClick={() => handleSelectTab(nextSeqNav ? nextSeqNav.id : "welcome")}
+              className="studio-btn-primary px-4 py-1.5 text-xs"
+            >
+              {nextSeqNav ? `Next Page: ${nextSeqNav.label}` : "Back to Welcome"}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </main>
       </div>
       <OfflineDownloadModal

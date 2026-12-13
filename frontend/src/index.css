@@ -31,7 +31,7 @@
 }
 
 .studio-card {
-  @apply rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-shadow hover:shadow-md;
+  @apply rounded-2xl border border-white/85 bg-white/85 backdrop-blur-md shadow-sm ring-1 ring-slate-900/[0.06] transition-all hover:bg-white/90 hover:shadow-md;
 }
 
 .studio-input {

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { api, VIDEO_FORMAT_OPTIONS, VISUAL_STYLE_OPTIONS, VOICE_OPTIONS } from "../api";
 import type { AutopilotSlot, VideoFormat, VisualStyle } from "../types";
+import { PageHeroCard } from "./PageHeroCard";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
 
 interface AutopilotViewProps {
@@ -159,44 +160,45 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            YPP-Safe Autopilot Scheduler
-          </h1>
-          <p className="text-sm text-slate-600">
-            Batch-plan upcoming releases across all creator formats with mandatory human-in-the-loop review buffers and strict daily upload caps.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-semibold text-emerald-700">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            YPP-Safe ≤ 2/day Anti-Farm Guard Active
+      <PageHeroCard
+        accent="sky_amber"
+        badge="CADENCE GUARDRAIL · <= 2/DAY"
+        title="YPP-Safe Release Calendar & Autopilot Queue"
+        subtitle="Batch-plan upcoming releases across all creator formats with mandatory 24h human-in-the-loop review buffers and anti-farm daily caps."
+        icon={CalendarClock}
+        metrics={[
+          { label: "Scheduled Slots", value: String(slots.length) },
+          { label: "Daily Ceiling", value: "<= 2 / day" },
+        ]}
+        rightSlot={
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-xs font-semibold text-emerald-700">
+              <ShieldCheck className="h-4 w-4 text-emerald-600" />
+              Anti-Farm Guard
+            </div>
+            {nextUnbuiltSlot && (
+              <button
+                type="button"
+                onClick={() => void handleBuildSlot(nextUnbuiltSlot.id)}
+                disabled={buildingId !== null}
+                className="studio-btn-amber"
+              >
+                {buildingId === nextUnbuiltSlot.id ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Building…
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-4 w-4" />
+                    Build Next Slot
+                  </>
+                )}
+              </button>
+            )}
           </div>
-
-          {nextUnbuiltSlot && (
-            <button
-              type="button"
-              onClick={() => void handleBuildSlot(nextUnbuiltSlot.id)}
-              disabled={buildingId !== null}
-              className="studio-btn-amber"
-            >
-              {buildingId === nextUnbuiltSlot.id ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Building Next Slot…
-                </>
-              ) : (
-                <>
-                  <Play className="h-4 w-4" />
-                  Build Next Slot Now
-                </>
-              )}
-            </button>
-          )}
-        </div>
-      </div>
+        }
+      />
 
       {error && (
         <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-2.5 text-xs text-rose-700">

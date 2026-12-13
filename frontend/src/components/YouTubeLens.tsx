@@ -18,6 +18,8 @@ import {
   type CreatorArchetype,
   type StudioTab,
 } from "../types";
+import { WatchTimeCompareChart } from "./ComplementaryCharts";
+import { PageHeroCard } from "./PageHeroCard";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
 
 interface YouTubeLensProps {
@@ -191,26 +193,23 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 via-white to-amber-50 p-5">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-teal-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
-              <Tv className="h-3.5 w-3.5" />
-              YOUTUBE REVIEWER &amp; POLICY LAB
-            </span>
-            <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
-              Active Channel: {activeArchetype.label}
-            </span>
-          </div>
-          <h1 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900">
-            2026 Policy, Packaging &amp; Retention Critique
-          </h1>
-        </div>
-        <button type="button" onClick={() => onRemixToVideo(titleText)} className="studio-btn-primary text-xs">
-          <Sparkles className="h-4 w-4" />
-          Send Packaging to Video Studio
-        </button>
-      </div>
+      <PageHeroCard
+        accent="coral_teal"
+        badge="YOUTUBE REVIEWER & POLICY LAB"
+        title="2026 Policy, Watch-Time & Retention Critique"
+        subtitle={`Pre-flight check ${activeArchetype.label} packaging, Inauthentic vs. Reused Content rules, and session depth before uploading.`}
+        icon={Tv}
+        metrics={[
+          { label: "Profile", value: activeArchetype.shortLabel },
+          { label: "Reviewer Score", value: `${diagnostics.reviewerScore}/100` },
+        ]}
+        rightSlot={
+          <button type="button" onClick={() => onRemixToVideo(titleText)} className="studio-btn-primary text-xs">
+            <Sparkles className="h-4 w-4" />
+            Send to Video Studio
+          </button>
+        }
+      />
 
       <SectionFlowBar
         sections={LENS_SECTIONS}
@@ -375,6 +374,11 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
               )}
             </div>
           </div>
+
+          <WatchTimeCompareChart
+            activeTitleLen={diagnostics.titleLen}
+            overlapPct={diagnostics.overlapPct}
+          />
 
           <div className="studio-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">

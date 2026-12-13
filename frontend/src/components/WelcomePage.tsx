@@ -21,11 +21,13 @@ import {
   Wand2,
   Zap,
 } from "lucide-react";
+import { isStandaloneFileMode } from "../api";
 import {
   CREATOR_ARCHETYPES,
   type CreatorArchetype,
   type StudioTab,
 } from "../types";
+import { ArchetypeRevenueStackChart } from "./ComplementaryCharts";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
 
 interface WelcomePageProps {
@@ -82,7 +84,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
       {/* SECTION 1: OVERVIEW & HERO CARD */}
       {section === "overview" && (
         <div className="space-y-6">
-          <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-md">
+          <section className="relative overflow-hidden rounded-3xl border border-white/90 bg-white/85 shadow-md ring-1 ring-slate-900/[0.06] backdrop-blur-md">
             <div className="h-1.5 w-full bg-gradient-to-r from-[#0d9488] via-emerald-500 to-amber-400" />
             <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-teal-100/60 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-amber-100/50 blur-3xl" />
@@ -145,14 +147,24 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
                     <ShieldCheck className="h-4 w-4 text-emerald-600" />
                     Audit Any @Channel
                   </button>
+                  {!isStandaloneFileMode() && (
+                    <a
+                      href="./downloads/YEPP-Offline-Standalone.html"
+                      download="YEPP-Offline-Standalone.html"
+                      className="studio-btn-secondary border-teal-300 bg-teal-50/80 text-teal-800 hover:bg-teal-100/80"
+                    >
+                      <Download className="h-4 w-4 text-teal-600" />
+                      Direct Download Offline (.html)
+                    </a>
+                  )}
                   {onOpenOfflineModal && (
                     <button
                       type="button"
                       onClick={onOpenOfflineModal}
-                      className="studio-btn-secondary border-teal-300 bg-teal-50/70 text-teal-800 hover:bg-teal-100/70"
+                      className="studio-btn-secondary"
                     >
-                      <Download className="h-4 w-4 text-teal-600" />
-                      Download Offline App (.html / .zip)
+                      <Download className="h-4 w-4 text-amber-600" />
+                      Offline Bundle (.zip / PWA)
                     </button>
                   )}
                   <button
@@ -274,7 +286,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
           </section>
 
           {/* Originality & Finite Time Manifesto Banner */}
-          <section className="rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50/90 via-white to-amber-50/70 p-5 shadow-sm">
+          <section className="rounded-2xl border border-teal-200/90 bg-gradient-to-r from-teal-50/85 via-white/85 to-amber-50/85 p-5 shadow-sm backdrop-blur-md">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div className="space-y-1">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-700">
@@ -328,7 +340,12 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
 
       {/* SECTION 2: 8 YOUTUBE CHANNEL TYPES */}
       {section === "channels" && (
-        <section className="studio-card p-6">
+        <div className="space-y-5">
+          <ArchetypeRevenueStackChart
+            activeArchetype={archetype}
+            onSelectArchetype={onChangeArchetype}
+          />
+          <section className="studio-card p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-extrabold text-slate-900">
@@ -378,7 +395,8 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
               );
             })}
           </div>
-        </section>
+          </section>
+        </div>
       )}
 
       {/* SECTION 3: 2025-2027 YOUTUBE POLICIES */}

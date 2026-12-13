@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { api } from "../api";
 import type { PromptGenerateResponse, PromptGoal, PromptPlatform } from "../types";
+import { PageHeroCard } from "./PageHeroCard";
+import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
 
 interface PromptStudioProps {
   mcpEndpoint?: string;
@@ -27,20 +29,26 @@ const PLATFORMS: Array<{ id: PromptPlatform; label: string; badge: string }> = [
 ];
 
 const GOALS: Array<{ id: PromptGoal; label: string }> = [
-  { id: "faceless_video", label: "Faceless Video Script & Scenes" },
+  { id: "faceless_video", label: "Video Script & Original Scenes" },
   { id: "digital_product", label: "Digital Product & Funnel" },
   { id: "thumbnail_poster", label: "Movie-Poster Thumbnail" },
   { id: "channel_automation", label: "YPP-Safe Channel Automation" },
   { id: "ugc_ad", label: "UGC Product Hook & Ad" },
 ];
 
+const PROMPT_SECTIONS: FlowSection[] = [
+  { id: "compiler", label: "7-Platform Prompt Compiler" },
+  { id: "mcp", label: "Local MCP Server Setup", badge: "8 Tools" },
+];
+
 type McpClientTab = "claude" | "cursor" | "antigravity";
 
 export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
+  const [section, setSection] = useState<string>("compiler");
   const [platform, setPlatform] = useState<PromptPlatform>("claude");
   const [goal, setGoal] = useState<PromptGoal>("faceless_video");
-  const [topic, setTopic] = useState("How AI Solopreneurs Build High-Retention Explainer Channels");
-  const [tone, setTone] = useState("Clear, insightful, zero fluff, zero CTA");
+  const [topic, setTopic] = useState("How Creators Express Authentic Perspectives & Survive YPP 2027");
+  const [tone, setTone] = useState("Clear, original, insightful, zero CTA");
   const [aspectRatio, setAspectRatio] = useState<"16:9" | "9:16" | "1:1">("16:9");
   const [generating, setGenerating] = useState(false);
   const [result, setResult] = useState<PromptGenerateResponse | null>(null);
@@ -134,14 +142,19 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">
-          7-Platform AI Prompt Compiler &amp; MCP Server
-        </h1>
-        <p className="text-sm text-slate-600">
-          Compile platform-native prompts for Claude, ChatGPT, Gemini, NotebookLM, Google Flow, Antigravity &amp; Make.com—or connect YEPP! directly via MCP.
-        </p>
-      </div>
+      <PageHeroCard
+        accent="violet_teal"
+        badge="DEVELOPER & AI PROTOCOLS"
+        title="7-Platform AI Prompt Compiler & Local MCP Server"
+        subtitle="Compile platform-native prompts for Claude, ChatGPT, Gemini, NotebookLM, Google Flow, Antigravity & Make.com — or connect YEPP! locally via MCP."
+        icon={Wand2}
+        metrics={[
+          { label: "Platforms", value: "7 Supported" },
+          { label: "MCP Protocol", value: "8 Tools" },
+        ]}
+      />
+
+      <SectionFlowBar sections={PROMPT_SECTIONS} activeId={section} onChange={setSection} />
 
       {error && (
         <div className="rounded-xl border border-rose-300 bg-rose-50/70 px-4 py-2.5 text-xs font-medium text-rose-800">
@@ -149,124 +162,114 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Prompt Compiler */}
-        <form onSubmit={handleCompile} className="studio-card space-y-4 p-5 xl:col-span-5">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Wand2 className="h-4 w-4 text-teal-600" />
-            Prompt Specification
-          </h2>
+      {section === "compiler" && (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          <form onSubmit={handleCompile} className="studio-card space-y-4 p-5 xl:col-span-5">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <Wand2 className="h-4 w-4 text-teal-600" />
+              Prompt Specification
+            </h2>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-700">
-              Target Platform (7 Supported)
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              {PLATFORMS.map((p) => {
-                const active = platform === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setPlatform(p.id)}
-                    className={`flex items-center justify-between rounded-lg border px-2.5 py-2 text-left text-xs transition ${
-                      active
-                        ? "border-teal-600 bg-teal-50/70 text-teal-800"
-                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white"
-                    }`}
-                  >
-                    <span className="font-semibold">{p.label}</span>
-                    <span
-                      className={`text-[10px] ${
-                        active ? "text-teal-700" : "text-slate-500"
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-slate-700">
+                Target Platform (7 Supported)
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {PLATFORMS.map((p) => {
+                  const active = platform === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setPlatform(p.id)}
+                      className={`flex items-center justify-between rounded-lg border px-2.5 py-2 text-left text-xs transition ${
+                        active
+                          ? "border-teal-600 bg-teal-50/70 text-teal-800"
+                          : "border-slate-200 bg-slate-50/80 text-slate-700 hover:border-slate-300 hover:bg-white"
                       }`}
                     >
-                      {p.badge}
-                    </span>
-                  </button>
-                );
-              })}
+                      <span className="font-semibold">{p.label}</span>
+                      <span className={`text-[10px] ${active ? "text-teal-700" : "text-slate-500"}`}>
+                        {p.badge}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Goal</label>
-              <select
-                value={goal}
-                onChange={(e) => setGoal(e.target.value as PromptGoal)}
-                className="studio-input"
-              >
-                {GOALS.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.label}
-                  </option>
-                ))}
-              </select>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Goal</label>
+                <select
+                  value={goal}
+                  onChange={(e) => setGoal(e.target.value as PromptGoal)}
+                  className="studio-input"
+                >
+                  {GOALS.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Aspect Ratio</label>
+                <select
+                  value={aspectRatio}
+                  onChange={(e) => setAspectRatio(e.target.value as "16:9" | "9:16" | "1:1")}
+                  className="studio-input"
+                >
+                  <option value="16:9">16:9 Widescreen</option>
+                  <option value="9:16">9:16 Vertical Shorts</option>
+                  <option value="1:1">1:1 Square / Post</option>
+                </select>
+              </div>
             </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Topic / Subject</label>
+              <textarea
+                rows={2}
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                className="studio-input"
+                required
+              />
+            </div>
+
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-700">
-                Aspect Ratio
+                Tone &amp; Guardrails
               </label>
-              <select
-                value={aspectRatio}
-                onChange={(e) => setAspectRatio(e.target.value as "16:9" | "9:16" | "1:1")}
+              <input
+                type="text"
+                value={tone}
+                onChange={(e) => setTone(e.target.value)}
                 className="studio-input"
-              >
-                <option value="16:9">16:9 Widescreen</option>
-                <option value="9:16">9:16 Vertical Shorts</option>
-                <option value="1:1">1:1 Square / Post</option>
-              </select>
+              />
             </div>
-          </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Topic / Subject</label>
-            <textarea
-              rows={2}
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              className="studio-input"
-              required
-            />
-          </div>
+            <button type="submit" disabled={generating} className="studio-btn-primary w-full py-2.5">
+              {generating ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Compiling Native Prompt…
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4" />
+                  Compile Prompt
+                </>
+              )}
+            </button>
+          </form>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Tone &amp; Guardrails
-            </label>
-            <input
-              type="text"
-              value={tone}
-              onChange={(e) => setTone(e.target.value)}
-              className="studio-input"
-            />
-          </div>
-
-          <button type="submit" disabled={generating} className="studio-btn-primary w-full py-2.5">
-            {generating ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Compiling Native Prompt…
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-4 w-4" />
-                Compile Prompt
-              </>
-            )}
-          </button>
-        </form>
-
-        {/* Right: Compiled Output + MCP Setup */}
-        <div className="space-y-5 xl:col-span-7">
-          <div className="studio-card p-5">
+          <div className="studio-card p-5 xl:col-span-7">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Cpu className="h-4 w-4 text-amber-600" />
-                <h2 className="text-sm font-semibold text-slate-900">
-                  Compiled Prompt Output
-                </h2>
+                <h2 className="text-sm font-semibold text-slate-900">Compiled Prompt Output</h2>
               </div>
               {result && (
                 <button
@@ -289,14 +292,12 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
 
             {result ? (
               <div className="space-y-3">
-                <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-800">
+                <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50/90 p-4 font-mono text-xs leading-relaxed text-slate-800">
                   {result.compiled_prompt}
                 </pre>
                 {result.usage_notes.length > 0 && (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
-                    <p className="mb-1.5 text-xs font-semibold text-amber-800">
-                      Platform Usage Notes
-                    </p>
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/75 p-3">
+                    <p className="mb-1.5 text-xs font-semibold text-amber-800">Platform Usage Notes</p>
                     <ul className="space-y-1 text-xs text-slate-700">
                       {result.usage_notes.map((n, idx) => (
                         <li key={idx}>• {n}</li>
@@ -306,74 +307,75 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
                 )}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-8 text-center text-xs text-slate-500">
+              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center text-xs text-slate-500">
                 Select any of the 7 platforms and click Compile Prompt to generate tailored system/tool instructions.
               </div>
             )}
           </div>
-
-          {/* MCP Setup Snippet Card */}
-          <div className="studio-card p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Plug className="h-4 w-4 text-teal-600" />
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
-                    Connect YEPP! MCP Server
-                  </h3>
-                  <p className="font-mono text-[11px] font-medium text-teal-700">{resolvedMcpUrl}</p>
-                </div>
-              </div>
-
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
-                {(["antigravity", "claude", "cursor"] as McpClientTab[]).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setMcpTab(tab)}
-                    className={`rounded-md px-2.5 py-1 text-xs font-semibold capitalize transition ${
-                      mcpTab === tab
-                        ? "bg-teal-600 text-white shadow-sm"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    {tab}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mb-2 flex items-center justify-between text-xs text-slate-600">
-              <span className="flex items-center gap-1.5">
-                <Terminal className="h-3.5 w-3.5 text-slate-500" />
-                {mcpConfigs[mcpTab].title}
-              </span>
-              <button
-                type="button"
-                onClick={() => copyText("mcp", mcpConfigs[mcpTab].snippet)}
-                className="inline-flex items-center gap-1 font-medium text-teal-700 hover:text-teal-800"
-              >
-                {copiedKey === "mcp" ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" /> Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" /> Copy JSON
-                  </>
-                )}
-              </button>
-            </div>
-
-            <pre className="overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-xs text-slate-800">
-              {mcpConfigs[mcpTab].snippet}
-            </pre>
-            <p className="mt-2 text-[11px] text-slate-500">
-              File path: <code className="font-semibold text-slate-700">{mcpConfigs[mcpTab].pathHint}</code>
-            </p>
-          </div>
         </div>
-      </div>
+      )}
+
+      {section === "mcp" && (
+        <div className="studio-card p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Plug className="h-4 w-4 text-teal-600" />
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">Connect YEPP! MCP Server</h3>
+                <p className="font-mono text-[11px] font-medium text-teal-700">{resolvedMcpUrl}</p>
+              </div>
+            </div>
+
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+              {(["antigravity", "claude", "cursor"] as McpClientTab[]).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setMcpTab(tab)}
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold capitalize transition ${
+                    mcpTab === tab
+                      ? "bg-teal-600 text-white shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mb-2 flex items-center justify-between text-xs text-slate-600">
+            <span className="flex items-center gap-1.5">
+              <Terminal className="h-3.5 w-3.5 text-slate-500" />
+              {mcpConfigs[mcpTab].title}
+            </span>
+            <button
+              type="button"
+              onClick={() => copyText("mcp", mcpConfigs[mcpTab].snippet)}
+              className="inline-flex items-center gap-1 font-medium text-teal-700 hover:text-teal-800"
+            >
+              {copiedKey === "mcp" ? (
+                <>
+                  <Check className="h-3.5 w-3.5" /> Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" /> Copy JSON
+                </>
+              )}
+            </button>
+          </div>
+
+          <pre className="overflow-auto rounded-xl border border-slate-200 bg-slate-50/90 p-3.5 font-mono text-xs text-slate-800">
+            {mcpConfigs[mcpTab].snippet}
+          </pre>
+          <p className="mt-2 text-[11px] text-slate-500">
+            File path: <code className="font-semibold text-slate-700">{mcpConfigs[mcpTab].pathHint}</code>
+          </p>
+        </div>
+      )}
+
+      <SectionNavFooter sections={PROMPT_SECTIONS} activeId={section} onChange={setSection} />
     </div>
   );
 };

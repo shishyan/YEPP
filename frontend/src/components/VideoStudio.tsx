@@ -34,6 +34,7 @@ import {
 } from "../api";
 import type { CharacterRecord, VideoFormat, VideoProject, VisualStyle } from "../types";
 import { CanvasVideoPlayer } from "./CanvasVideoPlayer";
+import { PageHeroCard } from "./PageHeroCard";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
 
 interface VideoStudioProps {
@@ -776,25 +777,27 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            Creator &amp; Faceless Video Studio
-          </h1>
-          <p className="text-sm text-slate-600">
-            Produce On-Camera B-Roll, 3-Min Shorts (≤180s), 2-Host Video Podcasts, Music Visualizers &amp; multi-scene films with live 60fps Canvas preview.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setVaultOpen(true)}
-          className="studio-btn-secondary border-teal-200 bg-teal-50/60 text-teal-700 hover:bg-teal-100/70"
-        >
-          <Users className="h-4 w-4" />
-          Character Vault ({characters.length})
-        </button>
-      </div>
+      <PageHeroCard
+        accent="teal_coral"
+        badge="PRODUCTION SUITE · 6 FORMATS"
+        title="Creator & Faceless Video Studio"
+        subtitle="Produce On-Camera B-Roll, 3-Min Shorts (<=180s), 2-Host Video Podcasts, Music Visualizers & multi-scene films with live 60fps Canvas preview."
+        icon={Film}
+        metrics={[
+          { label: "Saved Projects", value: String(videos.length) },
+          { label: "Characters", value: String(characters.length) },
+        ]}
+        rightSlot={
+          <button
+            type="button"
+            onClick={() => setVaultOpen(true)}
+            className="studio-btn-secondary border-teal-200 bg-teal-50/80 text-teal-700 hover:bg-teal-100/80"
+          >
+            <Users className="h-4 w-4" />
+            Character Vault ({characters.length})
+          </button>
+        }
+      />
 
       {error && (
         <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-3 text-sm text-rose-700">

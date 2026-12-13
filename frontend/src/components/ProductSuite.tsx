@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { api, downloadTextFile } from "../api";
 import type { DigitalProductRecord, ProductType, StoreAnalysisResponse } from "../types";
+import { PageHeroCard } from "./PageHeroCard";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
 
 type ProductTabId = "builder" | "funnel";
@@ -147,14 +148,17 @@ export const ProductSuite: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">
-          Creator Monetization, Shopping &amp; Digital Products
-        </h1>
-        <p className="text-sm text-slate-600">
-          Build instant eBooks, planners, CSV trackers &amp; landing pages, analyze competitor store funnels, and layer YouTube Shopping Affiliate + Live Jewels &amp; Memberships.
-        </p>
-      </div>
+      <PageHeroCard
+        accent="amber_teal"
+        badge="5+ MONETIZATION RAILS"
+        title="Creator Monetization, Shopping & Digital Products"
+        subtitle="Build instant eBooks, planners, CSV trackers & landing pages, analyze store funnels, and stack YouTube Shopping Affiliates + Vertical Live Jewels + Memberships."
+        icon={Package}
+        metrics={[
+          { label: "Vault Assets", value: String(products.length) },
+          { label: "Revenue Rails", value: "Ad + Shop + Own" },
+        ]}
+      />
 
       {error && (
         <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-2.5 text-xs text-rose-700">

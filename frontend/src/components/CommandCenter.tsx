@@ -15,6 +15,7 @@ import {
   type CreatorArchetype,
   type StudioTab,
 } from "../types";
+import { PageHeroCard } from "./PageHeroCard";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
 
 interface CommandCenterProps {
@@ -163,26 +164,29 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-            Command Center · {activeArchetype.label}
-          </h1>
-          <p className="text-sm text-slate-500">
-            Focused telemetry across YPP gates, niche quadrants, and anti-farm revenue compounding.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => onNavigateTab("ytlens")} className="studio-btn-secondary px-3 py-1.5 text-xs">
-            <Tv className="h-3.5 w-3.5 text-teal-600" />
-            Policy Critique
-          </button>
-          <button type="button" onClick={() => onNavigateTab("video")} className="studio-btn-primary px-3.5 py-1.5 text-xs">
-            <Film className="h-3.5 w-3.5" />
-            Create Video
-          </button>
-        </div>
-      </div>
+      <PageHeroCard
+        accent="emerald_indigo"
+        badge="EXECUTIVE ANALYTICS · 2027 READY"
+        title={`Command Center · ${activeArchetype.label}`}
+        subtitle="Track Tier 1 & Tier 2 YPP thresholds, 2027 8,000h readiness, niche RPM quadrants, and anti-farm runway compounding."
+        icon={TrendingUp}
+        metrics={[
+          { label: "Safety Index", value: "91.4 / 100" },
+          { label: "Profile", value: activeArchetype.shortLabel },
+        ]}
+        rightSlot={
+          <div className="flex gap-2">
+            <button type="button" onClick={() => onNavigateTab("ytlens")} className="studio-btn-secondary px-3 py-1.5 text-xs">
+              <Tv className="h-3.5 w-3.5 text-teal-600" />
+              Policy Critique
+            </button>
+            <button type="button" onClick={() => onNavigateTab("video")} className="studio-btn-primary px-3.5 py-1.5 text-xs">
+              <Film className="h-3.5 w-3.5" />
+              Create Video
+            </button>
+          </div>
+        }
+      />
 
       <SectionFlowBar sections={CC_SECTIONS} activeId={section} onChange={setSection} />
 
