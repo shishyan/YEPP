@@ -156,9 +156,8 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({
     <div className="space-y-6">
       <PageHeroCard
         accent="violet_teal"
-        badge="DEVELOPER & AI PROTOCOLS"
-        title="7-Platform AI Prompt Compiler & Local MCP Server"
-        subtitle="Compile platform-native prompts for Claude, ChatGPT, Gemini, NotebookLM, Google Flow, Antigravity & Make.com — or connect YEPP! locally via MCP."
+        title="AI Prompt Builder & Local MCP"
+        subtitle="Generate structured prompts for Claude, ChatGPT, Gemini, or Google Flow."
         icon={Wand2}
         metrics={[
           { label: "Platforms", value: "7 Supported" },

@@ -147,9 +147,8 @@ export const AiCoach: React.FC<AiCoachProps> = ({
     <div className="space-y-5">
       <PageHeroCard
         accent="indigo_teal"
-        badge="EXECUTIVE CO-PILOT"
-        title="YEPP! AI Strategy Coach & Originality Playbook"
-        subtitle="Turn strategy questions into 1-click studio actions, and track why your unique voice outperforms copycat trends over 90 days."
+        title="Channel Strategy Q&A"
+        subtitle="Ask a question about your channel and get concrete next steps."
         icon={Bot}
         rightSlot={
           <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300/75 bg-white/[0.18] px-3 py-1.5 text-xs font-medium text-slate-700">
@@ -170,23 +169,23 @@ export const AiCoach: React.FC<AiCoachProps> = ({
       <TriColorKpiStrip
         items={[
           {
-            label: "Active Co-Pilot Directives",
+            label: "Suggested Next Steps",
             value: "1-Click Cards",
-            sub: "Auto-Routes to Studio, Auditor & Queue",
+            sub: "Auto-Routes to Studio, Audit & Schedule",
             color: "teal",
             pct: 92,
           },
           {
-            label: "90-Day Authentic Edge",
+            label: "90-Day Trajectory",
             value: "3.4x Curve",
-            sub: "Multi-Rail Compounding vs. Copycat Cliff",
+            sub: "Original Library vs. Copycat Cliff",
             color: "indigo",
             pct: 88,
           },
           {
-            label: "Day-45 Human Review",
+            label: "Human Review",
             value: "Originality First",
-            sub: "Zero Generic Slop & Zero Reused Flags",
+            sub: "Zero Generic Templates & Reused Flags",
             color: "amber",
             pct: 95,
           },
@@ -225,7 +224,7 @@ export const AiCoach: React.FC<AiCoachProps> = ({
               <div className="flex h-full flex-col items-center justify-center text-center text-slate-500">
                 <Bot className="mb-3 h-10 w-10 text-teal-600/80" />
                 <p className="text-sm font-semibold text-slate-800">
-                  Your Universal YouTube Co-Pilot is Ready
+                  Ask a question about your channel
                 </p>
                 <p className="mt-1 max-w-md text-xs text-slate-500">
                   Pick a starter prompt above or ask the coach to build videos, audit channels, inspect outliers, or launch digital products.

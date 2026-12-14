@@ -1,6 +1,6 @@
 {
-  "name": "YEPP! — Universal YouTube Creator & YPP Growth Studio (Offline OS)",
-  "short_name": "YEPP! Studio",
+  "name": "YEPP! — YouTube & YPP Toolkit",
+  "short_name": "YEPP!",
   "description": "Offline-capable YouTube Partner Program (YPP 2027) compliance auditor, channel archetype studio, watch-time test lab, and creator workspace.",
   "start_url": "./",
   "scope": "./",

@@ -30,7 +30,7 @@ import {
 import { api, downloadTextFile } from "../api";
 import type { AuditVideoItem, DimensionScore, YppAuditReport } from "../types";
 import { PageHeroCard } from "./PageHeroCard";
-import { FlowSection, SectionFlowBar, SectionNavFooter } from "./SectionFlowBar";
+import { FlowSection, SectionNavFooter } from "./SectionFlowBar";
 import { TriColorKpiStrip } from "./TriColorKpiStrip";
 
 type AuditSectionId = "scorecard" | "charts" | "breakdown";
@@ -252,6 +252,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
   const [report, setReport] = useState<YppAuditReport | null>(null);
   const [history, setHistory] = useState<YppAuditReport[]>([]);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
+  const [openDrillPanel, setOpenDrillPanel] = useState<"policy" | "radar" | null>(null);
 
   // Interactive Chart Hover States
   const [hoveredDimIdx, setHoveredDimIdx] = useState<number | null>(null);
@@ -264,13 +265,27 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
   const [customError, setCustomError] = useState<string | null>(null);
 
   useEffect(() => {
+    let pending: string | null = null;
+    try {
+      pending = localStorage.getItem("yepp_pending_audit_handle");
+      if (pending) localStorage.removeItem("yepp_pending_audit_handle");
+    } catch {
+      // ignore storage errors
+    }
+
     api
       .listAudits()
       .then((list) => {
         setHistory(list);
-        if (list.length > 0) setReport(list[0]);
+        if (pending) {
+          void runAudit(pending);
+        } else if (list.length > 0) {
+          setReport(list[0]);
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (pending) void runAudit(pending);
+      });
   }, []);
 
   const runAudit = async (target?: string) => {
@@ -643,9 +658,8 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
     <div className="space-y-5">
       <PageHeroCard
         accent="emerald_amber"
-        badge="7-DIMENSION COMPLIANCE AUDIT"
-        title="YEPP! Channel & YPP 2027 Risk Auditor"
-        subtitle="Audit any channel type (On-Camera, Podcasts, Gaming, Shopping, Music, Kids, or Faceless) against July 2025 Inauthentic vs. Reused Content rules, disclosures, and 2027 readiness."
+        title="Channel YPP Risk Audit"
+        subtitle="Enter a YouTube @handle or test a custom CSV title list against Inauthentic and Reused Content rules."
         icon={ShieldCheck}
         metrics={[
           { label: "Active Audit", value: report ? `${report.overall_score.toFixed(0)}/100` : "Ready" },
@@ -759,29 +773,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
         </div>
       )}
 
-      {/* 3-Section Flow Bar */}
-      <SectionFlowBar
-        sections={auditSections}
-        activeId={activeSection}
-        onChange={(id) => setActiveSection(id as AuditSectionId)}
-        rightSlot={
-          report && risk ? (
-            <div className="flex items-center gap-2 text-xs">
-              <span className="font-mono font-semibold text-slate-700">
-                {report.channel_handle}
-              </span>
-              <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${risk.badge}`}
-              >
-                <RiskIcon className="h-3 w-3" />
-                {report.risk_tier}
-              </span>
-            </div>
-          ) : undefined
-        }
-      />
-
-      {/* SECTION 1: SCORECARD & REVIEWER LENS */}
+      {/* SECTION 1: SCORECARD & DRILL-DOWN CHOICES */}
       {activeSection === "scorecard" && (
         <div className="space-y-5">
           {report ? (
@@ -876,8 +868,101 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                 </div>
               </div>
 
-              {/* YouTube Manual Reviewer's Lens (2025-2027 Policy Update) */}
-              {reviewerLens && (
+              {/* 3 Clean Drill-Down Choices (Expand Details on Demand Instead of Dumping Everything) */}
+              <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+                <button
+                  type="button"
+                  data-testid="auditor-drill-policy"
+                  onClick={() =>
+                    setOpenDrillPanel((prev) => (prev === "policy" ? null : "policy"))
+                  }
+                  className={`studio-card flex flex-col justify-between p-4 text-left ${
+                    openDrillPanel === "policy" ? "ring-2 ring-teal-600/45" : ""
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+                        <Eye className="h-4 w-4 text-teal-700" />
+                        Policy Reviewer Checks
+                      </span>
+                      {openDrillPanel === "policy" ? (
+                        <ChevronUp className="h-4 w-4 text-teal-700" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4 text-slate-500" />
+                      )}
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                      Main theme share, Inauthentic vs. Reused Content, and AI disclosures.
+                    </p>
+                  </div>
+                  <span className="mt-3 text-xs font-bold text-teal-700">
+                    {openDrillPanel === "policy" ? "Hide checks" : "Inspect 3 checks"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="auditor-drill-radar"
+                  onClick={() =>
+                    setOpenDrillPanel((prev) => (prev === "radar" ? null : "radar"))
+                  }
+                  className={`studio-card flex flex-col justify-between p-4 text-left ${
+                    openDrillPanel === "radar" ? "ring-2 ring-teal-600/45" : ""
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+                        <Radar className="h-4 w-4 text-indigo-700" />
+                        7-Axis Score Radar
+                      </span>
+                      {openDrillPanel === "radar" ? (
+                        <ChevronUp className="h-4 w-4 text-teal-700" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4 text-slate-500" />
+                      )}
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                      Visual polygon comparing your channel against the 7.5 YPP safe line.
+                    </p>
+                  </div>
+                  <span className="mt-3 text-xs font-bold text-teal-700">
+                    {openDrillPanel === "radar" ? "Hide radar chart" : "Show radar chart"}
+                  </span>
+                </button>
+
+                <div className="studio-card flex flex-col justify-between p-4">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+                      <BarChart3 className="h-4 w-4 text-amber-600" />
+                      Upload Charts &amp; 7-Dim List
+                    </span>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                      Recent 16 uploads vs. median views, format split, and CSV tester.
+                    </p>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveSection("charts")}
+                      className="studio-btn-secondary px-2.5 py-1 text-xs"
+                    >
+                      Upload Charts
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSection("breakdown")}
+                      className="studio-btn-secondary px-2.5 py-1 text-xs"
+                    >
+                      7-Dim Details
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* YouTube Manual Reviewer's Lens (Expanded on Choice) */}
+              {openDrillPanel === "policy" && reviewerLens && (
                 <div className="studio-card border-teal-600/35 bg-teal-500/[0.06] p-5">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -1036,33 +1121,34 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                 </div>
               )}
 
-              {/* 7-Axis Compliance Radar SVG Chart */}
-              <div className="studio-card p-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                      <Radar className="h-4 w-4 text-teal-600" />
-                      7-Axis Compliance Radar
-                    </h2>
-                    <p className="text-xs text-slate-600">
-                      Channel score vs. dashed 7.5 Safe Line and 9.0 Top-Creator target polygon.
-                    </p>
+              {/* 7-Axis Compliance Radar SVG Chart (Expanded on Choice) */}
+              {openDrillPanel === "radar" && (
+                <div className="studio-card p-5">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                        <Radar className="h-4 w-4 text-teal-600" />
+                        7-Axis Compliance Radar
+                      </h2>
+                      <p className="text-xs text-slate-600">
+                        Channel score vs. dashed 7.5 Safe Line and 9.0 Top-Creator target polygon.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
+                        Channel Score
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="inline-block w-4 border-t-2 border-dotted border-indigo-600" />
+                        9.0 Top-Creator
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="inline-block w-4 border-t-2 border-dashed border-amber-600" />
+                        7.5 Safe Line
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
-                      Channel Score
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="inline-block w-4 border-t-2 border-dotted border-indigo-600" />
-                      9.0 Top-Creator
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="inline-block w-4 border-t-2 border-dashed border-amber-600" />
-                      7.5 Safe Line
-                    </span>
-                  </div>
-                </div>
 
                 {radarGeometry && (
                   <div className="relative">
@@ -1203,7 +1289,8 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                     </div>
                   </div>
                 )}
-              </div>
+                </div>
+              )}
             </>
           ) : (
             emptyStateCard

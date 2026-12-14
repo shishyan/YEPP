@@ -174,9 +174,8 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
     <div className="space-y-6">
       <PageHeroCard
         accent="sky_amber"
-        badge="CADENCE GUARDRAIL · <= 2/DAY"
-        title="YPP-Safe Release Calendar & Autopilot Queue"
-        subtitle="Batch-plan upcoming releases across all creator formats with mandatory 24h human-in-the-loop review buffers and anti-farm daily caps."
+        title="Upload Schedule"
+        subtitle="Plan upcoming uploads at a safe pace (up to 2 per day) with review buffers."
         icon={CalendarClock}
         metrics={[
           { label: "Scheduled Slots", value: String(slots.length) },

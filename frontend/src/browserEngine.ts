@@ -935,7 +935,7 @@ export const browserEngine = {
     }
     return JSON.stringify(
       {
-        app: "YEPP! Universal YouTube Creator & YPP Growth Studio",
+        app: "YEPP! — YouTube & YPP Toolkit",
         version: "4.1.0",
         exportedAt: nowIso(),
         data,

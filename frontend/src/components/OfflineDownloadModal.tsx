@@ -89,7 +89,7 @@ export const OfflineDownloadModal: React.FC<OfflineDownloadModalProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-[11px] font-bold text-teal-800 ring-1 ring-teal-200">
                   <HardDrive className="h-3.5 w-3.5 text-teal-600" />
-                  100% PORTABLE &amp; OFFLINE-CAPABLE
+                  OFFLINE DOWNLOAD
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
@@ -107,10 +107,10 @@ export const OfflineDownloadModal: React.FC<OfflineDownloadModalProps> = ({
                 </span>
               </div>
               <h2 className="mt-2.5 text-xl font-extrabold text-slate-900">
-                Download &amp; Run YEPP! Offline Anywhere
+                Download Offline Copy
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Every blueprint, 7-dimension YPP auditor score, Watch-Time packaging preview, and creator planner runs 100% locally in your browser with zero login, zero cloud lock-in, and zero internet required.
+                Save a standalone HTML file or ZIP folder to run YEPP! locally in your browser without internet.
               </p>
             </div>
             <button

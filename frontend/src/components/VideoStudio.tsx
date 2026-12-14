@@ -789,9 +789,8 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
     <div className="space-y-6">
       <PageHeroCard
         accent="teal_coral"
-        badge="PRODUCTION SUITE · 6 FORMATS"
-        title="Creator & Faceless Video Studio"
-        subtitle="Produce On-Camera B-Roll, 3-Min Shorts (<=180s), 2-Host Video Podcasts, Music Visualizers & multi-scene films with live 60fps Canvas preview."
+        title="Video Script & Scene Builder"
+        subtitle="Draft your script, preview scenes on canvas, and compare title/thumbnail pairs."
         icon={Film}
         metrics={[
           { label: "Saved Projects", value: String(videos.length) },

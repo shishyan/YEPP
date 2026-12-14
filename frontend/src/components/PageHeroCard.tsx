@@ -19,7 +19,7 @@ export interface PageHeroMetric {
 
 export interface PageHeroCardProps {
   accent?: HeroAccent;
-  badge: string;
+  badge?: string;
   title: string;
   subtitle: string;
   icon: React.FC<{ className?: string }>;
@@ -28,7 +28,6 @@ export interface PageHeroCardProps {
 }
 
 export const PageHeroCard: React.FC<PageHeroCardProps> = ({
-  badge,
   title,
   subtitle,
   icon: Icon,
@@ -36,24 +35,21 @@ export const PageHeroCard: React.FC<PageHeroCardProps> = ({
   rightSlot,
 }) => {
   return (
-    <section className="relative overflow-hidden rounded-2xl border-2 border-white bg-gradient-to-b from-white/[0.92] to-slate-50/[0.78] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.07),0_10px_24px_-4px_rgba(15,23,42,0.11),0_20px_40px_-12px_rgba(15,23,42,0.09),0_0_0_1px_rgba(15,23,42,0.055)] backdrop-blur-md transition-all">
+    <section className="relative overflow-hidden rounded-2xl border-2 border-white bg-gradient-to-b from-white/[0.92] to-slate-50/[0.78] px-5 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.07),0_10px_24px_-4px_rgba(15,23,42,0.11),0_20px_40px_-12px_rgba(15,23,42,0.09),0_0_0_1px_rgba(15,23,42,0.055)] backdrop-blur-md transition-all">
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-3 left-0 w-1 rounded-r-full bg-teal-600/85"
       />
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="flex items-start gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-white bg-white/[0.90] text-teal-700 shadow-[0_3px_8px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.05)]">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-white bg-white/[0.90] text-teal-700 shadow-[0_3px_8px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.05)]">
             <Icon className="h-5 w-5" />
           </div>
-          <div className="space-y-1">
-            <span className="inline-flex items-center rounded-full border border-dashed border-slate-300/85 bg-white/[0.72] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
-              {badge}
-            </span>
-            <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+          <div className="space-y-0.5">
+            <h1 className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
               {title}
             </h1>
-            <p className="max-w-3xl text-xs leading-relaxed text-slate-700 sm:text-sm">
+            <p className="max-w-3xl text-xs leading-relaxed text-slate-600">
               {subtitle}
             </p>
           </div>

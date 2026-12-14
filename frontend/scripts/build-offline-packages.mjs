@@ -77,9 +77,9 @@ function buildOfflineBundleZip(standaloneHtmlPath) {
 
   fs.copyFileSync(standaloneHtmlPath, path.join(stageDir, "YEPP-Offline-Standalone.html"));
 
-  const readme = `# YEPP! Creator OS — Offline Distribution Bundle (v4.1)
+  const readme = `# YEPP! — Offline Bundle
 
-Welcome! This portable archive lets anyone run **YEPP! — Universal YouTube Creator & YPP Growth Studio** 100% offline on Windows, macOS, Linux, or Chromebook.
+This portable archive lets you run **YEPP! — YouTube & YPP Toolkit** offline on Windows, macOS, Linux, or Chromebook.
 
 ## Option 1 — Easiest (Zero Install, Double-Click)
 Open \`YEPP-Offline-Standalone.html\` in Chrome, Edge, Brave, Safari, or Firefox.

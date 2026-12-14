@@ -205,9 +205,8 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
     <div className="space-y-6">
       <PageHeroCard
         accent="coral_teal"
-        badge="YOUTUBE REVIEWER & POLICY LAB"
-        title="2026 Policy, Watch-Time & Retention Critique"
-        subtitle={`Pre-flight check ${activeArchetype.label} packaging, Inauthentic vs. Reused Content rules, and session depth before uploading.`}
+        title="Pre-Upload Policy & Packaging Check"
+        subtitle={`Check disclosures, title/thumbnail packaging, and hook pacing before publishing (${activeArchetype.shortLabel}).`}
         icon={Tv}
         metrics={[
           { label: "Profile", value: activeArchetype.shortLabel },

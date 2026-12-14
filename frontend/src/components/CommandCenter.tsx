@@ -198,9 +198,8 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
     <div className="space-y-6">
       <PageHeroCard
         accent="emerald_indigo"
-        badge="EXECUTIVE ANALYTICS · 2027 READY"
-        title={`Command Center · ${activeArchetype.label}`}
-        subtitle="Track Tier 1 & Tier 2 YPP thresholds, 2027 8,000h readiness, niche RPM quadrants, and anti-farm runway compounding."
+        title={`YPP Thresholds & Revenue Forecast · ${activeArchetype.shortLabel}`}
+        subtitle="Track subscriber, watch-hour, and Shorts eligibility alongside projected revenue."
         icon={TrendingUp}
         metrics={[
           { label: "Safety Index", value: "91.4 / 100" },

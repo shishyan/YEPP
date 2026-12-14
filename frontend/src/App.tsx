@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
-  ArrowRight,
   ChevronDown,
   ChevronRight,
   Download,
@@ -43,15 +42,15 @@ const SIDEBAR_ICON_SHADE =
 
 const SIDEBAR_ICON_COLORS: Record<StudioTab, string> = {
   welcome: "text-amber-300",
+  auditor: "text-cyan-200",
+  ytlens: "text-orange-300",
   dashboard: "text-sky-200",
   video: "text-rose-300",
   autopilot: "text-violet-200",
-  coach: "text-yellow-300",
-  auditor: "text-cyan-200",
-  ytlens: "text-orange-300",
+  prompts: "text-pink-200",
   research: "text-sky-300",
-  products: "text-lime-300",
-  prompts: "text-amber-200",
+  coach: "text-yellow-300",
+  products: "text-amber-200",
 };
 
 export function App() {
@@ -212,7 +211,6 @@ export function App() {
   const activeNav = NAV_ITEMS[activeNavIdx] ?? NAV_ITEMS[0];
   const currentSectionId = activeSections[activeTab] ?? activeNav.sections[0]?.id ?? "";
   const prevSeqNav = activeNavIdx > 0 ? NAV_ITEMS[activeNavIdx - 1] : null;
-  const nextSeqNav = activeNavIdx < NAV_ITEMS.length - 1 ? NAV_ITEMS[activeNavIdx + 1] : null;
   const backAvailable = navHistory.length > 0 || prevSeqNav !== null;
 
   const handleGoBack = () => {
@@ -257,14 +255,14 @@ export function App() {
     <div className="relative flex min-h-screen bg-[#fafafa] text-slate-900">
       <PageBusinessBackdrop activeTab={activeTab} />
 
-      {/* Executive Teal -> Green -> Violet Gradient Desktop Left Strip Sidebar with Bare Shaded Colored Icons */}
+      {/* Pure Teal -> Green Gradient Desktop Left Strip Sidebar with Bare Shaded Colored Icons */}
       <aside
-        className={`relative z-30 hidden shrink-0 flex-col border-r border-indigo-950/25 bg-[#6d28d9] text-white shadow-xl transition-all duration-200 md:flex ${
+        className={`relative z-30 hidden shrink-0 flex-col border-r border-teal-950/30 bg-[#065f46] text-white shadow-xl transition-all duration-200 md:flex ${
           stripExpanded ? "w-64" : "w-[84px]"
         }`}
       >
-        <div className="sticky top-0 flex h-screen flex-col justify-between bg-[linear-gradient(180deg,#0d9488_0%,#15803d_46%,#6d28d9_100%)] py-3">
-          <div className="space-y-3 px-2.5">
+        <div className="sticky top-0 flex h-screen flex-col justify-between bg-[linear-gradient(180deg,#0d9488_0%,#0f766e_40%,#15803d_76%,#065f46_100%)] py-3">
+          <div className="space-y-2.5 px-2.5">
             {/* Strip Brand & Expand Toggle */}
             <div
               className={`flex items-center ${
@@ -275,20 +273,15 @@ export function App() {
                 type="button"
                 onClick={() => handleNavigate("welcome", "overview")}
                 className="flex items-center gap-2.5 text-left"
-                title="YEPP! Creator OS Home"
+                title="YEPP! Home"
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center text-amber-300">
                   <Sparkles className={`h-6 w-6 ${SIDEBAR_ICON_SHADE}`} />
                 </div>
                 {stripExpanded && (
                   <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-sm font-extrabold tracking-tight text-white">YEPP!</span>
-                      <span className="rounded border border-white/25 bg-white/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-teal-50">
-                        v4.3
-                      </span>
-                    </div>
-                    <p className="text-[10px] font-medium text-teal-100/80">Creator OS</p>
+                    <span className="text-sm font-extrabold tracking-tight text-white">YEPP!</span>
+                    <p className="text-[10px] font-medium text-teal-100/80">YouTube Toolkit</p>
                   </div>
                 )}
               </button>
@@ -308,20 +301,26 @@ export function App() {
               </button>
             </div>
 
-            {/* 10 Workspace Strip Items with Hover Deep-Section Flyout */}
-            <nav aria-label="Left workspace strip" className="space-y-1">
-              {NAV_ITEMS.map((item) => {
+            {/* 10 Grouped Workspace Strip Items (Start | Check | Create | Grow) */}
+            <nav aria-label="Left workspace strip" className="space-y-0.5">
+              {NAV_ITEMS.map((item, idx) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
+                const startsGroup = idx > 0 && NAV_ITEMS[idx - 1].category !== item.category;
                 return (
-                  <div key={item.id} className="group/nav relative">
+                  <div
+                    key={item.id}
+                    className={`group/nav relative ${
+                      startsGroup ? "mt-1.5 border-t border-white/15 pt-1.5" : ""
+                    }`}
+                  >
                     <button
                       type="button"
                       onClick={() => handleNavigate(item.id)}
                       className={`flex w-full items-center rounded-xl transition ${
                         stripExpanded
-                          ? "gap-3 px-3 py-2 text-left"
-                          : "flex-col justify-center gap-1 px-1 py-2 text-center"
+                          ? "gap-3 px-3 py-1.5 text-left"
+                          : "flex-col justify-center gap-1 px-1 py-1.5 text-center"
                       } ${
                         active
                           ? "border-l-[3px] border-amber-300 bg-white/[0.12] text-white"
@@ -345,10 +344,10 @@ export function App() {
                       )}
                     </button>
 
-                    {/* Compact Strip Hover Flyout for 1-Click Direct Jump to Any Sub-Section */}
+                    {/* Compact Strip Hover Flyout for Direct Jump to Any Sub-Section */}
                     {!stripExpanded && (
                       <div className="pointer-events-none invisible absolute left-full top-0 z-50 pl-2 opacity-0 transition-all duration-150 group-hover/nav:pointer-events-auto group-hover/nav:visible group-hover/nav:opacity-100">
-                        <div className="w-60 rounded-2xl border border-white/25 bg-[linear-gradient(180deg,#0d9488_0%,#15803d_48%,#6d28d9_100%)] p-3 text-left text-white shadow-2xl backdrop-blur-xl">
+                        <div className="w-60 rounded-2xl border border-white/25 bg-[linear-gradient(180deg,#0d9488_0%,#0f766e_40%,#15803d_76%,#065f46_100%)] p-3 text-left text-white shadow-2xl backdrop-blur-xl">
                           <button
                             type="button"
                             onClick={() => handleNavigate(item.id)}
@@ -406,7 +405,7 @@ export function App() {
                 />
                 {stripExpanded ? (
                   <span className="text-[10px] font-semibold text-white/95">
-                    {statusPillLabel} ENGINE READY
+                    {statusPillLabel} READY
                   </span>
                 ) : (
                   <span className="text-[9px] font-semibold text-white/90">{statusPillLabel}</span>
@@ -416,7 +415,7 @@ export function App() {
                 type="button"
                 onClick={() => setOfflineModalOpen(true)}
                 className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-white/35 bg-transparent px-2 py-1.5 text-[10px] font-semibold text-white/95 transition hover:border-amber-300/80 hover:bg-white/10 hover:text-white"
-                title="Download Portable Offline App"
+                title="Download Offline Copy"
               >
                 <Download className={`h-4 w-4 shrink-0 text-cyan-200 ${SIDEBAR_ICON_SHADE}`} />
                 {stripExpanded && <span>Offline App</span>}
@@ -433,10 +432,10 @@ export function App() {
             className="fixed inset-0 bg-slate-900/55 backdrop-blur-sm"
             onClick={() => setMobileDrawerOpen(false)}
           />
-          <aside className="relative z-10 flex h-full w-72 flex-col justify-between overflow-y-auto bg-[linear-gradient(180deg,#0d9488_0%,#15803d_48%,#6d28d9_100%)] p-4 text-white backdrop-blur-xl">
+          <aside className="relative z-10 flex h-full w-72 flex-col justify-between overflow-y-auto bg-[linear-gradient(180deg,#0d9488_0%,#0f766e_40%,#15803d_76%,#065f46_100%)] p-4 text-white backdrop-blur-xl">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-base font-extrabold text-white">YEPP! v4.3 Menu</span>
+                <span className="text-base font-extrabold text-white">YEPP! Menu</span>
                 <button
                   type="button"
                   onClick={() => setMobileDrawerOpen(false)}
@@ -492,7 +491,7 @@ export function App() {
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/35 bg-transparent px-3 py-2 text-xs font-bold text-white/95 hover:border-amber-300/80 hover:bg-white/10 hover:text-white"
             >
               <Download className={`h-4 w-4 text-cyan-200 ${SIDEBAR_ICON_SHADE}`} />
-              Download Offline Studio
+              Download Offline Copy
             </button>
           </aside>
         </div>
@@ -500,17 +499,17 @@ export function App() {
 
       {/* Main Milky Translucent Layer Over #fafafa Canvas */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col bg-transparent">
-        {/* Milky Translucent Top Bar with Brand + 4 Executive Mega-Menus */}
+        {/* Strong-Shadow Single Sticky Top Bar */}
         <header
           ref={headerRef}
-          className="sticky top-0 z-40 border-b-2 border-white bg-white/[0.84] shadow-[0_4px_16px_-2px_rgba(15,23,42,0.08),0_1px_0_rgba(15,23,42,0.05)] backdrop-blur-xl"
+          className="sticky top-0 z-40 border-b border-slate-200/95 bg-white/[0.96] shadow-[0_8px_26px_-4px_rgba(15,23,42,0.18),0_3px_8px_-1px_rgba(15,23,42,0.11)] backdrop-blur-xl"
         >
-          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setMobileDrawerOpen(true)}
-                className="inline-flex items-center justify-center rounded-xl border border-slate-300/80 bg-white/[0.20] p-2 text-teal-800 md:hidden"
+                className="inline-flex items-center justify-center rounded-xl border border-slate-300/80 bg-white p-2 text-teal-800 md:hidden"
                 aria-label="Open mobile navigation"
               >
                 <Menu className="h-5 w-5" />
@@ -519,85 +518,62 @@ export function App() {
               <button
                 type="button"
                 onClick={() => handleNavigate("welcome", "overview")}
-                className="flex items-center gap-2.5 text-left"
+                className="flex items-center gap-2 text-left"
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-teal-600/35 bg-teal-500/[0.08] text-teal-800">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-teal-600/30 bg-teal-50 text-teal-800">
                   <Sparkles className="h-4 w-4" />
                 </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
-                      YEPP!
-                    </span>
-                    <span className="rounded border border-slate-300/80 bg-white/[0.18] px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">
-                      CREATOR OS
-                    </span>
-                  </div>
-                  <p className="hidden text-[10px] font-medium text-slate-500 xl:block">
-                    Universal YouTube &amp; 2027 YPP Studio
-                  </p>
-                </div>
+                <span className="text-base font-extrabold tracking-tight text-slate-900">
+                  YEPP!
+                </span>
               </button>
             </div>
 
-            {/* 4 Executive Top Bar Mega-Menus */}
-            <nav aria-label="Top navigation menu" className="hidden items-center gap-1 lg:flex">
-              {TOP_MEGA_GROUPS.map((group) => {
-                const isGroupActive = group.items.includes(activeTab);
-                const isOpen = openDropdown === group.key;
+            {/* Center: Goal Dropdowns on Start Screen OR Inline Drill-Down Breadcrumbs + Step Pills Inside Any Tool */}
+            {activeTab === "welcome" ? (
+              <nav aria-label="Top navigation menu" className="hidden items-center gap-1 lg:flex">
+                {TOP_MEGA_GROUPS.map((group) => {
+                  const isGroupActive = group.items.includes(activeTab);
+                  const isOpen = openDropdown === group.key;
 
-                return (
-                  <div
-                    key={group.key}
-                    className="relative"
-                    onMouseEnter={() => setOpenDropdown(group.key)}
-                    onMouseLeave={() => setOpenDropdown(null)}
-                  >
-                    <button
-                      type="button"
-                      data-testid={`mega-trigger-${group.key}`}
-                      onClick={() => setOpenDropdown(group.key)}
-                      className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                        isGroupActive || isOpen
-                          ? "border-teal-600/45 bg-teal-500/[0.08] text-teal-900"
-                          : "border-transparent text-slate-700 hover:border-slate-300/70 hover:bg-white/[0.18] hover:text-slate-950"
-                      }`}
+                  return (
+                    <div
+                      key={group.key}
+                      className="relative"
+                      onMouseEnter={() => setOpenDropdown(group.key)}
+                      onMouseLeave={() => setOpenDropdown(null)}
                     >
-                      {group.label}
-                      <ChevronDown
-                        className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
-                      />
-                    </button>
+                      <button
+                        type="button"
+                        data-testid={`mega-trigger-${group.key}`}
+                        onClick={() => setOpenDropdown(group.key)}
+                        className={`inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                          isGroupActive || isOpen
+                            ? "border-teal-600/45 bg-teal-50 text-teal-900"
+                            : "border-transparent text-slate-700 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-950"
+                        }`}
+                      >
+                        {group.label}
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                        />
+                      </button>
 
-                    {isOpen && (
-                      <div className="absolute left-0 top-full z-50 w-[520px] pt-2">
-                        <div className="grid grid-cols-1 gap-2.5 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl shadow-slate-900/15 backdrop-blur-xl sm:grid-cols-2">
-                          {group.items.map((itemId) => {
-                            const item = NAV_ITEMS.find((n) => n.id === itemId);
-                            if (!item) return null;
-                            const Icon = item.icon;
-                            const selected = activeTab === item.id;
-                            return (
-                              <div
-                                key={item.id}
-                                className={`rounded-xl border p-2.5 transition ${
-                                  selected
-                                    ? "border-teal-300 bg-teal-50/60"
-                                    : "border-slate-200/80 bg-slate-50/70 hover:border-indigo-300 hover:bg-indigo-50/30"
-                                }`}
-                              >
+                      {isOpen && (
+                        <div className="absolute left-0 top-full z-50 w-[480px] pt-2">
+                          <div className="grid grid-cols-1 gap-2 rounded-2xl border-2 border-white bg-white/95 p-3 shadow-2xl shadow-slate-900/15 backdrop-blur-xl sm:grid-cols-2">
+                            {group.items.map((itemId) => {
+                              const item = NAV_ITEMS.find((n) => n.id === itemId);
+                              if (!item) return null;
+                              const Icon = item.icon;
+                              return (
                                 <button
+                                  key={item.id}
                                   type="button"
                                   onClick={() => handleNavigate(item.id)}
-                                  className="flex w-full items-center gap-2.5 text-left"
+                                  className="flex items-start gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 text-left transition hover:border-teal-400 hover:bg-teal-50/50"
                                 >
-                                  <div
-                                    className={`rounded-lg p-1.5 ${
-                                      selected
-                                        ? "bg-teal-600 text-white"
-                                        : "bg-white text-indigo-700 shadow-sm"
-                                    }`}
-                                  >
+                                  <div className="rounded-lg bg-white p-1.5 text-teal-700 shadow-sm">
                                     <Icon className="h-4 w-4" />
                                   </div>
                                   <div className="min-w-0 flex-1">
@@ -609,44 +585,71 @@ export function App() {
                                     </p>
                                   </div>
                                 </button>
-                                <div className="mt-2 flex flex-wrap gap-1 border-t border-slate-200/80 pt-2">
-                                  {item.sections.map((sec) => {
-                                    const isSec = selected && currentSectionId === sec.id;
-                                    return (
-                                      <button
-                                        key={sec.id}
-                                        type="button"
-                                        data-testid={`mega-jump-${item.id}-${sec.id}`}
-                                        onClick={() => handleNavigate(item.id, sec.id)}
-                                        className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition ${
-                                          isSec
-                                            ? "bg-indigo-600 text-white"
-                                            : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-teal-50 hover:text-teal-800"
-                                        }`}
-                                      >
-                                        {sec.label}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            );
-                          })}
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </nav>
+                      )}
+                    </div>
+                  );
+                })}
+              </nav>
+            ) : (
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate("welcome", "overview")}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-teal-500 hover:bg-teal-50 hover:text-teal-900"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Start
+                </button>
+                {backAvailable && navHistory.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleGoBack}
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:text-slate-900"
+                    title="Previous tool"
+                  >
+                    Back
+                  </button>
+                )}
+                <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                <span className="text-xs font-extrabold text-slate-900">{activeNav.label}</span>
+                {activeNav.sections.length > 1 && (
+                  <>
+                    <ChevronRight className="hidden h-3.5 w-3.5 text-slate-400 sm:inline" />
+                    <div className="flex flex-wrap items-center gap-1">
+                      {activeNav.sections.map((sec) => {
+                        const isActiveSec = currentSectionId === sec.id;
+                        return (
+                          <button
+                            key={sec.id}
+                            type="button"
+                            onClick={() => handleNavigate(activeTab, sec.id)}
+                            className={`rounded-full border px-2.5 py-1 text-[11px] transition ${
+                              isActiveSec
+                                ? "border-teal-600/60 bg-teal-50 font-semibold text-teal-900"
+                                : "border-transparent font-medium text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900"
+                            }`}
+                          >
+                            {sec.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
 
-            {/* Right: Channel Archetype Selector + Subtle Offline & Studio Controls */}
+            {/* Right: Channel Archetype Selector + Offline Copy */}
             <div className="flex items-center gap-2">
               <select
                 value={archetype}
                 onChange={(e) => handleChangeArchetype(e.target.value as CreatorArchetype)}
                 aria-label="Channel Archetype"
-                className="hidden rounded-lg border border-slate-300/75 bg-white/[0.20] px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-teal-600 focus:outline-none md:block"
+                className="hidden rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-teal-600 focus:outline-none md:block"
               >
                 {CREATOR_ARCHETYPES.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -659,87 +662,14 @@ export function App() {
                 type="button"
                 onClick={() => setOfflineModalOpen(true)}
                 className="studio-btn-dashed inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
-                title="Download YEPP! for 100% offline use or install PWA"
+                title="Download Offline Copy"
               >
                 <Download className="h-3.5 w-3.5 text-slate-600" />
                 <span className="hidden sm:inline">Offline App</span>
               </button>
-              {activeTab !== "video" && (
-                <button
-                  type="button"
-                  onClick={() => handleNavigate("video", "brief")}
-                  className="hidden items-center justify-center rounded-lg border border-teal-600/45 bg-teal-500/[0.07] px-3 py-1.5 text-xs font-semibold text-teal-900 transition hover:bg-teal-500/[0.14] sm:inline-flex"
-                >
-                  Create Video
-                </button>
-              )}
             </div>
           </div>
         </header>
-
-        {/* Milky Translucent Context Sub-Bar: Direct 1-Click Sub-Section Pills + Back / Next */}
-        <div className="border-b border-white bg-slate-50/[0.78] shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)] backdrop-blur-md">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={!backAvailable}
-                onClick={handleGoBack}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg border-2 border-white bg-white/[0.88] px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-[0_2px_5px_rgba(15,23,42,0.07),0_0_0_1px_rgba(15,23,42,0.05)] transition hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
-                title="Go back (Alt+Left)"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Back
-              </button>
-              <span className="hidden text-xs font-extrabold text-slate-800 sm:inline">
-                {activeNav.label}
-              </span>
-              <ChevronRight className="hidden h-3.5 w-3.5 text-slate-400 sm:inline" />
-            </div>
-
-            {/* Active Workspace Sub-Sections in 1 Click (Border-Only Active State) */}
-            <div className="flex flex-1 flex-wrap items-center gap-1.5">
-              {activeNav.sections.map((sec) => {
-                const isActiveSec = currentSectionId === sec.id;
-                return (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    onClick={() => handleNavigate(activeTab, sec.id)}
-                    className={`rounded-full border px-3 py-1 text-[11px] transition ${
-                      isActiveSec
-                        ? "border-teal-600/60 bg-teal-500/[0.10] font-semibold text-teal-900"
-                        : "border-transparent font-medium text-slate-600 hover:border-slate-300/70 hover:bg-white/[0.16] hover:text-slate-900"
-                    }`}
-                  >
-                    {sec.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {nextSeqNav ? (
-              <button
-                type="button"
-                onClick={() => handleNavigate(nextSeqNav.id)}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-400/75 bg-transparent px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-teal-600/65 hover:text-teal-900"
-              >
-                <span className="hidden sm:inline">Next: {nextSeqNav.label}</span>
-                <span className="sm:hidden">Next</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => handleNavigate("welcome", "overview")}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-400/75 bg-transparent px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-teal-600/65 hover:text-teal-900"
-              >
-                Home
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
           {activeTab === "welcome" && (
@@ -822,29 +752,6 @@ export function App() {
             />
           )}
 
-          {/* Milky Translucent Bottom Page-to-Page Navigation Footer */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-white bg-gradient-to-b from-white/[0.90] to-slate-50/[0.76] px-4 py-3 shadow-[0_8px_22px_-4px_rgba(15,23,42,0.10),0_2px_6px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.055)] backdrop-blur-md">
-            <button
-              type="button"
-              disabled={!prevSeqNav}
-              onClick={() => prevSeqNav && handleNavigate(prevSeqNav.id)}
-              className="studio-btn-secondary px-3.5 py-1.5 text-xs disabled:opacity-40"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              {prevSeqNav ? `Previous: ${prevSeqNav.label}` : "Start of Studio"}
-            </button>
-            <span className="text-[11px] font-semibold text-slate-600">
-              Page {activeNavIdx + 1} of {NAV_ITEMS.length} · {activeNav.label}
-            </span>
-            <button
-              type="button"
-              onClick={() => handleNavigate(nextSeqNav ? nextSeqNav.id : "welcome")}
-              className="studio-btn-dashed px-4 py-1.5 text-xs"
-            >
-              {nextSeqNav ? `Next: ${nextSeqNav.label}` : "Back to Welcome"}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
         </main>
       </div>
 

@@ -164,9 +164,8 @@ export const ProductSuite: React.FC<ProductSuiteProps> = ({
     <div className="space-y-6">
       <PageHeroCard
         accent="amber_teal"
-        badge="5+ MONETIZATION RAILS"
-        title="Creator Monetization, Shopping & Digital Products"
-        subtitle="Build instant eBooks, planners, CSV trackers & landing pages, analyze store funnels, and stack YouTube Shopping Affiliates + Vertical Live Jewels + Memberships."
+        title="Revenue & Digital Products"
+        subtitle="Create downloadable guides and estimate store or affiliate conversions."
         icon={Package}
         metrics={[
           { label: "Vault Assets", value: String(products.length) },

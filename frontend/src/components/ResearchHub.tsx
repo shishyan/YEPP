@@ -599,9 +599,8 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({
     <div className="space-y-5">
       <PageHeroCard
         accent="sky_orange"
-        badge="MARKET INTELLIGENCE"
-        title="Universal Channel, Outlier & Trend Observatory"
-        subtitle="Benchmark winning channels across On-Camera Educators, Podcasts, Tech & Shopping Affiliates, Whiteboard, Documentary & Faceless 2D, spot 5x+ outliers, and validate rising trends."
+        title="Channel, Outlier & Trend Research"
+        subtitle="Compare channels in your niche, find 5x+ outlier videos, and check topic trends."
         icon={Compass}
         metrics={[
           { label: "Benchmarks", value: `${channels.length} Channels` },
