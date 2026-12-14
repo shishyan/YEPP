@@ -56,15 +56,15 @@ export const TriColorKpiStrip: React.FC<{
         return (
           <div
             key={item.label}
-            className={`relative overflow-hidden rounded-xl border ${pal.border} bg-white/[0.18] p-3.5 transition-colors hover:bg-white/[0.24]`}
+            className={`relative overflow-hidden rounded-xl border ${pal.border} bg-white/[0.34] p-3.5 shadow-[0_6px_22px_rgb(15,23,42,0.06),inset_0_1px_0_rgb(255,255,255,0.80)] ring-1 ring-slate-900/[0.07] backdrop-blur-[5px] backdrop-saturate-150 transition-colors hover:bg-white/[0.42]`}
           >
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
               {item.label}
             </p>
             <p className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">
               {item.value}
             </p>
-            <p className="mt-1 truncate text-[11px] font-medium text-slate-600">
+            <p className="mt-1 truncate text-[11px] font-medium text-slate-700">
               {item.sub}
             </p>
             {typeof item.pct === "number" && (

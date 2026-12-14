@@ -31,15 +31,15 @@
 }
 
 .studio-card {
-  @apply rounded-2xl border border-slate-300/65 bg-white/[0.20] shadow-[0_2px_10px_rgb(15,23,42,0.03)] transition-colors hover:border-slate-400/75 hover:bg-white/[0.26];
+  @apply rounded-2xl border border-white/75 bg-white/[0.34] shadow-[0_8px_30px_rgb(15,23,42,0.07),inset_0_1px_0_rgb(255,255,255,0.82)] ring-1 ring-slate-900/[0.08] backdrop-blur-[5px] backdrop-saturate-150 transition-colors hover:border-white/90 hover:bg-white/[0.42];
 }
 
 .studio-subcard {
-  @apply rounded-xl border border-slate-300/55 bg-white/[0.14] transition-colors;
+  @apply rounded-xl border border-white/65 bg-white/[0.24] ring-1 ring-slate-900/[0.06] transition-colors;
 }
 
 .studio-input {
-  @apply w-full rounded-lg border border-slate-300/80 bg-white/[0.32] px-3 py-2 text-sm text-slate-900 placeholder-slate-500 transition focus:border-teal-600 focus:bg-white/[0.55] focus:outline-none focus:ring-2 focus:ring-teal-500/15;
+  @apply w-full rounded-lg border border-white/80 bg-white/[0.52] px-3 py-2 text-sm text-slate-900 placeholder-slate-500 ring-1 ring-slate-900/[0.08] transition focus:border-teal-600 focus:bg-white/[0.72] focus:outline-none focus:ring-2 focus:ring-teal-500/20;
 }
 
 .studio-btn-primary {
@@ -51,11 +51,11 @@
 }
 
 .studio-btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300/80 bg-white/[0.16] px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-teal-600/55 hover:bg-teal-500/[0.08] hover:text-teal-900 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/80 bg-white/[0.30] px-3.5 py-2 text-sm font-medium text-slate-800 ring-1 ring-slate-900/[0.07] transition hover:border-teal-600/55 hover:bg-teal-500/[0.12] hover:text-teal-950 disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 .studio-btn-dashed {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-400/75 bg-white/[0.12] px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-teal-600/65 hover:bg-teal-500/[0.08] hover:text-teal-900 disabled:cursor-not-allowed disabled:opacity-45;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-400/75 bg-white/[0.22] px-3.5 py-2 text-sm font-medium text-slate-800 transition hover:border-teal-600/65 hover:bg-teal-500/[0.12] hover:text-teal-950 disabled:cursor-not-allowed disabled:opacity-45;
 }
 
 .studio-btn-amber {

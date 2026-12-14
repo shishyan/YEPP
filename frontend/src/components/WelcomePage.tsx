@@ -91,15 +91,15 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
       {/* SECTION 1: OVERVIEW & HERO CARD */}
       {section === "overview" && (
         <div className="space-y-6">
-          <section className="relative overflow-hidden rounded-3xl border border-slate-300/65 bg-white/[0.20] shadow-[0_2px_12px_rgb(15,23,42,0.03)]">
+          <section className="relative overflow-hidden rounded-3xl border border-white/75 bg-white/[0.34] shadow-[0_10px_36px_rgb(15,23,42,0.08),inset_0_1px_0_rgb(255,255,255,0.85)] ring-1 ring-slate-900/[0.08] backdrop-blur-[5px] backdrop-saturate-150">
             <div className="relative grid grid-cols-1 items-center gap-8 p-6 sm:p-10 lg:grid-cols-12">
               <div className="space-y-5 lg:col-span-7">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-slate-400/70 bg-white/[0.16] px-3 py-1 text-xs font-bold text-slate-700">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-slate-500/60 bg-white/[0.32] px-3 py-1 text-xs font-bold text-slate-800">
                     <ShieldCheck className="h-3.5 w-3.5 text-teal-700" />
                     UNIVERSAL YOUTUBE &amp; YPP OPERATING SYSTEM
                   </span>
-                  <span className="rounded-full border border-slate-300/70 bg-white/[0.16] px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                  <span className="rounded-full border border-white/75 bg-white/[0.32] px-2.5 py-1 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-900/[0.06]">
                     2025–2027 Policies
                   </span>
                 </div>
@@ -118,14 +118,14 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
 
                 <form
                   onSubmit={handleQuickCreate}
-                  className="flex flex-col gap-2.5 rounded-2xl border border-slate-300/70 bg-white/[0.16] p-2 sm:flex-row sm:items-center"
+                  className="flex flex-col gap-2.5 rounded-2xl border border-white/75 bg-white/[0.28] p-2 ring-1 ring-slate-900/[0.07] sm:flex-row sm:items-center"
                 >
                   <input
                     type="text"
                     value={heroTopic}
                     onChange={(e) => setHeroTopic(e.target.value)}
                     placeholder="Enter a video topic, podcast angle, or 3-min Short hook..."
-                    className="flex-1 rounded-xl border border-slate-300/60 bg-white/[0.32] px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-500 focus:border-teal-600 focus:bg-white/[0.55] focus:outline-none"
+                    className="flex-1 rounded-xl border border-white/80 bg-white/[0.52] px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-500 ring-1 ring-slate-900/[0.06] focus:border-teal-600 focus:bg-white/[0.72] focus:outline-none"
                   />
                   <button type="submit" className="studio-btn-primary shrink-0 px-5 py-2.5">
                     Create Blueprint
@@ -328,7 +328,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
           </section>
 
           {/* Originality & Finite Time Manifesto Banner */}
-          <section className="rounded-2xl border border-dashed border-teal-600/45 bg-white/[0.16] p-5">
+          <section className="rounded-2xl border border-dashed border-teal-600/55 bg-white/[0.32] p-5 shadow-[0_6px_22px_rgb(15,23,42,0.05)] ring-1 ring-slate-900/[0.06] backdrop-blur-[5px] backdrop-saturate-150">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div className="space-y-1">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-800">
@@ -611,7 +611,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
       <SectionNavFooter sections={WELCOME_SECTIONS} activeId={section} onChange={setSection} />
 
       {/* Compact Business Footer */}
-      <footer className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-300/65 bg-white/[0.16] px-6 py-4 text-xs text-slate-600">
+      <footer className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/75 bg-white/[0.32] px-6 py-4 text-xs text-slate-700 shadow-[0_6px_24px_rgb(15,23,42,0.06),inset_0_1px_0_rgb(255,255,255,0.80)] ring-1 ring-slate-900/[0.07] backdrop-blur-[5px] backdrop-saturate-150">
         <div className="flex items-center gap-2.5">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-teal-600/40 bg-teal-500/[0.10] text-teal-700">
             <Sparkles className="h-4 w-4" />

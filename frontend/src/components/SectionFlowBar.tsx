@@ -29,10 +29,10 @@ export const SectionFlowBar: React.FC<SectionFlowBarProps> = ({
   const currentLabel = idx >= 0 ? sections[idx]?.label : sections[0]?.label ?? "";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-slate-300/70 bg-white/[0.14] px-3.5 py-2 text-xs text-slate-600">
-      <span className="font-medium text-slate-600">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-white/80 bg-white/[0.28] px-3.5 py-2 text-xs text-slate-700 ring-1 ring-slate-900/[0.07] backdrop-blur-[4px]">
+      <span className="font-medium text-slate-700">
         {idx >= 0 ? `Step ${idx + 1} of ${sections.length} · ` : ""}
-        <span className="font-semibold text-slate-800">{currentLabel}</span>
+        <span className="font-semibold text-slate-900">{currentLabel}</span>
       </span>
       <div className="flex flex-wrap items-center gap-2">{rightSlot}</div>
     </div>
@@ -56,7 +56,7 @@ export const SectionNavFooter: React.FC<SectionNavFooterProps> = ({
   const next = idx < sections.length - 1 ? sections[idx + 1] : null;
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-300/60 bg-white/[0.14] px-4 py-3">
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/75 bg-white/[0.30] px-4 py-3 shadow-[0_6px_24px_rgb(15,23,42,0.06),inset_0_1px_0_rgb(255,255,255,0.80)] ring-1 ring-slate-900/[0.07] backdrop-blur-[5px] backdrop-saturate-150">
       {prev ? (
         <button
           type="button"
