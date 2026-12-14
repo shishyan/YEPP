@@ -542,16 +542,16 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
       const mult = median > 0 ? item.views / median : 0;
 
       let category: "dead" | "outlier" | "normal" = "normal";
-      let fill = "#0284c7";
+      let fill = "#4f46e5";
       let label = "Normal";
 
       if (item.views < 100) {
         category = "dead";
-        fill = "#e11d48";
+        fill = "#d97706";
         label = item.is_short ? "Dead-Short Drag (<100)" : "Low Reach (<100)";
       } else if (median > 0 && item.views >= median * 2) {
         category = "outlier";
-        fill = "#10b981";
+        fill = "#0d9488";
         label = "Breakout Outlier (>=2x)";
       }
 
@@ -674,7 +674,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
             />
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700">
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300/75 bg-white/[0.16] px-3 py-2 text-xs font-medium text-slate-700">
             <input
               type="checkbox"
               checked={useLiveYtdlp}
@@ -707,7 +707,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                 key={h}
                 type="button"
                 onClick={() => void runAudit(h)}
-                className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-teal-500/50 hover:bg-teal-50/60 hover:text-teal-700"
+                className="rounded-md border border-slate-300/70 bg-white/[0.14] px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-teal-600/55 hover:bg-teal-500/[0.08] hover:text-teal-800"
               >
                 {h}
               </button>
@@ -719,9 +719,9 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                 setDrawerOpen(true);
                 setActiveSection("breakdown");
               }}
-              className="ml-1 inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-amber-400 hover:bg-amber-50/70 hover:text-amber-800"
+              className="studio-btn-dashed ml-1 px-2.5 py-1 text-xs"
             >
-              <FileSpreadsheet className="h-3.5 w-3.5 text-amber-600" />
+              <FileSpreadsheet className="h-3.5 w-3.5 text-slate-600" />
               Custom CSV Audit
             </button>
           </div>
@@ -739,7 +739,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                     setHoveredUploadIdx(null);
                   }
                 }}
-                className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:border-teal-600 focus:outline-none"
+                className="rounded-md border border-slate-300/75 bg-white/[0.24] px-2 py-1 text-xs text-slate-800 focus:border-teal-600 focus:outline-none"
               >
                 {history.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -878,10 +878,10 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
 
               {/* YouTube Manual Reviewer's Lens (2025-2027 Policy Update) */}
               {reviewerLens && (
-                <div className="studio-card border-teal-200 bg-teal-50/60 p-5">
+                <div className="studio-card border-teal-600/35 bg-teal-500/[0.06] p-5">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600 text-white shadow-sm">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-600/40 bg-teal-500/[0.12] text-teal-800">
                         <Eye className="h-4 w-4" />
                       </div>
                       <div>
@@ -893,14 +893,14 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                         </p>
                       </div>
                     </div>
-                    <span className="rounded-full border border-teal-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-teal-700">
+                    <span className="rounded-full border border-dashed border-teal-600/50 bg-white/[0.18] px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
                       Human YPP Pre-Check
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
                     {/* 1. Main Theme & Watch-Hour Concentration */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                    <div className="studio-subcard p-3.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-slate-900">
                           1. Main Theme &amp; Watch-Hour Share
@@ -925,7 +925,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                     </div>
 
                     {/* 2. July 2025 Inauthentic Content vs Reused Content */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                    <div className="studio-subcard p-3.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
                           <Scale className="h-3.5 w-3.5 text-teal-600" />
@@ -976,7 +976,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                     </div>
 
                     {/* 3. Synthetic Media & Paid-Promotion Disclosure */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                    <div className="studio-subcard p-3.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
                           <Tag className="h-3.5 w-3.5 text-amber-600" />
@@ -1170,7 +1170,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                       })}
                     </svg>
 
-                    <div className="mt-2 min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+                    <div className="mt-2 min-h-[44px] studio-subcard px-3 py-2 text-xs">
                       {hoveredDimIdx !== null && radarGeometry.axes[hoveredDimIdx] ? (
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
@@ -1230,19 +1230,19 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-700">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
+                      <span className="h-2.5 w-2.5 rounded-sm bg-[#0d9488]" />
                       &ge; 2x Median Breakout
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-sky-600" />
+                      <span className="h-2.5 w-2.5 rounded-sm bg-[#4f46e5]" />
                       Normal
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-rose-600" />
+                      <span className="h-2.5 w-2.5 rounded-sm bg-[#d97706]" />
                       &lt;100 Low-Reach Drag
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="inline-block w-4 border-t-2 border-dashed border-amber-600" />
+                      <span className="inline-block w-4 border-t-2 border-dashed border-slate-500" />
                       Median Baseline
                     </span>
                   </div>
@@ -1334,7 +1334,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                           width="104"
                           height="16"
                           rx="4"
-                          fill="#f8fafc"
+                          fill="rgba(255,255,255,0.68)"
                           stroke="#d97706"
                           strokeOpacity="0.7"
                         />
@@ -1351,7 +1351,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                       </svg>
                     </div>
 
-                    <div className="mt-2 min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+                    <div className="mt-2 min-h-[44px] studio-subcard px-3 py-2 text-xs">
                       {hoveredUploadIdx !== null && uploadsBarGeometry.bars[hoveredUploadIdx] ? (
                         (() => {
                           const b = uploadsBarGeometry.bars[hoveredUploadIdx];
@@ -1396,7 +1396,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
+                  <div className="studio-subcard p-6 text-center text-xs text-slate-500">
                     No upload items available in this audit report.
                   </div>
                 )}
@@ -1463,13 +1463,13 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                       </div>
 
                       <div className="w-full max-w-[210px] space-y-3">
-                        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                        <div className="studio-subcard p-3">
                           <div className="flex items-center justify-between text-xs">
                             <span className="flex items-center gap-2 font-medium text-slate-800">
-                              <span className="h-2.5 w-2.5 rounded-full bg-sky-600" />
+                              <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" />
                               Long-Form
                             </span>
-                            <span className="font-mono font-bold text-sky-700">
+                            <span className="font-mono font-bold text-indigo-700">
                               {splitDonut.longPct}%
                             </span>
                           </div>
@@ -1478,7 +1478,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                           </p>
                         </div>
 
-                        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                        <div className="studio-subcard p-3">
                           <div className="flex items-center justify-between text-xs">
                             <span className="flex items-center gap-2 font-medium text-slate-800">
                               <span className="h-2.5 w-2.5 rounded-full bg-amber-600" />
@@ -1496,7 +1496,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                     </div>
                   )}
 
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+                  <div className="studio-subcard px-3 py-2 text-[11px] text-slate-600">
                     Healthy 2025&ndash;2027 channels pair long-form watch-hour anchors with transformative &le;180s Shorts discovery clips.
                   </div>
                 </div>
@@ -1511,7 +1511,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                     {report.top_winners.slice(0, 3).map((w, i) => (
                       <div
                         key={w.id}
-                        className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3"
+                        className="studio-subcard flex items-start justify-between gap-3 p-3"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
@@ -1555,11 +1555,11 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                   onClick={() => setDrawerOpen((o) => !o)}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                     drawerOpen
-                      ? "border-amber-300 bg-amber-50/80 text-amber-800"
-                      : "border-slate-300 bg-slate-50 text-slate-700 hover:border-amber-400 hover:bg-amber-50/70 hover:text-amber-800"
+                      ? "border-teal-600/55 bg-teal-500/[0.08] text-teal-900"
+                      : "border-dashed border-slate-400/75 bg-white/[0.12] text-slate-700 hover:border-teal-600/60 hover:bg-teal-500/[0.08] hover:text-teal-900"
                   }`}
                 >
-                  <FileSpreadsheet className="h-3.5 w-3.5 text-amber-600" />
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-slate-600" />
                   Custom CSV / Title List Audit Drawer
                   {drawerOpen ? (
                     <ChevronUp className="h-3.5 w-3.5" />
@@ -1581,7 +1581,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                   <button
                     type="button"
                     onClick={handleExportMarkdown}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-teal-500/50 hover:bg-teal-50/60 hover:text-teal-700"
+                    className="studio-btn-secondary px-2.5 py-1 text-xs"
                   >
                     <FileText className="h-3.5 w-3.5 text-teal-600" />
                     Export .md
@@ -1589,9 +1589,9 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                   <button
                     type="button"
                     onClick={handleExportJson}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-amber-400 hover:bg-amber-50/70 hover:text-amber-700"
+                    className="studio-btn-secondary px-2.5 py-1 text-xs"
                   >
-                    <FileJson className="h-3.5 w-3.5 text-amber-600" />
+                    <FileJson className="h-3.5 w-3.5 text-indigo-600" />
                     Export .json
                   </button>
                 </div>
@@ -1600,11 +1600,11 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
 
             {/* Collapsible Custom CSV / Title List Audit Drawer */}
             {(drawerOpen || !report) && (
-              <div className="mt-4 space-y-3 rounded-xl border border-amber-300/80 bg-amber-50/70 p-4">
+              <div className="mt-4 space-y-3 rounded-xl border border-dashed border-slate-400/70 bg-white/[0.16] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-800">
-                      <FileSpreadsheet className="h-4 w-4" />
+                    <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-800">
+                      <FileSpreadsheet className="h-4 w-4 text-teal-700" />
                       Custom Catalog Audit (Title | Views | DurationSec)
                     </h3>
                     <p className="mt-0.5 text-xs text-slate-600">
@@ -1617,7 +1617,7 @@ export const YeppAuditor: React.FC<YeppAuditorProps> = ({
                       setCustomCsvText(RISKY_SAMPLE_CSV);
                       setCustomError(null);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100/70"
+                    className="studio-btn-dashed px-3 py-1.5 text-xs"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
                     Load Risky Sample

@@ -91,45 +91,41 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
       {/* SECTION 1: OVERVIEW & HERO CARD */}
       {section === "overview" && (
         <div className="space-y-6">
-          <section className="relative overflow-hidden rounded-3xl border border-white/90 bg-white/[0.68] shadow-md ring-1 ring-slate-900/[0.06] backdrop-blur-md">
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#0d9488] via-emerald-500 to-amber-400" />
-            <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-teal-100/60 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-amber-100/50 blur-3xl" />
-
+          <section className="relative overflow-hidden rounded-3xl border border-slate-300/65 bg-white/[0.20] shadow-[0_2px_12px_rgb(15,23,42,0.03)]">
             <div className="relative grid grid-cols-1 items-center gap-8 p-6 sm:p-10 lg:grid-cols-12">
               <div className="space-y-5 lg:col-span-7">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800 ring-1 ring-teal-200">
-                    <ShieldCheck className="h-3.5 w-3.5 text-teal-600" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-slate-400/70 bg-white/[0.16] px-3 py-1 text-xs font-bold text-slate-700">
+                    <ShieldCheck className="h-3.5 w-3.5 text-teal-700" />
                     UNIVERSAL YOUTUBE &amp; YPP OPERATING SYSTEM
                   </span>
-                  <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200">
-                    Updated for 2025–2027 Policies
+                  <span className="rounded-full border border-slate-300/70 bg-white/[0.16] px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                    2025–2027 Policies
                   </span>
                 </div>
 
                 <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
                   Built for Every YouTube Creator to{" "}
-                  <span className="bg-gradient-to-r from-[#0d9488] to-emerald-600 bg-clip-text text-transparent">
+                  <span className="text-teal-700">
                     Pass YPP &amp; Scale Revenue
                   </span>
                 </h1>
 
-                <p className="max-w-2xl text-base leading-relaxed text-slate-600">
+                <p className="max-w-2xl text-base leading-relaxed text-slate-700">
                   Whether you run an on-camera channel, video podcast, gaming stream, music/devotional label, shopping review brand, or faceless studio—YEPP! unifies production,{" "}
                   <strong>Inauthentic vs. Reused Content</strong> audits, 3-minute Shorts, 27-language auto-dubbing checks, and multi-rail monetization.
                 </p>
 
                 <form
                   onSubmit={handleQuickCreate}
-                  className="flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/90 p-2 sm:flex-row sm:items-center"
+                  className="flex flex-col gap-2.5 rounded-2xl border border-slate-300/70 bg-white/[0.16] p-2 sm:flex-row sm:items-center"
                 >
                   <input
                     type="text"
                     value={heroTopic}
                     onChange={(e) => setHeroTopic(e.target.value)}
                     placeholder="Enter a video topic, podcast angle, or 3-min Short hook..."
-                    className="flex-1 rounded-xl border border-transparent bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-teal-500 focus:outline-none"
+                    className="flex-1 rounded-xl border border-slate-300/60 bg-white/[0.32] px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-500 focus:border-teal-600 focus:bg-white/[0.55] focus:outline-none"
                   />
                   <button type="submit" className="studio-btn-primary shrink-0 px-5 py-2.5">
                     Create Blueprint
@@ -137,13 +133,13 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
                   </button>
                 </form>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => onNavigateTab("ytlens")}
                     className="studio-btn-secondary"
                   >
-                    <Tv className="h-4 w-4 text-teal-600" />
+                    <Tv className="h-4 w-4 text-teal-700" />
                     2026 Policy &amp; Critique Lab
                   </button>
                   <button
@@ -151,16 +147,16 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
                     onClick={() => onNavigateTab("auditor")}
                     className="studio-btn-secondary"
                   >
-                    <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                    <ShieldCheck className="h-4 w-4 text-indigo-700" />
                     Audit Any @Channel
                   </button>
                   {!isStandaloneFileMode() && (
                     <a
                       href="./downloads/YEPP-Offline-Standalone.html"
                       download="YEPP-Offline-Standalone.html"
-                      className="studio-btn-secondary border-teal-300 bg-teal-50/80 text-teal-800 hover:bg-teal-100/80"
+                      className="studio-btn-dashed"
                     >
-                      <Download className="h-4 w-4 text-teal-600" />
+                      <Download className="h-4 w-4 text-slate-600" />
                       Direct Download Offline (.html)
                     </a>
                   )}
@@ -168,16 +164,16 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
                     <button
                       type="button"
                       onClick={onOpenOfflineModal}
-                      className="studio-btn-secondary"
+                      className="studio-btn-dashed"
                     >
-                      <Download className="h-4 w-4 text-amber-600" />
+                      <Download className="h-4 w-4 text-slate-600" />
                       Offline Bundle (.zip / PWA)
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => setSection("channels")}
-                    className="text-xs font-bold text-teal-700 hover:underline"
+                    className="text-xs font-bold text-teal-800 hover:underline"
                   >
                     Switch Channel Type ({activeArchetype.shortLabel}) →
                   </button>
@@ -186,15 +182,15 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
 
               {/* Interactive Live Telemetry Card */}
               <div className="lg:col-span-5">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 shadow-inner">
-                  <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                <div className="rounded-2xl border border-slate-300/65 bg-white/[0.16] p-4">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-300/60 pb-3">
                     <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
                       <span className="text-xs font-bold text-slate-800">
                         {activeArchetype.shortLabel} Telemetry
                       </span>
                     </div>
-                    <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-[11px]">
+                    <div className="inline-flex rounded-lg border border-slate-300/70 bg-white/[0.18] p-0.5 text-[11px]">
                       {(
                         [
                           { id: "shield", label: "YPP Shield" },
@@ -206,10 +202,10 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
                           key={tab.id}
                           type="button"
                           onClick={() => setShowcase(tab.id)}
-                          className={`rounded-md px-2.5 py-1 font-semibold transition ${
+                          className={`rounded-md border px-2.5 py-1 font-semibold transition ${
                             showcase === tab.id
-                              ? "bg-teal-600 text-white"
-                              : "text-slate-600 hover:text-slate-900"
+                              ? "border-teal-600/55 bg-teal-500/[0.12] text-teal-900"
+                              : "border-transparent text-slate-600 hover:text-slate-900"
                           }`}
                         >
                           {tab.label}
@@ -332,17 +328,17 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
           </section>
 
           {/* Originality & Finite Time Manifesto Banner */}
-          <section className="rounded-2xl border border-teal-200/90 bg-gradient-to-r from-teal-50/85 via-white/85 to-amber-50/85 p-5 shadow-sm backdrop-blur-md">
+          <section className="rounded-2xl border border-dashed border-teal-600/45 bg-white/[0.16] p-5">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div className="space-y-1">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-700">
-                  <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-800">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-600" />
                   The First Law of YouTube &amp; 2027 YPP Survival
                 </span>
                 <h2 className="text-base font-extrabold text-slate-900">
                   Be Unmistakably Yourself &mdash; Never Spend Your Priceless Time Living Another Creator&apos;s Dream
                 </h2>
-                <p className="max-w-3xl text-xs leading-relaxed text-slate-600">
+                <p className="max-w-3xl text-xs leading-relaxed text-slate-700">
                   YouTube exists for authentic self-expression. Copying another channel&apos;s script or format doesn&apos;t just waste finite hours you could spend crafting your own version &mdash; it is also the #1 trigger for July 2025 <strong>Inauthentic Content</strong> demonetization. Run YEPP! completely offline anywhere via Portable HTML or PWA.
                 </p>
               </div>
@@ -350,7 +346,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
                 <button
                   type="button"
                   onClick={onOpenOfflineModal}
-                  className="studio-btn-primary shrink-0 px-4 py-2 text-xs"
+                  className="studio-btn-dashed shrink-0 px-4 py-2 text-xs"
                 >
                   <Download className="h-4 w-4" />
                   Get Offline Copy
@@ -427,21 +423,21 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
                   onClick={() => onChangeArchetype(item.id)}
                   className={`flex flex-col justify-between rounded-2xl border p-4 text-left transition ${
                     selected
-                      ? "border-teal-500 bg-teal-50/70 shadow-sm ring-1 ring-teal-500/30"
-                      : "border-slate-200 bg-slate-50/60 hover:border-teal-300 hover:bg-white"
+                      ? "border-teal-600/65 bg-teal-500/[0.10]"
+                      : "border-slate-300/60 bg-white/[0.14] hover:border-teal-600/45 hover:bg-white/[0.22]"
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-bold text-slate-900">{item.label}</span>
-                      {selected && <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-600" />}
+                      {selected && <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-700" />}
                     </div>
                     <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{item.description}</p>
                   </div>
-                  <div className="mt-3 space-y-2 border-t border-slate-200/80 pt-3">
+                  <div className="mt-3 space-y-2 border-t border-slate-300/55 pt-3">
                     <div className="flex flex-wrap gap-1">
                       {item.monetizationRails.slice(0, 3).map((r) => (
-                        <span key={r} className="rounded bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200">
+                        <span key={r} className="rounded border border-slate-300/65 bg-white/[0.16] px-2 py-0.5 text-[10px] font-semibold text-slate-700">
                           {r}
                         </span>
                       ))}
@@ -471,7 +467,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
             <button
               type="button"
               onClick={() => onNavigateTab("ytlens")}
-              className="studio-btn-primary px-3.5 py-1.5 text-xs"
+              className="studio-btn-secondary px-3.5 py-1.5 text-xs"
             >
               Test Your Video Against These Policies →
             </button>
@@ -510,8 +506,8 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
                 body: "Native A/B testing optimizes for Watch-Time Share (not empty clickbait). Unlocks Shopping Affiliates, Vertical Live Jewels, Hype, and Paid Promo flags.",
               },
             ].map((pol) => (
-              <div key={pol.title} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-                <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[10px] font-bold text-teal-800 ring-1 ring-teal-200">
+              <div key={pol.title} className="studio-subcard p-4">
+                <span className="rounded-full border border-dashed border-teal-600/45 bg-white/[0.16] px-2.5 py-0.5 text-[10px] font-bold text-teal-800">
                   {pol.badge}
                 </span>
                 <h3 className="mt-2.5 text-sm font-bold text-slate-900">{pol.title}</h3>
@@ -546,10 +542,10 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <div className="rounded-xl bg-teal-50 p-2.5 text-teal-700 ring-1 ring-teal-200/70">
+                      <div className="rounded-xl border border-teal-600/35 bg-teal-500/[0.08] p-2.5 text-teal-700">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
+                      <span className="rounded-full border border-slate-300/65 bg-white/[0.16] px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
                         {mod.tag}
                       </span>
                     </div>
@@ -585,7 +581,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[600px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <tr className="border-b border-slate-300/70 bg-white/[0.16] text-slate-600">
                     <th className="px-4 py-2.5 font-bold">Capability</th>
                     <th className="px-4 py-2.5 font-extrabold text-teal-800">YEPP! Universal OS</th>
                     <th className="px-4 py-2.5 font-semibold">Digital Maker AI</th>
@@ -615,9 +611,9 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
       <SectionNavFooter sections={WELCOME_SECTIONS} activeId={section} onChange={setSection} />
 
       {/* Compact Business Footer */}
-      <footer className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/80 bg-white/[0.68] px-6 py-4 text-xs text-slate-600 shadow-sm backdrop-blur-md">
+      <footer className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-300/65 bg-white/[0.16] px-6 py-4 text-xs text-slate-600">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#0d9488] to-emerald-600 text-white">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-teal-600/40 bg-teal-500/[0.10] text-teal-700">
             <Sparkles className="h-4 w-4" />
           </div>
           <span className="font-bold text-slate-800">YEPP! — Universal YouTube Creator &amp; YPP OS</span>

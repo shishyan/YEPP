@@ -30,7 +30,6 @@ import {
   NAV_ITEMS,
   parseHashRoute,
   TOP_MEGA_GROUPS,
-  type NavItemDef,
 } from "./navigationConfig";
 import {
   CREATOR_ARCHETYPES,
@@ -38,22 +37,6 @@ import {
   type HealthResponse,
   type StudioTab,
 } from "./types";
-
-const STRIP_ACCENT_ACTIVE: Record<NavItemDef["accentColor"], string> = {
-  teal: "bg-gradient-to-r from-[#0d9488] to-emerald-600 text-white shadow-md shadow-teal-950/30",
-  indigo: "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-950/30",
-  amber: "bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-md shadow-amber-950/25",
-  sky: "bg-gradient-to-r from-sky-600 to-cyan-500 text-white shadow-md shadow-sky-950/30",
-  rose: "bg-gradient-to-r from-rose-500 to-amber-500 text-white shadow-md shadow-rose-950/30",
-};
-
-const STRIP_ICON_IDLE: Record<NavItemDef["accentColor"], string> = {
-  teal: "text-teal-300 group-hover/nav:text-teal-200",
-  indigo: "text-indigo-300 group-hover/nav:text-indigo-200",
-  amber: "text-amber-300 group-hover/nav:text-amber-200",
-  sky: "text-sky-300 group-hover/nav:text-sky-200",
-  rose: "text-rose-300 group-hover/nav:text-rose-200",
-};
 
 export function App() {
   const [initialRoute] = useState(() => parseHashRoute());
@@ -258,9 +241,9 @@ export function App() {
     <div className="relative flex min-h-screen bg-[#f3f6fb] text-slate-900">
       <PageBusinessBackdrop activeTab={activeTab} />
 
-      {/* Always-Visible Desktop Left Strip Sidebar (Compact w-[84px] by default, expandable to w-64) */}
+      {/* Always-Visible Calm Monochrome Desktop Left Strip Sidebar */}
       <aside
-        className={`relative z-30 hidden shrink-0 flex-col border-r border-white/15 bg-gradient-to-b from-slate-900/95 via-slate-900/95 to-teal-950/95 text-white shadow-xl backdrop-blur-xl transition-all duration-200 md:flex ${
+        className={`relative z-30 hidden shrink-0 flex-col border-r border-slate-800/80 bg-slate-900/95 text-slate-200 shadow-lg backdrop-blur-xl transition-all duration-200 md:flex ${
           stripExpanded ? "w-64" : "w-[84px]"
         }`}
       >
@@ -278,18 +261,18 @@ export function App() {
                 className="flex items-center gap-2.5 text-left"
                 title="YEPP! Creator OS Home"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0d9488] via-indigo-500 to-amber-400 text-white shadow-md">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-teal-400/40 bg-teal-500/15 text-teal-300">
                   <Sparkles className="h-5 w-5" />
                 </div>
                 {stripExpanded && (
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="text-sm font-extrabold tracking-tight text-white">YEPP!</span>
-                      <span className="rounded bg-amber-300 px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-slate-950">
+                      <span className="rounded border border-slate-600 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-slate-300">
                         v4.3
                       </span>
                     </div>
-                    <p className="text-[10px] font-medium text-slate-300">Creator OS</p>
+                    <p className="text-[10px] font-medium text-slate-400">Creator OS</p>
                   </div>
                 )}
               </button>
@@ -297,7 +280,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setStripExpanded((v) => !v)}
-                className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-300 transition hover:bg-white/15 hover:text-white"
+                className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-400 transition hover:bg-white/15 hover:text-white"
                 title={stripExpanded ? "Collapse left strip" : "Expand left sidebar"}
                 aria-label={stripExpanded ? "Collapse left strip" : "Expand left sidebar"}
               >
@@ -325,17 +308,13 @@ export function App() {
                           : "flex-col justify-center gap-1 px-1 py-2 text-center"
                       } ${
                         active
-                          ? STRIP_ACCENT_ACTIVE[item.accentColor]
-                          : "text-slate-300 hover:bg-white/10 hover:text-white"
+                          ? "border-l-2 border-teal-400 bg-teal-500/15 text-teal-100"
+                          : "text-slate-400 hover:bg-white/[0.06] hover:text-slate-100"
                       }`}
                     >
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
-                          active
-                            ? item.accentColor === "amber"
-                              ? "text-slate-950"
-                              : "text-white"
-                            : STRIP_ICON_IDLE[item.accentColor]
+                          active ? "text-teal-300" : "text-slate-400 group-hover/nav:text-slate-200"
                         }`}
                       />
                       {stripExpanded ? (
@@ -344,7 +323,7 @@ export function App() {
                           <p className="truncate text-[10px] opacity-75">{item.subtitle}</p>
                         </div>
                       ) : (
-                        <span className="truncate text-[10px] font-semibold tracking-tight">
+                        <span className="truncate text-[10px] font-medium tracking-tight">
                           {item.shortStripLabel}
                         </span>
                       )}
@@ -372,7 +351,7 @@ export function App() {
                                   onClick={() => handleNavigate(item.id, sec.id)}
                                   className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
                                     secActive
-                                      ? "bg-teal-500/25 text-teal-200"
+                                      ? "bg-teal-500/20 text-teal-200"
                                       : "text-slate-300 hover:bg-white/10 hover:text-white"
                                   }`}
                                 >
@@ -380,7 +359,7 @@ export function App() {
                                     {sIdx + 1}. {sec.label}
                                   </span>
                                   {sec.badge && (
-                                    <span className="ml-1.5 rounded bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-200">
+                                    <span className="ml-1.5 rounded border border-white/15 px-1.5 py-0.5 text-[9px] font-semibold text-slate-300">
                                       {sec.badge}
                                     </span>
                                   )}
@@ -397,27 +376,27 @@ export function App() {
             </nav>
           </div>
 
-          {/* Bottom Strip Status & Offline Action */}
+          {/* Bottom Strip Status & Dashed Offline Action */}
           <div className="space-y-2 px-2.5">
-            <div className="rounded-xl border border-white/15 bg-white/5 p-2 text-center">
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-2 text-center">
               <div className="flex items-center justify-center gap-1.5">
                 <span
                   className={`h-2 w-2 rounded-full ${
-                    health?.ok && !healthOffline ? "bg-emerald-400" : "bg-amber-400"
+                    health?.ok && !healthOffline ? "bg-teal-400" : "bg-amber-400"
                   }`}
                 />
                 {stripExpanded ? (
-                  <span className="text-[10px] font-bold text-slate-200">
+                  <span className="text-[10px] font-semibold text-slate-300">
                     {statusPillLabel} ENGINE READY
                   </span>
                 ) : (
-                  <span className="text-[9px] font-bold text-slate-300">{statusPillLabel}</span>
+                  <span className="text-[9px] font-semibold text-slate-400">{statusPillLabel}</span>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => setOfflineModalOpen(true)}
-                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#0d9488] to-indigo-600 px-2 py-1.5 text-[10px] font-bold text-white transition hover:opacity-95"
+                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-600 bg-transparent px-2 py-1.5 text-[10px] font-semibold text-slate-300 transition hover:border-teal-400 hover:text-white"
                 title="Download Portable Offline App"
               >
                 <Download className="h-3.5 w-3.5 shrink-0" />
@@ -458,7 +437,7 @@ export function App() {
                         type="button"
                         onClick={() => handleNavigate(item.id)}
                         className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs font-bold ${
-                          active ? STRIP_ACCENT_ACTIVE[item.accentColor] : "text-white"
+                          active ? "border-l-2 border-teal-400 bg-teal-500/15 text-teal-100" : "text-white"
                         }`}
                       >
                         <Icon className="h-4 w-4 shrink-0" />
@@ -491,7 +470,7 @@ export function App() {
                 setMobileDrawerOpen(false);
                 setOfflineModalOpen(true);
               }}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0d9488] to-indigo-600 px-3 py-2 text-xs font-bold text-white"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-600 bg-transparent px-3 py-2 text-xs font-bold text-slate-200 hover:border-teal-400 hover:text-white"
             >
               <Download className="h-4 w-4" />
               Download Offline Studio
@@ -500,19 +479,19 @@ export function App() {
         </div>
       )}
 
-      {/* Main Translucent Layer Over 30% Business Backdrop */}
+      {/* Main Translucent Layer Over Architectural Backdrop */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col bg-transparent">
-        {/* Top Bar with Brand + 4 Executive Mega-Menus */}
+        {/* Quiet ~24% Translucent Top Bar with Brand + 4 Executive Mega-Menus */}
         <header
           ref={headerRef}
-          className="sticky top-0 z-40 border-b border-white/75 bg-white/[0.74] shadow-sm backdrop-blur-md"
+          className="sticky top-0 z-40 border-b border-slate-300/60 bg-white/[0.24] backdrop-blur-sm"
         >
           <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setMobileDrawerOpen(true)}
-                className="inline-flex items-center justify-center rounded-xl border border-slate-200/90 bg-white/80 p-2 text-teal-700 md:hidden"
+                className="inline-flex items-center justify-center rounded-xl border border-slate-300/80 bg-white/[0.20] p-2 text-teal-800 md:hidden"
                 aria-label="Open mobile navigation"
               >
                 <Menu className="h-5 w-5" />
@@ -523,7 +502,7 @@ export function App() {
                 onClick={() => handleNavigate("welcome", "overview")}
                 className="flex items-center gap-2.5 text-left"
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#0d9488] via-indigo-600 to-amber-500 text-white shadow-sm">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-teal-600/35 bg-teal-500/[0.08] text-teal-800">
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div>
@@ -531,7 +510,7 @@ export function App() {
                     <span className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
                       YEPP!
                     </span>
-                    <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-200">
+                    <span className="rounded border border-slate-300/80 bg-white/[0.18] px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">
                       CREATOR OS
                     </span>
                   </div>
@@ -547,14 +526,6 @@ export function App() {
               {TOP_MEGA_GROUPS.map((group) => {
                 const isGroupActive = group.items.includes(activeTab);
                 const isOpen = openDropdown === group.key;
-                const activeGroupStyle =
-                  group.accent === "teal"
-                    ? "bg-teal-50/90 text-teal-800 ring-1 ring-teal-200"
-                    : group.accent === "indigo"
-                      ? "bg-indigo-50/90 text-indigo-800 ring-1 ring-indigo-200"
-                      : group.accent === "rose"
-                        ? "bg-rose-50/90 text-rose-800 ring-1 ring-rose-200"
-                        : "bg-amber-50/90 text-amber-800 ring-1 ring-amber-200";
 
                 return (
                   <div
@@ -567,10 +538,10 @@ export function App() {
                       type="button"
                       data-testid={`mega-trigger-${group.key}`}
                       onClick={() => setOpenDropdown(group.key)}
-                      className={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                      className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                         isGroupActive || isOpen
-                          ? activeGroupStyle
-                          : "text-slate-700 hover:bg-white/80 hover:text-slate-950"
+                          ? "border-teal-600/45 bg-teal-500/[0.08] text-teal-900"
+                          : "border-transparent text-slate-700 hover:border-slate-300/70 hover:bg-white/[0.18] hover:text-slate-950"
                       }`}
                     >
                       {group.label}
@@ -650,13 +621,13 @@ export function App() {
               })}
             </nav>
 
-            {/* Right: Channel Archetype Selector + Offline & Studio Buttons */}
+            {/* Right: Channel Archetype Selector + Subtle Offline & Studio Controls */}
             <div className="flex items-center gap-2">
               <select
                 value={archetype}
                 onChange={(e) => handleChangeArchetype(e.target.value as CreatorArchetype)}
                 aria-label="Channel Archetype"
-                className="hidden rounded-lg border border-slate-300/80 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-teal-500 focus:outline-none md:block"
+                className="hidden rounded-lg border border-slate-300/75 bg-white/[0.20] px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-teal-600 focus:outline-none md:block"
               >
                 {CREATOR_ARCHETYPES.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -668,32 +639,34 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setOfflineModalOpen(true)}
-                className="studio-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+                className="studio-btn-dashed inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
                 title="Download YEPP! for 100% offline use or install PWA"
               >
-                <Download className="h-3.5 w-3.5 text-amber-600" />
+                <Download className="h-3.5 w-3.5 text-slate-600" />
                 <span className="hidden sm:inline">Offline App</span>
               </button>
-              <button
-                type="button"
-                onClick={() => handleNavigate("video", "brief")}
-                className="studio-btn-primary hidden px-3.5 py-1.5 text-xs sm:inline-flex"
-              >
-                Create Video
-              </button>
+              {activeTab !== "video" && (
+                <button
+                  type="button"
+                  onClick={() => handleNavigate("video", "brief")}
+                  className="hidden items-center justify-center rounded-lg border border-teal-600/45 bg-teal-500/[0.07] px-3 py-1.5 text-xs font-semibold text-teal-900 transition hover:bg-teal-500/[0.14] sm:inline-flex"
+                >
+                  Create Video
+                </button>
+              )}
             </div>
           </div>
         </header>
 
-        {/* Slim Context Sub-Bar: Direct 1-Click Sub-Section Pills + Back / Next */}
-        <div className="border-b border-white/70 bg-white/[0.62] backdrop-blur-md">
+        {/* Quiet Slim Context Sub-Bar: Direct 1-Click Sub-Section Pills + Back / Next */}
+        <div className="border-b border-slate-300/55 bg-white/[0.16]">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={!backAvailable}
                 onClick={handleGoBack}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200/90 bg-white/85 px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-400 hover:text-indigo-800 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-300/70 bg-white/[0.14] px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:border-slate-400 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
                 title="Go back (Alt+Left)"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -705,24 +678,19 @@ export function App() {
               <ChevronRight className="hidden h-3.5 w-3.5 text-slate-400 sm:inline" />
             </div>
 
-            {/* Active Workspace Sub-Sections in 1 Click */}
+            {/* Active Workspace Sub-Sections in 1 Click (Border-Only Active State) */}
             <div className="flex flex-1 flex-wrap items-center gap-1.5">
-              {activeNav.sections.map((sec, idx) => {
+              {activeNav.sections.map((sec) => {
                 const isActiveSec = currentSectionId === sec.id;
-                const activeClasses = [
-                  "bg-[#0d9488] text-white shadow-sm",
-                  "bg-indigo-600 text-white shadow-sm",
-                  "bg-amber-500 text-slate-950 shadow-sm",
-                ][idx % 3];
                 return (
                   <button
                     key={sec.id}
                     type="button"
                     onClick={() => handleNavigate(activeTab, sec.id)}
-                    className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                    className={`rounded-full border px-3 py-1 text-[11px] transition ${
                       isActiveSec
-                        ? activeClasses
-                        : "border border-slate-200/80 bg-white/75 text-slate-700 hover:border-indigo-300 hover:bg-white"
+                        ? "border-teal-600/60 bg-teal-500/[0.10] font-semibold text-teal-900"
+                        : "border-transparent font-medium text-slate-600 hover:border-slate-300/70 hover:bg-white/[0.16] hover:text-slate-900"
                     }`}
                   >
                     {sec.label}
@@ -735,7 +703,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => handleNavigate(nextSeqNav.id)}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-400/75 bg-transparent px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-teal-600/65 hover:text-teal-900"
               >
                 <span className="hidden sm:inline">Next: {nextSeqNav.label}</span>
                 <span className="sm:hidden">Next</span>
@@ -745,7 +713,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => handleNavigate("welcome", "overview")}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-teal-300 bg-teal-50/90 px-2.5 py-1 text-xs font-semibold text-teal-800"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-dashed border-slate-400/75 bg-transparent px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-teal-600/65 hover:text-teal-900"
               >
                 Home
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -835,8 +803,8 @@ export function App() {
             />
           )}
 
-          {/* Bottom Page-to-Page Navigation Footer */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/85 bg-white/[0.70] px-4 py-3 shadow-sm ring-1 ring-slate-900/[0.06] backdrop-blur-md">
+          {/* Quiet Bottom Page-to-Page Navigation Footer */}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-300/70 bg-white/[0.12] px-4 py-3">
             <button
               type="button"
               disabled={!prevSeqNav}
@@ -852,7 +820,7 @@ export function App() {
             <button
               type="button"
               onClick={() => handleNavigate(nextSeqNav ? nextSeqNav.id : "welcome")}
-              className="studio-btn-primary px-4 py-1.5 text-xs"
+              className="studio-btn-dashed px-4 py-1.5 text-xs"
             >
               {nextSeqNav ? `Next: ${nextSeqNav.label}` : "Back to Welcome"}
               <ArrowRight className="h-3.5 w-3.5" />

@@ -222,8 +222,8 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({
                       onClick={() => setPlatform(p.id)}
                       className={`flex items-center justify-between rounded-lg border px-2.5 py-2 text-left text-xs transition ${
                         active
-                          ? "border-teal-600 bg-teal-50/70 text-teal-800"
-                          : "border-slate-200 bg-slate-50/80 text-slate-700 hover:border-slate-300 hover:bg-white"
+                          ? "border-teal-600/60 bg-teal-500/[0.10] text-teal-900"
+                          : "border-slate-300/65 bg-white/[0.14] text-slate-700 hover:border-slate-400 hover:bg-white/[0.24]"
                       }`}
                     >
                       <span className="font-semibold">{p.label}</span>
@@ -330,12 +330,12 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({
 
             {result ? (
               <div className="space-y-3">
-                <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50/90 p-4 font-mono text-xs leading-relaxed text-slate-800">
+                <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-xl border border-slate-300/65 bg-white/[0.18] p-4 font-mono text-xs leading-relaxed text-slate-800">
                   {result.compiled_prompt}
                 </pre>
                 {result.usage_notes.length > 0 && (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50/75 p-3">
-                    <p className="mb-1.5 text-xs font-semibold text-amber-800">Platform Usage Notes</p>
+                  <div className="rounded-xl border border-amber-500/40 bg-amber-500/[0.08] p-3">
+                    <p className="mb-1.5 text-xs font-semibold text-amber-900">Platform Usage Notes</p>
                     <ul className="space-y-1 text-xs text-slate-700">
                       {result.usage_notes.map((n, idx) => (
                         <li key={idx}>• {n}</li>
@@ -345,7 +345,7 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({
                 )}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center text-xs text-slate-500">
+              <div className="rounded-xl border border-dashed border-slate-300/80 bg-white/[0.14] p-8 text-center text-xs text-slate-500">
                 Select any of the 7 platforms and click Compile Prompt to generate tailored system/tool instructions.
               </div>
             )}
@@ -364,16 +364,16 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({
               </div>
             </div>
 
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+            <div className="inline-flex rounded-lg border border-slate-300/70 bg-white/[0.16] p-0.5">
               {(["antigravity", "claude", "cursor"] as McpClientTab[]).map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setMcpTab(tab)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-semibold capitalize transition ${
+                  className={`rounded-md border px-2.5 py-1 text-xs font-semibold capitalize transition ${
                     mcpTab === tab
-                      ? "bg-teal-600 text-white shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "border-teal-600/60 bg-teal-500/[0.12] text-teal-900"
+                      : "border-transparent text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   {tab}
@@ -404,7 +404,7 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({
             </button>
           </div>
 
-          <pre className="overflow-auto rounded-xl border border-slate-200 bg-slate-50/90 p-3.5 font-mono text-xs text-slate-800">
+          <pre className="overflow-auto rounded-xl border border-slate-300/65 bg-white/[0.18] p-3.5 font-mono text-xs text-slate-800">
             {mcpConfigs[mcpTab].snippet}
           </pre>
           <p className="mt-2 text-[11px] text-slate-500">

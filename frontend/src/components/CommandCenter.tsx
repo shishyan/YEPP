@@ -212,8 +212,8 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
               <Tv className="h-3.5 w-3.5 text-teal-600" />
               Policy Critique
             </button>
-            <button type="button" onClick={() => onNavigateTab("video")} className="studio-btn-primary px-3.5 py-1.5 text-xs">
-              <Film className="h-3.5 w-3.5" />
+            <button type="button" onClick={() => onNavigateTab("video")} className="studio-btn-secondary px-3 py-1.5 text-xs">
+              <Film className="h-3.5 w-3.5 text-indigo-600" />
               Create Video
             </button>
           </div>
@@ -270,12 +270,14 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px]">
+                <div className="inline-flex rounded-lg border border-slate-300/70 bg-white/[0.16] p-0.5 text-[11px]">
                   <button
                     type="button"
                     onClick={() => setThresholdMode("current")}
-                    className={`rounded-md px-2.5 py-1 font-semibold transition ${
-                      thresholdMode === "current" ? "bg-teal-600 text-white" : "text-slate-600"
+                    className={`rounded-md border px-2.5 py-1 font-semibold transition ${
+                      thresholdMode === "current"
+                        ? "border-teal-600/60 bg-teal-500/[0.12] text-teal-900"
+                        : "border-transparent text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     Current (4Kh / 10M)
@@ -283,17 +285,19 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                   <button
                     type="button"
                     onClick={() => setThresholdMode("y2027")}
-                    className={`rounded-md px-2.5 py-1 font-semibold transition ${
-                      thresholdMode === "y2027" ? "bg-amber-500 text-slate-950" : "text-slate-600"
+                    className={`rounded-md border px-2.5 py-1 font-semibold transition ${
+                      thresholdMode === "y2027"
+                        ? "border-amber-600/60 bg-amber-500/[0.12] text-amber-900"
+                        : "border-transparent text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     Feb 2027 Bar (8Kh / 20M)
                   </button>
                 </div>
-                <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${fanFundingUnlocked ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-slate-50 text-slate-600"}`}>
+                <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${fanFundingUnlocked ? "border-teal-600/45 bg-teal-500/[0.08] text-teal-900" : "border-slate-300/70 bg-white/[0.14] text-slate-600"}`}>
                   Tier 1 (500): {fanFundingUnlocked ? "UNLOCKED" : "IN PROGRESS"}
                 </span>
-                <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${fullYppUnlocked ? "border-teal-200 bg-teal-50 text-teal-700" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
+                <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${fullYppUnlocked ? "border-teal-600/45 bg-teal-500/[0.08] text-teal-900" : "border-amber-600/45 bg-amber-500/[0.08] text-amber-900"}`}>
                   Tier 2 AdSense: {fullYppUnlocked ? "ELIGIBLE" : "BUILDING"}
                 </span>
               </div>
@@ -388,14 +392,16 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                   AdSense vs. Owned Shopping &amp; Digital Product Funnels
                 </p>
               </div>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px]">
+              <div className="inline-flex rounded-lg border border-slate-300/70 bg-white/[0.16] p-0.5 text-[11px]">
                 {(["conservative", "baseline", "breakout"] as const).map((sc) => (
                   <button
                     key={sc}
                     type="button"
                     onClick={() => setScenario(sc)}
-                    className={`rounded-md px-2.5 py-1 font-semibold capitalize transition ${
-                      scenario === sc ? "bg-teal-600 text-white shadow-sm" : "text-slate-600"
+                    className={`rounded-md border px-2.5 py-1 font-semibold capitalize transition ${
+                      scenario === sc
+                        ? "border-teal-600/60 bg-teal-500/[0.12] text-teal-900"
+                        : "border-transparent text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     {sc}
@@ -480,7 +486,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
             </div>
 
             <svg viewBox="0 0 640 230" className="mt-3 w-full">
-              <rect x="44" y="14" width="576" height="186" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+              <rect x="44" y="14" width="576" height="186" rx="10" fill="rgba(255,255,255,0.18)" stroke="rgba(148,163,184,0.45)" />
               <line x1="332" y1="14" x2="332" y2="200" stroke="#cbd5e1" strokeDasharray="4 4" />
               <line x1="44" y1="107" x2="620" y2="107" stroke="#cbd5e1" strokeDasharray="4 4" />
               <text x="54" y="30" fill="#0f766e" fontSize="10" fontWeight="700">BLUE OCEAN HIGH RPM</text>
@@ -491,7 +497,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                 const cy = 200 - ((n.rpm - 3) / 13) * 186;
                 const r = Math.max(8, Math.min(20, n.monthlyViewsM * 0.78));
                 const selected = selectedNiche.niche === n.niche;
-                const color = n.yppSafety >= 93 ? "#0d9488" : n.yppSafety >= 88 ? "#0284c7" : "#d97706";
+                const color = n.yppSafety >= 93 ? "#0d9488" : n.yppSafety >= 88 ? "#4f46e5" : "#d97706";
                 return (
                   <g key={n.niche} onClick={() => setSelectedNiche(n)} className="cursor-pointer">
                     <circle cx={cx} cy={cy} r={r} fill={color} fillOpacity={selected ? 0.85 : 0.38} stroke={selected ? "#0f172a" : color} strokeWidth={selected ? 2.5 : 1.5} />
@@ -503,24 +509,24 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
               })}
             </svg>
 
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div className="mt-2 studio-subcard flex flex-wrap items-center justify-between gap-3 p-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-bold text-slate-900">{selectedNiche.niche}</span>
-                  <span className="rounded bg-teal-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-teal-700">${selectedNiche.rpm.toFixed(2)} RPM</span>
-                  <span className="rounded bg-sky-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-sky-700">YPP Safety {selectedNiche.yppSafety}/100</span>
+                  <span className="rounded border border-teal-600/35 bg-white/[0.18] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-teal-800">${selectedNiche.rpm.toFixed(2)} RPM</span>
+                  <span className="rounded border border-indigo-500/35 bg-white/[0.18] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-800">YPP Safety {selectedNiche.yppSafety}/100</span>
                 </div>
                 <p className="mt-0.5 truncate text-[11px] text-slate-600">
                   Best Format: {selectedNiche.bestFormat} · &ldquo;{selectedNiche.sampleTopic}&rdquo;
                 </p>
               </div>
               <div className="flex gap-2">
-                <button type="button" onClick={() => onRemixToVideo(selectedNiche.sampleTopic)} className="studio-btn-primary px-3 py-1.5 text-xs">
-                  <Sparkles className="h-3.5 w-3.5" />
+                <button type="button" onClick={() => onRemixToVideo(selectedNiche.sampleTopic)} className="studio-btn-secondary px-3 py-1.5 text-xs">
+                  <Sparkles className="h-3.5 w-3.5 text-teal-700" />
                   Build Video
                 </button>
                 <button type="button" onClick={() => onNavigateTab("research")} className="studio-btn-secondary px-3 py-1.5 text-xs">
-                  <Flame className="h-3.5 w-3.5 text-amber-500" />
+                  <Flame className="h-3.5 w-3.5 text-amber-600" />
                   Outliers
                 </button>
               </div>
@@ -557,7 +563,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
 
           <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="studio-subcard p-3">
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-700">Uploads / Day</span>
                   <span className={`font-mono font-bold ${simProjection.yppPenaltyActive ? "text-rose-700" : "text-teal-700"}`}>
@@ -567,15 +573,15 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                 <input type="range" min={0.5} max={4.0} step={0.5} value={uploadsPerDay} onChange={(e) => setUploadsPerDay(Number(e.target.value))} className="mt-2 w-full accent-teal-600" />
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="studio-subcard p-3">
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-700">Avg Views / Video</span>
-                  <span className="font-mono font-bold text-sky-700">{(avgViewsPerVid / 1000).toFixed(0)}K</span>
+                  <span className="font-mono font-bold text-indigo-700">{(avgViewsPerVid / 1000).toFixed(0)}K</span>
                 </div>
-                <input type="range" min={5000} max={120000} step={5000} value={avgViewsPerVid} onChange={(e) => setAvgViewsPerVid(Number(e.target.value))} className="mt-2 w-full accent-sky-600" />
+                <input type="range" min={5000} max={120000} step={5000} value={avgViewsPerVid} onChange={(e) => setAvgViewsPerVid(Number(e.target.value))} className="mt-2 w-full accent-indigo-600" />
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="studio-subcard p-3">
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-700">Niche RPM</span>
                   <span className="font-mono font-bold text-amber-700">${simRpm.toFixed(1)}</span>
@@ -583,15 +589,15 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                 <input type="range" min={3} max={18} step={0.5} value={simRpm} onChange={(e) => setSimRpm(Number(e.target.value))} className="mt-2 w-full accent-amber-500" />
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="studio-subcard p-3">
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-700">Offer / Affiliate Conv.</span>
-                  <span className="font-mono font-bold text-emerald-700">{productConvPct.toFixed(2)}%</span>
+                  <span className="font-mono font-bold text-teal-700">{productConvPct.toFixed(2)}%</span>
                 </div>
-                <input type="range" min={0.1} max={1.5} step={0.05} value={productConvPct} onChange={(e) => setProductConvPct(Number(e.target.value))} className="mt-2 w-full accent-emerald-600" />
+                <input type="range" min={0.1} max={1.5} step={0.05} value={productConvPct} onChange={(e) => setProductConvPct(Number(e.target.value))} className="mt-2 w-full accent-teal-600" />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-teal-200 bg-teal-50/75 p-3 sm:col-span-2 backdrop-blur-sm">
+              <div className="flex items-center justify-between rounded-xl border border-teal-600/35 bg-teal-500/[0.08] p-3 sm:col-span-2">
                 <div>
                   <p className="text-[11px] font-medium text-teal-800">Simulated Blended Monthly</p>
                   <p className="text-xl font-extrabold text-slate-900">${simProjection.monthlyTotal.toLocaleString()}/mo</p>

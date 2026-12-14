@@ -322,7 +322,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
               {topics.map((t, i) => (
                 <div
                   key={`${t}-${i}`}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-800"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-300/65 bg-white/[0.16] px-3 py-1.5 text-xs text-slate-800"
                 >
                   <span className="truncate">
                     <span className="mr-1.5 font-mono font-semibold text-teal-700">{i + 1}.</span>
@@ -355,8 +355,8 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
                     onClick={() => toggleDay(day)}
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                       active
-                        ? "bg-teal-600 text-white shadow-sm"
-                        : "border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:text-slate-900"
+                        ? "border border-teal-600/65 bg-teal-500/[0.14] text-teal-900"
+                        : "border border-slate-300/70 bg-white/[0.14] text-slate-700 hover:border-slate-400 hover:text-slate-900"
                     }`}
                   >
                     {day}
@@ -466,13 +466,13 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
                     Exceeding 2 uploads/day on a single channel triggers July 2025 Inauthentic Content &amp; mass-production heuristics. Scheduled batches automatically cap daily slots.
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="rounded-xl border border-slate-300/65 bg-white/[0.14] p-3">
                   <p className="font-semibold text-slate-900">Mandatory 24h Human Review Buffer</p>
                   <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
                     Every slot enters <span className="font-mono font-semibold">ready_for_review</span> 24 hours before publish so you can verify Swap-Test hooks, Synthetic/Paid-Promo flags, and Test &amp; Compare titles.
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="rounded-xl border border-slate-300/65 bg-white/[0.14] p-3">
                   <p className="font-semibold text-slate-900">Multi-Format &amp; 3-Min Shorts Fit</p>
                   <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
                     Supports Long-Form &amp; On-Camera B-Roll, Shorts (≤180s), 2-Host Video Podcasts, Whiteboards, Presenter Avatars, and animated Music Visualizers.
@@ -517,7 +517,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
           </div>
 
           {groupedByDate.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-xs text-slate-500">
+            <div className="rounded-xl border border-dashed border-slate-300/75 bg-white/[0.14] p-10 text-center text-xs text-slate-500">
               <p>No autopilot slots queued yet. Build your topic queue to populate your YPP-safe calendar.</p>
               <button
                 type="button"
@@ -572,7 +572,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
                       className="h-36 w-full"
                       preserveAspectRatio="xMidYMid meet"
                     >
-                      <rect x="0" y="0" width={svgW} height={svgH} fill="#f8fafc" rx="6" />
+                      <rect x="0" y="0" width={svgW} height={svgH} fill="rgba(255,255,255,0.16)" rx="6" />
                       {/* Y-axis ticks (0, 1, 2, 3) */}
                       {[0, 1, 2, 3].map((tick) => {
                         const y = padT + chartH - (tick / maxCount) * chartH;
@@ -688,7 +688,7 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
                 {groupedByDate.map(([dateStr, daySlots]) => (
                 <div
                   key={dateStr}
-                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"
+                  className="rounded-xl border border-slate-300/65 bg-white/[0.16] p-3.5"
                 >
                   <div className="mb-2.5 flex items-center justify-between">
                     <span className="font-mono text-xs font-bold text-teal-700">
@@ -748,12 +748,12 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({
                                 type="button"
                                 onClick={() => void handleBuildSlot(slot.id)}
                                 disabled={buildingId !== null}
-                                className="studio-btn-primary px-3 py-1.5 text-xs"
+                                className="studio-btn-secondary px-3 py-1.5 text-xs"
                               >
                                 {buildingId === slot.id ? (
                                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                 ) : (
-                                  <Play className="h-3.5 w-3.5" />
+                                  <Play className="h-3.5 w-3.5 text-teal-700" />
                                 )}
                                 Build Slot
                               </button>

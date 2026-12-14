@@ -12,85 +12,13 @@ export type HeroAccent =
   | "amber_teal"
   | "violet_teal";
 
-const ACCENT_MAP: Record<
-  HeroAccent,
-  { bar: string; badgeBg: string; iconBg: string; glow: string }
-> = {
-  teal_amber: {
-    bar: "from-[#0d9488] via-indigo-500 to-amber-400",
-    badgeBg: "bg-teal-50/90 text-teal-800 ring-teal-200",
-    iconBg: "from-[#0d9488] to-indigo-600",
-    glow: "bg-amber-200/35",
-  },
-  emerald_indigo: {
-    bar: "from-emerald-600 via-indigo-500 to-amber-400",
-    badgeBg: "bg-indigo-50/90 text-indigo-800 ring-indigo-200",
-    iconBg: "from-emerald-600 to-indigo-700",
-    glow: "bg-indigo-200/35",
-  },
-  teal_coral: {
-    bar: "from-[#0d9488] via-indigo-500 to-rose-400",
-    badgeBg: "bg-teal-50/90 text-teal-800 ring-teal-200",
-    iconBg: "from-[#0d9488] to-indigo-600",
-    glow: "bg-rose-200/30",
-  },
-  sky_amber: {
-    bar: "from-sky-600 via-indigo-500 to-amber-400",
-    badgeBg: "bg-sky-50/90 text-sky-800 ring-sky-200",
-    iconBg: "from-sky-600 to-indigo-600",
-    glow: "bg-amber-200/30",
-  },
-  indigo_teal: {
-    bar: "from-indigo-600 via-teal-500 to-amber-400",
-    badgeBg: "bg-indigo-50/90 text-indigo-800 ring-indigo-200",
-    iconBg: "from-indigo-600 to-teal-600",
-    glow: "bg-teal-200/35",
-  },
-  emerald_amber: {
-    bar: "from-emerald-600 via-indigo-500 to-amber-500",
-    badgeBg: "bg-emerald-50/90 text-emerald-800 ring-emerald-200",
-    iconBg: "from-emerald-600 to-indigo-600",
-    glow: "bg-amber-200/30",
-  },
-  coral_teal: {
-    bar: "from-rose-500 via-amber-400 to-[#0d9488]",
-    badgeBg: "bg-rose-50/90 text-rose-800 ring-rose-200",
-    iconBg: "from-rose-500 to-indigo-600",
-    glow: "bg-teal-200/35",
-  },
-  sky_orange: {
-    bar: "from-sky-600 via-indigo-500 to-amber-500",
-    badgeBg: "bg-sky-50/90 text-sky-800 ring-sky-200",
-    iconBg: "from-sky-600 to-indigo-600",
-    glow: "bg-orange-200/30",
-  },
-  amber_teal: {
-    bar: "from-amber-500 via-indigo-500 to-teal-600",
-    badgeBg: "bg-amber-50/90 text-amber-800 ring-amber-200",
-    iconBg: "from-amber-500 to-indigo-600",
-    glow: "bg-teal-200/30",
-  },
-  violet_teal: {
-    bar: "from-indigo-600 via-teal-500 to-amber-400",
-    badgeBg: "bg-indigo-50/90 text-indigo-800 ring-indigo-200",
-    iconBg: "from-indigo-600 to-teal-600",
-    glow: "bg-emerald-200/30",
-  },
-};
-
-const METRIC_CHIP_THEMES = [
-  "border-teal-200/80 bg-teal-50/75 text-teal-800",
-  "border-indigo-200/80 bg-indigo-50/75 text-indigo-800",
-  "border-amber-200/80 bg-amber-50/75 text-amber-800",
-];
-
 export interface PageHeroMetric {
   label: string;
   value: string;
 }
 
 export interface PageHeroCardProps {
-  accent: HeroAccent;
+  accent?: HeroAccent;
   badge: string;
   title: string;
   subtitle: string;
@@ -100,7 +28,6 @@ export interface PageHeroCardProps {
 }
 
 export const PageHeroCard: React.FC<PageHeroCardProps> = ({
-  accent,
   badge,
   title,
   subtitle,
@@ -108,20 +35,15 @@ export const PageHeroCard: React.FC<PageHeroCardProps> = ({
   metrics,
   rightSlot,
 }) => {
-  const pal = ACCENT_MAP[accent];
-
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-white/85 bg-white/[0.70] shadow-[0_8px_32px_rgb(15,23,42,0.06)] ring-1 ring-slate-900/[0.08] backdrop-blur-md">
-      <div className={`h-1.5 w-full bg-gradient-to-r ${pal.bar}`} />
-      <div className={`pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full blur-3xl ${pal.glow}`} />
-
-      <div className="relative flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
+    <section className="relative overflow-hidden rounded-2xl border border-slate-300/65 border-l-[3px] border-l-teal-600/75 bg-white/[0.18] p-5 transition-colors">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-start gap-4">
-          <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md ${pal.iconBg}`}>
-            <Icon className="h-6 w-6" />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300/75 bg-white/[0.20] text-teal-700">
+            <Icon className="h-5 w-5" />
           </div>
-          <div className="space-y-1.5">
-            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ring-1 ${pal.badgeBg}`}>
+          <div className="space-y-1">
+            <span className="inline-flex items-center rounded-full border border-dashed border-slate-400/70 bg-white/[0.16] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
               {badge}
             </span>
             <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
@@ -134,18 +56,16 @@ export const PageHeroCard: React.FC<PageHeroCardProps> = ({
         </div>
 
         {(metrics?.length || rightSlot) && (
-          <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:justify-end">
-            {metrics?.map((m, i) => (
+          <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
+            {metrics?.map((m) => (
               <div
                 key={m.label}
-                className={`rounded-xl border px-3 py-2 text-left shadow-sm backdrop-blur-sm ${
-                  METRIC_CHIP_THEMES[i % METRIC_CHIP_THEMES.length]
-                }`}
+                className="rounded-xl border border-slate-300/65 bg-white/[0.16] px-3 py-1.5 text-left text-slate-800"
               >
-                <p className="text-[10px] font-semibold uppercase tracking-wider opacity-75">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   {m.label}
                 </p>
-                <p className="text-xs font-extrabold">{m.value}</p>
+                <p className="text-xs font-extrabold text-slate-900">{m.value}</p>
               </div>
             ))}
             {rightSlot}

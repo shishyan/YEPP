@@ -214,8 +214,8 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
           { label: "Reviewer Score", value: `${diagnostics.reviewerScore}/100` },
         ]}
         rightSlot={
-          <button type="button" onClick={() => onRemixToVideo(titleText)} className="studio-btn-primary text-xs">
-            <Sparkles className="h-4 w-4" />
+          <button type="button" onClick={() => onRemixToVideo(titleText)} className="studio-btn-secondary text-xs">
+            <Sparkles className="h-4 w-4 text-teal-700" />
             Send to Video Studio
           </button>
         }
@@ -276,69 +276,69 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
             </h2>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <label className="studio-subcard flex cursor-pointer items-start gap-2.5 p-3">
                 <input type="checkbox" checked={editorialVoiceOriginal} onChange={(e) => setEditorialVoiceOriginal(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
                 <span>
                   <strong className="block text-slate-900">Original Editorial Angle</strong>
-                  <span className="text-slate-500">Passes July 2025 Inauthentic Content variance rule.</span>
+                  <span className="text-slate-600">Passes July 2025 Inauthentic Content variance rule.</span>
                 </span>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <label className="studio-subcard flex cursor-pointer items-start gap-2.5 p-3">
                 <input type="checkbox" checked={syntheticDisclosed} onChange={(e) => setSyntheticDisclosed(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
                 <span>
                   <strong className="block text-slate-900">Altered / Synthetic Disclosure</strong>
-                  <span className="text-slate-500">Required for realistic AI visuals or cloned voices.</span>
+                  <span className="text-slate-600">Required for realistic AI visuals or cloned voices.</span>
                 </span>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <label className="studio-subcard flex cursor-pointer items-start gap-2.5 p-3">
                 <input type="checkbox" checked={usesThirdPartyClips} onChange={(e) => setUsesThirdPartyClips(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
                 <span>
                   <strong className="block text-slate-900">Uses 3rd-Party Clips / Gameplay</strong>
-                  <span className="text-slate-500">Triggers Reused Content scrutiny if unedited.</span>
+                  <span className="text-slate-600">Triggers Reused Content scrutiny if unedited.</span>
                 </span>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <label className="studio-subcard flex cursor-pointer items-start gap-2.5 p-3">
                 <input type="checkbox" checked={transformativeCommentary} onChange={(e) => setTransformativeCommentary(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
                 <span>
                   <strong className="block text-slate-900">Transformative Human Commentary</strong>
-                  <span className="text-slate-500">Adds continuous face/voice critique or editing.</span>
+                  <span className="text-slate-600">Adds continuous face/voice critique or editing.</span>
                 </span>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <label className="studio-subcard flex cursor-pointer items-start gap-2.5 p-3">
                 <input type="checkbox" checked={usesAutoDubbing} onChange={(e) => setUsesAutoDubbing(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
                 <span>
                   <strong className="block text-slate-900">27-Lang Expressive Auto-Dub</strong>
-                  <span className="text-slate-500">Zero penalty on owned content; risky on stolen clips.</span>
+                  <span className="text-slate-600">Zero penalty on owned content; risky on stolen clips.</span>
                 </span>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <label className="studio-subcard flex cursor-pointer items-start gap-2.5 p-3">
                 <input type="checkbox" checked={hasPaidSponsor} onChange={(e) => setHasPaidSponsor(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
                 <span>
                   <strong className="block text-slate-900">Includes Brand Sponsor / Affiliate</strong>
-                  <span className="text-slate-500">Requires Studio &ldquo;Paid Promotion&rdquo; checkbox.</span>
+                  <span className="text-slate-600">Requires Studio &ldquo;Paid Promotion&rdquo; checkbox.</span>
                 </span>
               </label>
 
               {hasPaidSponsor && (
-                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 sm:col-span-2">
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-amber-500/45 bg-amber-500/[0.08] p-3 sm:col-span-2">
                   <input type="checkbox" checked={paidPromoChecked} onChange={(e) => setPaidPromoChecked(e.target.checked)} className="mt-0.5 h-4 w-4 accent-amber-600" />
                   <span>
                     <strong className="block text-amber-900">Paid Promotion Checkbox Enabled in Studio</strong>
-                    <span className="text-amber-700">Prevents hidden-sponsorship compliance holds.</span>
+                    <span className="text-amber-800">Prevents hidden-sponsorship compliance holds.</span>
                   </span>
                 </label>
               )}
 
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:col-span-2">
+              <label className="studio-subcard flex cursor-pointer items-start gap-2.5 p-3 sm:col-span-2">
                 <input type="checkbox" checked={madeForKids} onChange={(e) => setMadeForKids(e.target.checked)} className="mt-0.5 h-4 w-4 accent-teal-600" />
                 <span>
                   <strong className="block text-slate-900">COPPA &ldquo;Made for Kids&rdquo; Audience Setting</strong>
-                  <span className="text-slate-500">If checked, YouTube disables personalized ads, comments, Hype, and Channel Memberships.</span>
+                  <span className="text-slate-600">If checked, YouTube disables personalized ads, comments, Hype, and Channel Memberships.</span>
                 </span>
               </label>
             </div>
@@ -347,7 +347,7 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
           <div className="studio-card space-y-4 p-5 lg:col-span-5">
             <h2 className="text-sm font-bold text-slate-900">Pacing, Watch-Hour &amp; Shorts Limits</h2>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <div className="studio-subcard p-3.5">
               <div className="flex justify-between text-xs">
                 <span className="font-semibold text-slate-700">Avg Visual Cut Interval</span>
                 <span className={`font-mono font-bold ${diagnostics.pacingWarning ? "text-rose-700" : "text-teal-700"}`}>{avgSceneSec.toFixed(1)}s</span>
@@ -355,7 +355,7 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
               <input type="range" min={2.5} max={20} step={0.5} value={avgSceneSec} onChange={(e) => setAvgSceneSec(Number(e.target.value))} className="mt-2 w-full accent-teal-600" />
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <div className="studio-subcard p-3.5">
               <div className="flex justify-between text-xs">
                 <span className="font-semibold text-slate-700">Top Video Watch-Hour Share</span>
                 <span className={`font-mono font-bold ${topVideoSharePct > 45 ? "text-amber-700" : "text-teal-700"}`}>{topVideoSharePct}%</span>
@@ -363,7 +363,7 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
               <input type="range" min={10} max={85} step={1} value={topVideoSharePct} onChange={(e) => setTopVideoSharePct(Number(e.target.value))} className="mt-2 w-full accent-teal-600" />
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <div className="studio-subcard p-3.5">
               <div className="flex justify-between text-xs">
                 <span className="font-semibold text-slate-700">3-Minute Shorts Length Target</span>
                 <span className="font-mono font-bold text-teal-700">{shortsDurationSec}s / 180s max</span>
@@ -435,7 +435,7 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
               </button>
             </div>
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="rounded-xl border-2 border-teal-500 bg-white p-3 shadow-sm">
+              <div className="studio-subcard border-teal-600/55 p-3">
                 <div className="relative aspect-video overflow-hidden rounded-lg bg-gradient-to-br from-slate-900 via-teal-900 to-emerald-800 p-4 text-white">
                   <span className="inline-block rounded bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-slate-950">YOUR VIDEO</span>
                   <p className="mt-3 max-w-[65%] text-lg font-black leading-tight text-amber-300">{thumbWords || "HOOK"}</p>
@@ -457,7 +457,7 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
               </div>
 
               {COMPETITOR_BENCHMARKS.map((comp) => (
-                <div key={comp.handle} className="rounded-xl border border-slate-200 bg-white p-3">
+                <div key={comp.handle} className="studio-subcard p-3">
                   <div className={`relative aspect-video overflow-hidden rounded-lg bg-gradient-to-br ${comp.thumbBg} p-4 text-white`}>
                     <span className="inline-block rounded bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white">OUTLIER</span>
                     <p className="mt-3 max-w-[65%] text-lg font-black leading-tight text-white">{comp.thumbTag}</p>
@@ -520,7 +520,7 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
                   <stop offset="100%" stopColor="#0d9488" stopOpacity="0.03" />
                 </linearGradient>
               </defs>
-              <rect x="38" y="14" width="600" height="142" rx="10" fill="rgba(248,250,252,0.75)" stroke="#e2e8f0" />
+              <rect x="38" y="14" width="600" height="142" rx="10" fill="rgba(255,255,255,0.18)" stroke="rgba(148,163,184,0.45)" />
               {[25, 50, 75, 100].map((v) => {
                 const y = 156 - (v / 100) * 142;
                 return (

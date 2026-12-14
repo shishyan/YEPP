@@ -152,7 +152,7 @@ export const AiCoach: React.FC<AiCoachProps> = ({
         subtitle="Turn strategy questions into 1-click studio actions, and track why your unique voice outperforms copycat trends over 90 days."
         icon={Bot}
         rightSlot={
-          <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-xs font-medium text-slate-700 shadow-sm">
+          <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300/75 bg-white/[0.18] px-3 py-1.5 text-xs font-medium text-slate-700">
             <input
               type="checkbox"
               checked={executeImmediately}
@@ -208,9 +208,9 @@ export const AiCoach: React.FC<AiCoachProps> = ({
                 key={i}
                 type="button"
                 onClick={() => void sendMessage(prompt)}
-                className="rounded-full border border-white/90 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm backdrop-blur-sm transition hover:border-teal-500/50 hover:bg-teal-50/80 hover:text-teal-800"
+                className="rounded-full border border-slate-300/70 bg-white/[0.16] px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-teal-600/50 hover:bg-teal-500/[0.08] hover:text-teal-900"
               >
-                <Sparkles className="mr-1 inline h-3 w-3 text-teal-600" />
+                <Sparkles className="mr-1 inline h-3 w-3 text-teal-700" />
                 {prompt}
               </button>
             ))}
@@ -252,14 +252,14 @@ export const AiCoach: React.FC<AiCoachProps> = ({
                   <div
                     className={`max-w-2xl space-y-2.5 rounded-2xl px-4 py-3 text-sm ${
                       isUser
-                        ? "bg-teal-600 text-white shadow-sm"
-                        : "bg-slate-50/90 text-slate-800 ring-1 ring-slate-200"
+                        ? "border border-teal-600/45 bg-teal-500/[0.12] text-slate-900"
+                        : "studio-subcard text-slate-800"
                     }`}
                   >
                     <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
 
                     {msg.action_card && (
-                      <div className="rounded-xl border border-amber-200 bg-white p-3.5 text-slate-800 shadow-sm">
+                      <div className="studio-subcard border-amber-500/45 p-3.5 text-slate-800">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
                             <span className="rounded bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-800">

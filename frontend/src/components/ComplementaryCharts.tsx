@@ -3,7 +3,7 @@ import type { CreatorArchetype } from "../types";
 
 // ============================================================================
 // CHART 1: 8-Archetype Multi-Rail Revenue & 2027 YPP Resilience Stack
-// Teal (#0d9488) · Golden Amber (#f59e0b) · Warm Coral (#fb7185) · Indigo (#4f46e5)
+// Strict 3-Color Palette: Teal (#0d9488) · Indigo (#4f46e5) · Amber (#d97706)
 // ============================================================================
 
 interface ArchetypeStackRow {
@@ -37,13 +37,13 @@ export const ArchetypeRevenueStackChart: React.FC<{
     <div className="studio-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-teal-700 ring-1 ring-teal-200">
-            Chart 1 · Complementary Multi-Rail Mix
+          <span className="rounded-full border border-dashed border-slate-400/70 bg-white/[0.16] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+            Chart 1 · Multi-Rail Revenue Mix
           </span>
           <h3 className="mt-1.5 text-sm font-extrabold text-slate-900">
             8-Channel Revenue Mix &amp; 2027 YPP Survival Index
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             Click any archetype bar to switch your active profile across YEPP!.
           </p>
         </div>
@@ -53,13 +53,10 @@ export const ArchetypeRevenueStackChart: React.FC<{
             <span className="h-2.5 w-2.5 rounded-sm bg-[#0d9488]" /> AdSense
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#f59e0b]" /> Shopping / Affiliates
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#4f46e5]" /> Shopping &amp; Fan Rails
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#fb7185]" /> Live Jewels / Fans
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#4f46e5]" /> Own Products
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#d97706]" /> Own Products
           </span>
         </div>
       </div>
@@ -71,8 +68,7 @@ export const ArchetypeRevenueStackChart: React.FC<{
           const barStart = 205;
           const scale = 5.4;
           const wAd = row.adsense * scale;
-          const wShop = row.shopping * scale;
-          const wFan = row.liveFan * scale;
+          const wShopFan = (row.shopping + row.liveFan) * scale;
           const wProd = row.products * scale;
 
           return (
@@ -89,7 +85,7 @@ export const ArchetypeRevenueStackChart: React.FC<{
                 width="852"
                 height="34"
                 rx="10"
-                fill={row.id === activeArchetype ? "#f0fdfa" : isActive ? "#f8fafc" : "transparent"}
+                fill={row.id === activeArchetype ? "rgba(13,148,136,0.08)" : isActive ? "rgba(255,255,255,0.16)" : "transparent"}
                 stroke={row.id === activeArchetype ? "#0d9488" : "transparent"}
                 strokeWidth="1.5"
               />
@@ -104,9 +100,8 @@ export const ArchetypeRevenueStackChart: React.FC<{
               </text>
 
               <rect x={barStart} y={y + 4} width={wAd} height="18" rx="4" fill="#0d9488" />
-              <rect x={barStart + wAd + 2} y={y + 4} width={wShop} height="18" rx="4" fill="#f59e0b" />
-              <rect x={barStart + wAd + wShop + 4} y={y + 4} width={wFan} height="18" rx="4" fill="#fb7185" />
-              <rect x={barStart + wAd + wShop + wFan + 6} y={y + 4} width={wProd} height="18" rx="4" fill="#4f46e5" />
+              <rect x={barStart + wAd + 2} y={y + 4} width={wShopFan} height="18" rx="4" fill="#4f46e5" />
+              <rect x={barStart + wAd + wShopFan + 4} y={y + 4} width={wProd} height="18" rx="4" fill="#d97706" />
 
               <text x="772" y={y + 17} fill="#0f766e" fontSize="12.5" fontWeight="800">
                 {row.resilienceScore}/100
@@ -121,7 +116,7 @@ export const ArchetypeRevenueStackChart: React.FC<{
 
 // ============================================================================
 // CHART 2: Test & Compare — Watch-Time Share vs Clickbait CTR
-// Teal (#0d9488) vs Indigo (#4f46e5) vs Coral (#fb7185) + Amber (#f59e0b)
+// Strict 3-Color Palette: Teal (#0d9488) · Indigo (#4f46e5) · Amber (#d97706)
 // ============================================================================
 
 export const WatchTimeCompareChart: React.FC<{
@@ -135,7 +130,7 @@ export const WatchTimeCompareChart: React.FC<{
       ctr: 7.4 + (fitBonus ? 0.5 : 0),
       watchShare: 46 + fitBonus,
       colorWatch: "#0d9488",
-      colorCtr: "#f59e0b",
+      colorCtr: "#d97706",
       badge: "WINNER",
     },
     {
@@ -143,15 +138,15 @@ export const WatchTimeCompareChart: React.FC<{
       ctr: 6.8,
       watchShare: 33 - Math.round(fitBonus * 0.5),
       colorWatch: "#4f46e5",
-      colorCtr: "#f59e0b",
+      colorCtr: "#d97706",
       badge: "RUNNER-UP",
     },
     {
       name: "Variant C · Hype Clickbait (0:25 Abandon)",
       ctr: 9.2,
       watchShare: 21 - (fitBonus ? 1 : 0),
-      colorWatch: "#fb7185",
-      colorCtr: "#f97316",
+      colorWatch: "#d97706",
+      colorCtr: "#4f46e5",
       badge: "DROPS EARLY",
     },
   ];
@@ -160,14 +155,14 @@ export const WatchTimeCompareChart: React.FC<{
     <div className="studio-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-rose-700 ring-1 ring-rose-200">
+          <span className="rounded-full border border-dashed border-slate-400/70 bg-white/[0.16] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
             Chart 2 · Watch-Time Test &amp; Compare
           </span>
           <h3 className="mt-1.5 text-sm font-extrabold text-slate-900">
             Why Watch-Time Share Beats Empty Clickbait CTR
           </h3>
-          <p className="text-xs text-slate-500">
-            YouTube&apos;s Test &amp; Compare awards victory by Watch-Time Share (teal/indigo) rather than high bounce CTR (amber/coral).
+          <p className="text-xs text-slate-600">
+            YouTube&apos;s Test &amp; Compare awards victory by Watch-Time Share (teal/indigo) rather than high bounce CTR (amber).
           </p>
         </div>
         <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-600">
@@ -175,7 +170,7 @@ export const WatchTimeCompareChart: React.FC<{
             <span className="h-2.5 w-2.5 rounded-sm bg-[#0d9488]" /> Watch-Time Share %
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#f59e0b]" /> Initial CTR %
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#d97706]" /> Initial CTR %
           </span>
         </div>
       </div>
@@ -193,11 +188,9 @@ export const WatchTimeCompareChart: React.FC<{
               <text x="580" y={y + 14} fill={v.colorWatch} fontSize="11" fontWeight="800">
                 {v.badge} · {v.watchShare}% Share
               </text>
-              {/* Watch-time share bar */}
-              <rect x="12" y={y + 22} width="350" height="12" rx="6" fill="#e2e8f0" />
+              <rect x="12" y={y + 22} width="350" height="12" rx="6" fill="rgba(148,163,184,0.28)" />
               <rect x="12" y={y + 22} width={watchW} height="12" rx="6" fill={v.colorWatch} />
-              {/* CTR bar */}
-              <rect x="385" y={y + 22} width="220" height="12" rx="6" fill="#fef3c7" />
+              <rect x="385" y={y + 22} width="220" height="12" rx="6" fill="rgba(217,119,6,0.16)" />
               <rect x="385" y={y + 22} width={ctrW} height="12" rx="6" fill={v.colorCtr} />
               <text x="615" y={y + 32} fill="#b45309" fontSize="11" fontWeight="700">
                 {v.ctr.toFixed(1)}% CTR
@@ -257,13 +250,13 @@ export const OriginalityCompoundingChart: React.FC = () => {
     <div className="studio-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 ring-1 ring-indigo-200">
+          <span className="rounded-full border border-dashed border-slate-400/70 bg-white/[0.16] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
             Chart 3 · Authentic Expression vs. Single-Rail vs. Copycat Cliff
           </span>
           <h3 className="mt-1.5 text-sm font-extrabold text-slate-900">
             90-Day Channel Trajectory: Multi-Rail Originality vs. Copy Trends
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             Click or hover any milestone below — time spent copying another creator stalls at Day 45 YPP review.
           </p>
         </div>
@@ -274,8 +267,8 @@ export const OriginalityCompoundingChart: React.FC = () => {
           <span className="inline-flex items-center gap-1.5 text-indigo-800">
             <span className="h-2.5 w-2.5 rounded-full bg-[#4f46e5]" /> AdSense-Only Original
           </span>
-          <span className="inline-flex items-center gap-1.5 text-rose-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" /> Trend-Copycat Cliff
+          <span className="inline-flex items-center gap-1.5 text-amber-800">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#d97706]" /> Trend-Copycat Cliff
           </span>
         </div>
       </div>
@@ -338,7 +331,7 @@ export const OriginalityCompoundingChart: React.FC = () => {
         ))}
       </svg>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200/80 bg-white/75 px-3.5 py-2 text-xs backdrop-blur-sm">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-300/65 bg-white/[0.16] px-3.5 py-2 text-xs">
         <span className="font-bold text-slate-900">
           {sel.day}: <span className="font-normal text-slate-700">{sel.note}</span>
         </span>

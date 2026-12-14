@@ -877,7 +877,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                 New Video Blueprint
               </h2>
               <div className="flex items-center gap-2">
-                <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                <span className="rounded-full border border-slate-300/65 bg-white/[0.14] px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                   {activeFormatMeta.badge}
                 </span>
                 <span className="rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
@@ -979,7 +979,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                         className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold transition ${
                           durationMinutes === preset
                             ? "border-teal-500 bg-teal-50 text-teal-800"
-                            : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                            : "border-slate-300/70 bg-white/[0.16] text-slate-700 hover:border-slate-400"
                         }`}
                       >
                         {preset < 1 ? `${preset * 60}s` : `${preset}m`}
@@ -1081,7 +1081,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
             </div>
 
             {videos.length === 0 ? (
-              <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
+              <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300/75 bg-white/[0.14] p-8 text-center">
                 <Film className="mb-2 h-8 w-8 text-teal-600/50" />
                 <p className="text-xs font-medium text-slate-700">No studio projects yet</p>
                 <p className="mt-1 text-[11px] text-slate-500">
@@ -1099,7 +1099,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                       className={`group flex cursor-pointer items-start justify-between gap-2 rounded-xl border p-3 transition ${
                         selected
                           ? "border-teal-500 bg-teal-50/60 shadow-sm"
-                          : "border-slate-200 bg-slate-50/70 hover:border-teal-300 hover:bg-white"
+                          : "border-slate-300/65 bg-white/[0.14] hover:border-teal-600/50 hover:bg-white/[0.24]"
                       }`}
                     >
                       <div className="min-w-0 flex-1">
@@ -1107,7 +1107,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                           <p className="truncate text-xs font-semibold text-slate-900">{v.title}</p>
                         </div>
                         <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
-                          <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200">
+                          <span className="rounded border border-slate-300/65 bg-white/[0.18] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200">
                             {v.aspect_ratio}
                           </span>
                           <span>{v.format.replace(/_/g, " ")}</span>
@@ -1221,7 +1221,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                           </linearGradient>
                         </defs>
 
-                        <rect x="0" y="0" width={svgW} height={svgH} fill="#f8fafc" rx="6" />
+                        <rect x="0" y="0" width={svgW} height={svgH} fill="rgba(255,255,255,0.16)" rx="6" />
 
                         {/* Horizontal percentage reference lines */}
                         {[100, 75, 50].map((lvl) => {
@@ -1302,7 +1302,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                         <span className="w-28 shrink-0 text-[11px] font-semibold text-slate-800">
                           Visuals &amp; Motion
                         </span>
-                        <div className="relative h-9 flex-1 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                        <div className="relative h-9 flex-1 overflow-hidden rounded-lg border border-slate-300/70 bg-white/[0.16]">
                           {effectiveActiveVideo.scenes.map((scene) => {
                             const left = (scene.start_sec / totalDur) * 100;
                             const width = Math.max(
@@ -1321,7 +1321,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                                 className={`absolute top-0.5 bottom-0.5 flex flex-col justify-center overflow-hidden rounded border px-1.5 text-left transition ${
                                   isActive
                                     ? "border-teal-500 bg-teal-50 text-teal-900 shadow-sm"
-                                    : "border-slate-200 bg-slate-50 text-slate-800 hover:border-teal-400 hover:bg-teal-50/40"
+                                    : "border-slate-300/65 bg-white/[0.16] text-slate-800 hover:border-teal-600/55 hover:bg-teal-50/40"
                                 }`}
                               >
                                 <span className="truncate text-[10px] font-semibold">
@@ -1345,7 +1345,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                         <span className="w-28 shrink-0 text-[11px] font-semibold text-amber-700">
                           Transient Stamps
                         </span>
-                        <div className="relative h-7 flex-1 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                        <div className="relative h-7 flex-1 overflow-hidden rounded-lg border border-slate-300/70 bg-white/[0.16]">
                           {effectiveActiveVideo.scenes
                             .filter((s) => Boolean(s.transient_stamp))
                             .map((scene) => {
@@ -1379,7 +1379,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                         <span className="w-28 shrink-0 text-[11px] font-semibold text-sky-700">
                           Karaoke Captions
                         </span>
-                        <div className="relative h-7 flex-1 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                        <div className="relative h-7 flex-1 overflow-hidden rounded-lg border border-slate-300/70 bg-white/[0.16]">
                           {effectiveActiveVideo.scenes.map((scene) => {
                             const left = (scene.start_sec / totalDur) * 100;
                             const width = Math.max(
@@ -1435,7 +1435,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                         className={`rounded-xl border p-3 text-left transition ${
                           isPlayingScene
                             ? "border-teal-500 bg-teal-50/50 shadow-sm"
-                            : "border-slate-200 bg-slate-50/70 hover:border-teal-300 hover:bg-white"
+                            : "border-slate-300/65 bg-white/[0.14] hover:border-teal-600/50 hover:bg-white/[0.24]"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -1481,7 +1481,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveStep("brief")}
-                className="studio-btn-primary mt-4 px-4 py-2 text-xs"
+                className="studio-btn-secondary mt-4 px-4 py-2 text-xs"
               >
                 Go to 1. Brief, Format &amp; Script
               </button>
@@ -1520,7 +1520,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                   </button>
                 </div>
 
-                <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <div className="space-y-2.5 studio-subcard p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-700">
@@ -1658,7 +1658,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                           {copiedKey === "desc" ? "Copied!" : "Copy description"}
                         </button>
                       </div>
-                      <p className="mt-1 line-clamp-4 rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-600">
+                      <p className="mt-1 line-clamp-4 rounded-lg border border-slate-300/65 bg-white/[0.16] p-2.5 text-xs text-slate-700">
                         {effectiveActiveVideo.description}
                       </p>
                     </div>
@@ -1686,7 +1686,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                   </div>
 
                   <div className="space-y-2 text-xs">
-                    <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                    <div className="flex items-center justify-between rounded-lg border border-slate-300/65 bg-white/[0.16] px-3 py-2">
                       <span className="text-slate-700">Zero-CTA Purity</span>
                       {effectiveActiveVideo.preflight.zero_cta_passed ? (
                         <span className="flex items-center gap-1 font-semibold text-emerald-700">
@@ -1699,7 +1699,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                    <div className="flex items-center justify-between rounded-lg border border-slate-300/65 bg-white/[0.16] px-3 py-2">
                       <span className="text-slate-700">Title Hygiene</span>
                       <span
                         className={`font-semibold ${
@@ -1714,7 +1714,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                    <div className="flex items-center justify-between rounded-lg border border-slate-300/65 bg-white/[0.16] px-3 py-2">
                       <span className="text-slate-700">Synthetic / Altered Media Disclosure</span>
                       <span className="font-semibold text-amber-700">
                         {effectiveActiveVideo.preflight.synthetic_disclosure_required
@@ -1724,7 +1724,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                     </div>
 
                     {/* Paid Promotion / Sponsorship Disclosure Reminder */}
-                    <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+                    <div className="rounded-lg border border-slate-300/65 bg-white/[0.16] px-3 py-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-1.5 font-medium text-slate-800">
                           <Megaphone className="h-3.5 w-3.5 text-amber-600" />
@@ -1776,7 +1776,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                       className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold transition ${
                         autoDubbingEnabled
                           ? "border-teal-500 bg-teal-50 text-teal-800"
-                          : "border-slate-300 bg-slate-100 text-slate-600"
+                          : "border-slate-300/70 bg-white/[0.16] text-slate-600"
                       }`}
                     >
                       {autoDubbingEnabled
@@ -1811,7 +1811,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                     ].map((item) => (
                       <label
                         key={item.key}
-                        className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 hover:bg-white"
+                        className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-slate-300/65 bg-white/[0.14] px-3 py-2 hover:bg-white/[0.24]"
                       >
                         <span className="text-slate-700">{item.label}</span>
                         <input
@@ -1830,7 +1830,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                     {AUTO_DUB_SAMPLE_LANGS.map((lang) => (
                       <span
                         key={lang}
-                        className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-600"
+                        className="rounded-md border border-slate-300/65 bg-white/[0.16] px-1.5 py-0.5 text-[10px] font-medium text-slate-600"
                       >
                         {lang}
                       </span>
@@ -1866,7 +1866,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   {/* OpenReel v1.2.0 JSON */}
-                  <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+                  <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-300/65 bg-white/[0.16] p-3.5">
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
@@ -1916,7 +1916,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                   </div>
 
                   {/* .srt Captions */}
-                  <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+                  <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-300/65 bg-white/[0.16] p-3.5">
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
@@ -1960,7 +1960,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                   </div>
 
                   {/* Colab L4 Cloud Render Script */}
-                  <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+                  <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-300/65 bg-white/[0.16] p-3.5">
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
@@ -2005,12 +2005,12 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                 </div>
 
                 {/* Compact Export Source Inspector */}
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="studio-subcard p-3">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                       Export Payload Inspector
                     </span>
-                    <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+                    <div className="inline-flex rounded-lg border border-slate-300/70 bg-white/[0.16] p-0.5">
                       {(
                         [
                           { id: "colab", label: "Colab L4 Script" },
@@ -2022,10 +2022,10 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                           key={tab.id}
                           type="button"
                           onClick={() => setExportInspectTab(tab.id)}
-                          className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                          className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition ${
                             exportInspectTab === tab.id
-                              ? "bg-teal-600 text-white"
-                              : "text-slate-600 hover:text-slate-900"
+                              ? "border-teal-600/60 bg-teal-500/[0.12] text-teal-900"
+                              : "border-transparent text-slate-600 hover:text-slate-900"
                           }`}
                         >
                           {tab.label}
@@ -2033,7 +2033,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
                       ))}
                     </div>
                   </div>
-                  <pre className="max-h-44 overflow-auto rounded-lg border border-slate-200 bg-white p-3 font-mono text-[11px] text-slate-800">
+                  <pre className="max-h-44 overflow-auto rounded-lg border border-slate-300/65 bg-white/[0.18] p-3 font-mono text-[11px] text-slate-800">
                     {exportInspectTab === "colab"
                       ? effectiveActiveVideo.colab_l4_script
                       : exportInspectTab === "srt"
@@ -2055,7 +2055,7 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveStep("brief")}
-                className="studio-btn-primary mt-4 px-4 py-2 text-xs"
+                className="studio-btn-secondary mt-4 px-4 py-2 text-xs"
               >
                 Go to 1. Brief, Format &amp; Script
               </button>
