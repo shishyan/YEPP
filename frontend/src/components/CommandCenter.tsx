@@ -17,11 +17,14 @@ import {
 } from "../types";
 import { PageHeroCard } from "./PageHeroCard";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
+import { TriColorKpiStrip } from "./TriColorKpiStrip";
 
 interface CommandCenterProps {
   archetype: CreatorArchetype;
-  onNavigateTab: (tab: StudioTab) => void;
+  onNavigateTab: (tab: StudioTab, section?: string) => void;
   onRemixToVideo: (topic: string) => void;
+  activeSection?: string;
+  onSectionChange?: (sec: string) => void;
 }
 
 interface NichePoint {
@@ -61,8 +64,15 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
   archetype,
   onNavigateTab,
   onRemixToVideo,
+  activeSection,
+  onSectionChange,
 }) => {
-  const [section, setSection] = useState<string>("gates");
+  const [localSection, setLocalSection] = useState<string>("gates");
+  const section = activeSection ?? localSection;
+  const setSection = (next: string) => {
+    setLocalSection(next);
+    onSectionChange?.(next);
+  };
   const [scenario, setScenario] = useState<"conservative" | "baseline" | "breakout">("baseline");
   const [hoverMonthIdx, setHoverMonthIdx] = useState<number | null>(null);
   const [selectedNiche, setSelectedNiche] = useState<NichePoint>(NICHE_POINTS[2]);
@@ -91,10 +101,17 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
   const revenueCurve = useMemo(() => {
     const mult = scenario === "conservative" ? 0.65 : scenario === "breakout" ? 1.75 : 1.0;
     return MONTHS.map((month, i) => {
-      const growth = Math.pow(1.16, i) * mult;
-      const adSense = Math.round(1100 * growth);
-      const digitalProducts = Math.round(850 * Math.pow(1.22, i) * mult);
-      return { month, adSense, digitalProducts, total: adSense + digitalProducts };
+      const growth = Math.pow(1.15, i) * mult;
+      const adSense = Math.round(1050 * growth);
+      const shoppingFan = Math.round(520 * Math.pow(1.19, i) * mult);
+      const digitalProducts = Math.round(720 * Math.pow(1.23, i) * mult);
+      return {
+        month,
+        adSense,
+        shoppingFan,
+        digitalProducts,
+        total: adSense + shoppingFan + digitalProducts,
+      };
     });
   }, [scenario]);
 
@@ -110,8 +127,9 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
     const pts = revenueCurve.map((p, i) => {
       const x = padX + (i / (revenueCurve.length - 1)) * iw;
       const yAd = padY + ih - (p.adSense / maxTotal) * ih;
+      const yShop = padY + ih - ((p.adSense + p.shoppingFan) / maxTotal) * ih;
       const yTotal = padY + ih - (p.total / maxTotal) * ih;
-      return { ...p, x, yAd, yTotal };
+      return { ...p, x, yAd, yShop, yTotal };
     });
 
     const baseLineY = padY + ih;
@@ -119,8 +137,8 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
       pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.yAd.toFixed(1)}`).join(" ") +
       ` L ${pts[pts.length - 1].x.toFixed(1)} ${baseLineY} L ${pts[0].x.toFixed(1)} ${baseLineY} Z`;
 
-    const totalAreaPath =
-      pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.yTotal.toFixed(1)}`).join(" ") +
+    const shopAreaPath =
+      pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.yShop.toFixed(1)}`).join(" ") +
       " " +
       [...pts]
         .reverse()
@@ -128,11 +146,20 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
         .join(" ") +
       " Z";
 
+    const totalAreaPath =
+      pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.yTotal.toFixed(1)}`).join(" ") +
+      " " +
+      [...pts]
+        .reverse()
+        .map((p) => `L ${p.x.toFixed(1)} ${p.yShop.toFixed(1)}`)
+        .join(" ") +
+      " Z";
+
     const totalLinePath = pts
       .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.yTotal.toFixed(1)}`)
       .join(" ");
 
-    return { w, h, padX, padY, iw, ih, maxTotal, pts, adPath, totalAreaPath, totalLinePath };
+    return { w, h, padX, padY, iw, ih, maxTotal, pts, adPath, shopAreaPath, totalAreaPath, totalLinePath };
   }, [revenueCurve]);
 
   const simProjection = useMemo(() => {
@@ -140,18 +167,23 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
     const monthlyUploads = uploadsPerDay * 30;
     const monthlyViews = monthlyUploads * avgViewsPerVid * antiFarmPenalty;
     const monthlyAd = (monthlyViews / 1000) * simRpm;
+    const monthlyShop = monthlyViews * 0.0022 * 18;
     const monthlyProd = monthlyViews * (productConvPct / 100) * 29;
-    const monthlyTotal = Math.round(monthlyAd + monthlyProd);
+    const monthlyTotal = Math.round(monthlyAd + monthlyShop + monthlyProd);
 
     const points = Array.from({ length: 12 }, (_, m) => {
       const monthNum = (m + 1) * 2;
       const comp = Math.pow(1.06, m) * antiFarmPenalty;
-      return { label: `M${monthNum}`, val: Math.round(monthlyTotal * comp) };
+      const ad = Math.round(monthlyAd * comp);
+      const shop = Math.round(monthlyShop * comp * Math.pow(1.02, m));
+      const prod = Math.round(monthlyProd * comp * Math.pow(1.03, m));
+      return { label: `M${monthNum}`, ad, shop, prod, val: ad + shop + prod };
     });
     const maxVal = Math.max(1000, ...points.map((p) => p.val));
     return {
       monthlyTotal,
       monthlyAd: Math.round(monthlyAd),
+      monthlyShop: Math.round(monthlyShop),
       monthlyProd: Math.round(monthlyProd),
       annualRunRate: monthlyTotal * 12,
       yppPenaltyActive: uploadsPerDay > 2,
@@ -193,34 +225,38 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
       {/* SECTION 1: YPP TIERS & MULTI-RAIL REVENUE */}
       {section === "gates" && (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div className="studio-card p-4">
-              <p className="text-xs font-medium text-slate-500">Channel Safety Index</p>
-              <p className="mt-1 text-2xl font-extrabold text-teal-700">91.4 / 100</p>
-              <p className="mt-1 text-[11px] font-semibold text-emerald-700">Inauthentic &amp; Reused Safe</p>
-            </div>
-            <div className="studio-card p-4">
-              <p className="text-xs font-medium text-slate-500">Month-12 Forecast</p>
-              <p className="mt-1 text-2xl font-extrabold text-slate-900">
-                ${areaChart.pts[areaChart.pts.length - 1].total.toLocaleString()}
-              </p>
-              <p className="mt-1 text-[11px] font-medium text-amber-700">AdSense + Multi-Rail Funnels</p>
-            </div>
-            <div className="studio-card p-4">
-              <p className="text-xs font-medium text-slate-500">Active Monetization Rails</p>
-              <p className="mt-1 text-2xl font-extrabold text-sky-700">
-                {activeArchetype.monetizationRails.length} Rails
-              </p>
-              <p className="mt-1 truncate text-[11px] text-slate-500">
-                {activeArchetype.monetizationRails.join(" · ")}
-              </p>
-            </div>
-            <div className="studio-card p-4">
-              <p className="text-xs font-medium text-slate-500">Autopilot Cadence Cap</p>
-              <p className="mt-1 text-2xl font-extrabold text-emerald-700">&le; 2/day</p>
-              <p className="mt-1 text-[11px] text-slate-500">24h Human Review Buffer</p>
-            </div>
-          </div>
+          <TriColorKpiStrip
+            items={[
+              {
+                label: "Channel Safety Index",
+                value: "91.4 / 100",
+                sub: "Inauthentic & Reused Safe",
+                color: "teal",
+                pct: 91,
+              },
+              {
+                label: "Month-12 Forecast",
+                value: `$${areaChart.pts[areaChart.pts.length - 1].total.toLocaleString()}`,
+                sub: "AdSense + Shopping + Products",
+                color: "indigo",
+                pct: 84,
+              },
+              {
+                label: "Active Monetization Rails",
+                value: `${activeArchetype.monetizationRails.length} Rails`,
+                sub: activeArchetype.monetizationRails.join(" · "),
+                color: "amber",
+                pct: Math.min(100, activeArchetype.monetizationRails.length * 18),
+              },
+              {
+                label: "Autopilot Cadence Cap",
+                value: "≤ 2/day",
+                sub: "24h Human Review Buffer",
+                color: "sky",
+                pct: 75,
+              },
+            ]}
+          />
 
           <div className="studio-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -264,12 +300,12 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="studio-subcard border-teal-200/80 p-3.5">
                 <div className="flex justify-between text-xs font-semibold">
                   <span className="text-slate-700">Subscribers</span>
                   <span className="font-mono text-teal-700">{curSubs.toLocaleString()} / 1,000</span>
                 </div>
-                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-teal-100/80">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all"
                     style={{ width: `${Math.min(100, (curSubs / 1000) * 100)}%` }}
@@ -286,16 +322,16 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                 />
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="studio-subcard border-indigo-200/80 p-3.5">
                 <div className="flex justify-between text-xs font-semibold">
                   <span className="text-slate-700">Long-Form Watch Hours (365d)</span>
-                  <span className="font-mono text-emerald-700">
+                  <span className="font-mono text-indigo-700">
                     {curWatchHours.toLocaleString()} / {targetHours.toLocaleString()}h
                   </span>
                 </div>
-                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-indigo-100/80">
                   <div
-                    className="h-full rounded-full bg-emerald-500 transition-all"
+                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all"
                     style={{ width: `${Math.min(100, (curWatchHours / targetHours) * 100)}%` }}
                   />
                 </div>
@@ -306,20 +342,20 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                   step={100}
                   value={curWatchHours}
                   onChange={(e) => setCurWatchHours(Number(e.target.value))}
-                  className="mt-2 w-full accent-emerald-600"
+                  className="mt-2 w-full accent-indigo-600"
                 />
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="studio-subcard border-amber-200/80 p-3.5">
                 <div className="flex justify-between text-xs font-semibold">
                   <span className="text-slate-700">Public Shorts Views (90d)</span>
                   <span className="font-mono text-amber-700">
                     {curShortsViewsM.toFixed(1)}M / {targetShortsM}.0M
                   </span>
                 </div>
-                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-amber-100/80">
                   <div
-                    className="h-full rounded-full bg-amber-500 transition-all"
+                    className="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all"
                     style={{ width: `${Math.min(100, (curShortsViewsM / targetShortsM) * 100)}%` }}
                   />
                 </div>
@@ -368,11 +404,21 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 studio-subcard px-3.5 py-2 text-xs">
               <span className="font-semibold text-slate-800">{activeHover.month} Breakdown:</span>
-              <div className="flex flex-wrap items-center gap-4">
-                <span className="text-teal-700">AdSense: <strong>${activeHover.adSense.toLocaleString()}</strong></span>
-                <span className="text-amber-700">Products: <strong>${activeHover.digitalProducts.toLocaleString()}</strong></span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 text-teal-700">
+                  <span className="h-2 w-2 rounded-full bg-teal-600" />
+                  AdSense: <strong>${activeHover.adSense.toLocaleString()}</strong>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-indigo-700">
+                  <span className="h-2 w-2 rounded-full bg-indigo-600" />
+                  Shopping &amp; Fan: <strong>${activeHover.shoppingFan.toLocaleString()}</strong>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-amber-700">
+                  <span className="h-2 w-2 rounded-full bg-amber-500" />
+                  Products: <strong>${activeHover.digitalProducts.toLocaleString()}</strong>
+                </span>
                 <span className="text-slate-900">Total: <strong>${activeHover.total.toLocaleString()}/mo</strong></span>
               </div>
             </div>
@@ -384,12 +430,16 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
             >
               <defs>
                 <linearGradient id="yeppAdGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#0d9488" stopOpacity="0.45" />
-                  <stop offset="100%" stopColor="#0d9488" stopOpacity="0.06" />
+                  <stop offset="0%" stopColor="#0d9488" stopOpacity="0.52" />
+                  <stop offset="100%" stopColor="#0d9488" stopOpacity="0.08" />
+                </linearGradient>
+                <linearGradient id="yeppShopGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.52" />
+                  <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.14" />
                 </linearGradient>
                 <linearGradient id="yeppProdGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.50" />
-                  <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.12" />
+                  <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.58" />
+                  <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.16" />
                 </linearGradient>
               </defs>
               {[0.25, 0.5, 0.75, 1].map((t) => {
@@ -402,12 +452,15 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                 );
               })}
               <path d={areaChart.adPath} fill="url(#yeppAdGrad)" />
+              <path d={areaChart.shopAreaPath} fill="url(#yeppShopGrad)" />
               <path d={areaChart.totalAreaPath} fill="url(#yeppProdGrad)" />
               <path d={areaChart.totalLinePath} fill="none" stroke="#d97706" strokeWidth="2.5" />
               {areaChart.pts.map((p, idx) => (
                 <g key={p.month} onMouseEnter={() => setHoverMonthIdx(idx)} className="cursor-pointer">
                   <text x={p.x} y={areaChart.h - 4} textAnchor="middle" fill="#64748b" fontSize="10">{p.month}</text>
                   <circle cx={p.x} cy={p.yTotal} r={hoverMonthIdx === idx ? 5.5 : 3.5} fill="#d97706" stroke="#ffffff" strokeWidth="1.5" />
+                  <circle cx={p.x} cy={p.yShop} r={2.5} fill="#4f46e5" stroke="#ffffff" strokeWidth="1" />
+                  <circle cx={p.x} cy={p.yAd} r={2.5} fill="#0d9488" stroke="#ffffff" strokeWidth="1" />
                   <rect x={p.x - 18} y={areaChart.padY} width={36} height={areaChart.ih} fill="transparent" />
                 </g>
               ))}
@@ -538,36 +591,48 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
                 <input type="range" min={0.1} max={1.5} step={0.05} value={productConvPct} onChange={(e) => setProductConvPct(Number(e.target.value))} className="mt-2 w-full accent-emerald-600" />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-teal-200 bg-teal-50/70 p-3 sm:col-span-2">
+              <div className="flex items-center justify-between rounded-xl border border-teal-200 bg-teal-50/75 p-3 sm:col-span-2 backdrop-blur-sm">
                 <div>
                   <p className="text-[11px] font-medium text-teal-800">Simulated Blended Monthly</p>
                   <p className="text-xl font-extrabold text-slate-900">${simProjection.monthlyTotal.toLocaleString()}/mo</p>
                 </div>
-                <div className="text-right text-xs font-semibold">
+                <div className="text-right text-xs font-semibold space-y-0.5">
                   <p className="text-teal-700">AdSense: ${simProjection.monthlyAd.toLocaleString()}</p>
+                  <p className="text-indigo-700">Shopping: ${simProjection.monthlyShop.toLocaleString()}</p>
                   <p className="text-amber-700">Offers: ${simProjection.monthlyProd.toLocaleString()}</p>
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-4 lg:col-span-7">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-800">24-Month Compounding Curve</span>
-                <span className="font-mono font-bold text-amber-700">Run Rate: ${simProjection.annualRunRate.toLocaleString()}/yr</span>
+            <div className="flex flex-col justify-between studio-subcard p-4 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-slate-800">24-Month 3-Rail Compounding Curve</span>
+                <div className="flex items-center gap-3 text-[11px]">
+                  <span className="inline-flex items-center gap-1 text-teal-700"><span className="h-2 w-2 rounded-sm bg-teal-600" />Ad</span>
+                  <span className="inline-flex items-center gap-1 text-indigo-700"><span className="h-2 w-2 rounded-sm bg-indigo-600" />Shop</span>
+                  <span className="inline-flex items-center gap-1 text-amber-700"><span className="h-2 w-2 rounded-sm bg-amber-500" />Offer</span>
+                  <span className="font-mono font-bold text-indigo-700">${simProjection.annualRunRate.toLocaleString()}/yr</span>
+                </div>
               </div>
               <div className="mt-3 flex h-36 items-end gap-2">
                 {simProjection.points.map((pt) => {
-                  const hPct = Math.max(8, Math.round((pt.val / simProjection.maxVal) * 100));
+                  const totalH = Math.max(12, Math.round((pt.val / simProjection.maxVal) * 100));
+                  const adRatio = pt.val > 0 ? Math.round((pt.ad / pt.val) * 100) : 50;
+                  const shopRatio = pt.val > 0 ? Math.round((pt.shop / pt.val) * 100) : 20;
+                  const prodRatio = Math.max(0, 100 - adRatio - shopRatio);
                   return (
                     <div key={pt.label} className="group flex flex-1 flex-col items-center gap-1">
                       <span className="text-[9px] font-mono text-slate-600 opacity-0 transition group-hover:opacity-100">${Math.round(pt.val / 1000)}k</span>
                       <div className="flex h-24 w-full items-end">
-                        <div
-                          className={`w-full rounded-t-md transition-all duration-300 ${
-                            simProjection.yppPenaltyActive ? "bg-gradient-to-t from-rose-600 to-rose-400" : "bg-gradient-to-t from-teal-600 to-emerald-400"
-                          }`}
-                          style={{ height: `${hPct}%` }}
-                        />
+                        {simProjection.yppPenaltyActive ? (
+                          <div className="w-full rounded-t-md bg-gradient-to-t from-rose-600 to-rose-400 transition-all duration-300" style={{ height: `${totalH}%` }} />
+                        ) : (
+                          <div className="flex w-full flex-col-reverse overflow-hidden rounded-t-md transition-all duration-300" style={{ height: `${totalH}%` }}>
+                            <div className="w-full bg-teal-600" style={{ height: `${adRatio}%` }} />
+                            <div className="w-full bg-indigo-600" style={{ height: `${shopRatio}%` }} />
+                            <div className="w-full bg-amber-400" style={{ height: `${prodRatio}%` }} />
+                          </div>
+                        )}
                       </div>
                       <span className="text-[10px] text-slate-500">{pt.label}</span>
                     </div>

@@ -21,8 +21,14 @@ import { api, downloadTextFile } from "../api";
 import type { DigitalProductRecord, ProductType, StoreAnalysisResponse } from "../types";
 import { PageHeroCard } from "./PageHeroCard";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
+import { TriColorKpiStrip } from "./TriColorKpiStrip";
 
 type ProductTabId = "builder" | "funnel";
+
+interface ProductSuiteProps {
+  activeSection?: string;
+  onSectionChange?: (sec: string) => void;
+}
 
 const PRODUCT_TYPES: Array<{
   type: ProductType;
@@ -35,8 +41,16 @@ const PRODUCT_TYPES: Array<{
   { type: "landing_page", label: "Landing Page", icon: Globe },
 ];
 
-export const ProductSuite: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<ProductTabId>("builder");
+export const ProductSuite: React.FC<ProductSuiteProps> = ({
+  activeSection,
+  onSectionChange,
+}) => {
+  const [localTab, setLocalTab] = useState<ProductTabId>("builder");
+  const activeTab = (activeSection as ProductTabId | undefined) ?? localTab;
+  const setActiveTab = (next: ProductTabId) => {
+    setLocalTab(next);
+    onSectionChange?.(next);
+  };
   const [products, setProducts] = useState<DigitalProductRecord[]>([]);
   const [activeProduct, setActiveProduct] = useState<DigitalProductRecord | null>(null);
   const [previewMode, setPreviewMode] = useState<"html" | "raw">("html");
@@ -178,6 +192,39 @@ export const ProductSuite: React.FC = () => {
             </span>
           ) : undefined
         }
+      />
+
+      <TriColorKpiStrip
+        items={[
+          {
+            label: "Vault Digital Assets",
+            value: String(products.length),
+            sub: "Ready-to-Sell Creator IP",
+            color: "teal",
+            pct: Math.min(100, Math.max(25, products.length * 18)),
+          },
+          {
+            label: "Active Revenue Rails",
+            value: "5+ Streams",
+            sub: "AdSense, Shopping, Live Jewels & Direct",
+            color: "indigo",
+            pct: 92,
+          },
+          {
+            label: "Store Est. Revenue",
+            value: storeAnalysis ? `$${storeAnalysis.est_monthly_revenue_usd.toLocaleString()}` : "$29–$99",
+            sub: storeAnalysis ? `${storeAnalysis.est_conversion_rate_pct.toFixed(1)}% Store CVR` : "High-Margin Digital Offer",
+            color: "amber",
+            pct: 85,
+          },
+          {
+            label: "Funnel Readiness",
+            value: "2026 Compliant",
+            sub: "Zero Spam · Disclosure-Safe Links",
+            color: "sky",
+            pct: 96,
+          },
+        ]}
       />
 
       {/* TAB 1: ASSET BUILDER & LIVE PREVIEW */}
@@ -449,25 +496,25 @@ export const ProductSuite: React.FC = () => {
             {storeAnalysis && (
               <div className="space-y-4 pt-1">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="studio-subcard border-t-2 border-t-sky-500 p-3">
                     <p className="text-[11px] text-slate-600">Est. Monthly Visitors</p>
-                    <p className="mt-1 text-lg font-bold text-slate-900">
+                    <p className="mt-1 text-lg font-bold text-sky-700">
                       {storeAnalysis.est_monthly_visitors.toLocaleString()}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="studio-subcard border-t-2 border-t-indigo-500 p-3">
                     <p className="text-[11px] text-slate-600">Conversion Rate</p>
-                    <p className="mt-1 text-lg font-bold text-emerald-700">
+                    <p className="mt-1 text-lg font-bold text-indigo-700">
                       {storeAnalysis.est_conversion_rate_pct.toFixed(1)}%
                     </p>
                   </div>
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="studio-subcard border-t-2 border-t-amber-500 p-3">
                     <p className="text-[11px] text-slate-600">Avg Order Value</p>
                     <p className="mt-1 text-lg font-bold text-amber-700">
                       ${storeAnalysis.avg_order_value_usd.toFixed(2)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="studio-subcard border-t-2 border-t-teal-500 p-3">
                     <p className="text-[11px] text-slate-600">Est. Monthly Revenue</p>
                     <p className="mt-1 text-lg font-bold text-teal-700">
                       ${storeAnalysis.est_monthly_revenue_usd.toLocaleString()}

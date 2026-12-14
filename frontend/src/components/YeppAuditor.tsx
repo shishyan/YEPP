@@ -31,8 +31,14 @@ import { api, downloadTextFile } from "../api";
 import type { AuditVideoItem, DimensionScore, YppAuditReport } from "../types";
 import { PageHeroCard } from "./PageHeroCard";
 import { FlowSection, SectionFlowBar, SectionNavFooter } from "./SectionFlowBar";
+import { TriColorKpiStrip } from "./TriColorKpiStrip";
 
 type AuditSectionId = "scorecard" | "charts" | "breakdown";
+
+interface YeppAuditorProps {
+  activeSection?: string;
+  onSectionChange?: (sec: string) => void;
+}
 
 const PRESET_HANDLES = [
   "@guru-kula-desam",
@@ -229,8 +235,16 @@ function buildMarkdownScorecard(report: YppAuditReport): string {
   return lines.join("\n");
 }
 
-export const YeppAuditor: React.FC = () => {
-  const [activeSection, setActiveSection] = useState<AuditSectionId>("scorecard");
+export const YeppAuditor: React.FC<YeppAuditorProps> = ({
+  activeSection: extSection,
+  onSectionChange,
+}) => {
+  const [localSection, setLocalSection] = useState<AuditSectionId>("scorecard");
+  const activeSection = (extSection as AuditSectionId | undefined) ?? localSection;
+  const setActiveSection = (next: AuditSectionId) => {
+    setLocalSection(next);
+    onSectionChange?.(next);
+  };
   const [handleOrUrl, setHandleOrUrl] = useState("@influenzian");
   const [useLiveYtdlp, setUseLiveYtdlp] = useState(true);
   const [running, setRunning] = useState(false);
@@ -449,6 +463,11 @@ export const YeppAuditor: React.FC = () => {
       .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
       .join(" ");
 
+    const elitePts = dims.map((_, i) => pointAt(i, 9.0 / 10));
+    const eliteAttr = elitePts
+      .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+      .join(" ");
+
     const axes = dims.map((dim, i) => {
       const outer = pointAt(i, 1);
       const labelPt = pointAt(i, 1, 24);
@@ -479,6 +498,7 @@ export const YeppAuditor: React.FC = () => {
       cy,
       ringPolygons,
       benchmarkAttr,
+      eliteAttr,
       axes,
       dataPolygonAttr,
     };
@@ -816,38 +836,43 @@ export const YeppAuditor: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7">
-                  <div className="studio-card p-4">
-                    <p className="text-xs font-medium text-slate-500">Videos Analyzed</p>
-                    <p className="mt-1 text-2xl font-bold text-slate-900">
-                      {report.total_videos_analyzed}
-                    </p>
-                    <p className="mt-1 text-[11px] text-slate-500">
-                      {report.long_form_count} Long · {report.shorts_count} Shorts (&le;180s)
-                    </p>
-                  </div>
-                  <div className="studio-card p-4">
-                    <p className="text-xs font-medium text-slate-500">Median Views</p>
-                    <p className="mt-1 text-2xl font-bold text-teal-700">
-                      {formatNumber(report.median_views)}
-                    </p>
-                    <p className="mt-1 text-[11px] text-slate-500">Baseline per upload</p>
-                  </div>
-                  <div className="studio-card p-4">
-                    <p className="text-xs font-medium text-slate-500">Average Views</p>
-                    <p className="mt-1 text-2xl font-bold text-amber-700">
-                      {formatNumber(report.avg_views)}
-                    </p>
-                    <p className="mt-1 text-[11px] text-slate-500">Mean across sample</p>
-                  </div>
-                  <div className="studio-card p-4">
-                    <p className="text-xs font-medium text-slate-500">Pass Dimensions</p>
-                    <p className="mt-1 text-2xl font-bold text-slate-900">
-                      {report.dimensions.filter((d) => d.status === "pass").length}/
-                      {report.dimensions.length}
-                    </p>
-                    <p className="mt-1 text-[11px] text-slate-500">TubeShield 7-pt check</p>
-                  </div>
+                <div className="lg:col-span-7">
+                  <TriColorKpiStrip
+                    items={[
+                      {
+                        label: "Videos Analyzed",
+                        value: String(report.total_videos_analyzed),
+                        sub: `${report.long_form_count} Long · ${report.shorts_count} Shorts (≤180s)`,
+                        color: "indigo",
+                        pct: Math.min(100, report.total_videos_analyzed * 2),
+                      },
+                      {
+                        label: "Median Views",
+                        value: formatNumber(report.median_views),
+                        sub: "Baseline per upload",
+                        color: "teal",
+                        pct: 84,
+                      },
+                      {
+                        label: "Average Views",
+                        value: formatNumber(report.avg_views),
+                        sub: "Mean across sample",
+                        color: "amber",
+                        pct: 78,
+                      },
+                      {
+                        label: "Pass Dimensions",
+                        value: `${report.dimensions.filter((d) => d.status === "pass").length}/${report.dimensions.length}`,
+                        sub: "TubeShield 7-pt check",
+                        color: "sky",
+                        pct: Math.round(
+                          (report.dimensions.filter((d) => d.status === "pass").length /
+                            Math.max(1, report.dimensions.length)) *
+                            100
+                        ),
+                      },
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -1020,13 +1045,17 @@ export const YeppAuditor: React.FC = () => {
                       7-Axis Compliance Radar
                     </h2>
                     <p className="text-xs text-slate-600">
-                      Channel profile vs. dashed 7.5/10 YPP-Safe Benchmark polygon.
+                      Channel score vs. dashed 7.5 Safe Line and 9.0 Top-Creator target polygon.
                     </p>
                   </div>
-                  <div className="flex items-center gap-3 text-[11px] text-slate-600">
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
                     <span className="inline-flex items-center gap-1.5">
                       <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
-                      Score
+                      Channel Score
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="inline-block w-4 border-t-2 border-dotted border-indigo-600" />
+                      9.0 Top-Creator
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <span className="inline-block w-4 border-t-2 border-dashed border-amber-600" />
@@ -1071,6 +1100,14 @@ export const YeppAuditor: React.FC = () => {
                           strokeWidth="1"
                         />
                       ))}
+
+                      <polygon
+                        points={radarGeometry.eliteAttr}
+                        fill="rgba(79, 70, 229, 0.05)"
+                        stroke="#4f46e5"
+                        strokeWidth="1.5"
+                        strokeDasharray="2 3"
+                      />
 
                       <polygon
                         points={radarGeometry.benchmarkAttr}

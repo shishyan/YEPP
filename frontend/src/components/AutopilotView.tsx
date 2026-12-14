@@ -16,17 +16,29 @@ import { api, VIDEO_FORMAT_OPTIONS, VISUAL_STYLE_OPTIONS, VOICE_OPTIONS } from "
 import type { AutopilotSlot, VideoFormat, VisualStyle } from "../types";
 import { PageHeroCard } from "./PageHeroCard";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
+import { TriColorKpiStrip } from "./TriColorKpiStrip";
 
 interface AutopilotViewProps {
   onOpenBuiltVideo?: (videoId: string) => void;
+  activeSection?: string;
+  onSectionChange?: (sec: string) => void;
 }
 
 type AutopilotTabId = "calendar" | "builder";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }) => {
-  const [activeTab, setActiveTab] = useState<AutopilotTabId>("calendar");
+export const AutopilotView: React.FC<AutopilotViewProps> = ({
+  onOpenBuiltVideo,
+  activeSection,
+  onSectionChange,
+}) => {
+  const [localTab, setLocalTab] = useState<AutopilotTabId>("calendar");
+  const activeTab = (activeSection as AutopilotTabId | undefined) ?? localTab;
+  const setActiveTab = (next: AutopilotTabId) => {
+    setLocalTab(next);
+    onSectionChange?.(next);
+  };
   const [slots, setSlots] = useState<AutopilotSlot[]>([]);
   const [channelHandle, setChannelHandle] = useState("@influenzian");
   const [niche, setNiche] = useState("Mind & AI Workflows");
@@ -221,6 +233,32 @@ export const AutopilotView: React.FC<AutopilotViewProps> = ({ onOpenBuiltVideo }
             24h Human Review Buffer · Max 2/day
           </span>
         }
+      />
+
+      <TriColorKpiStrip
+        items={[
+          {
+            label: "Scheduled Release Slots",
+            value: String(slots.length),
+            sub: `${slots.filter((s) => s.status === "built").length} Built · ${slots.filter((s) => s.status !== "built").length} Queued`,
+            color: "teal",
+            pct: Math.min(100, Math.max(25, slots.length * 14)),
+          },
+          {
+            label: "YPP Safe Daily Cap",
+            value: `${postsPerDay} / 2 Max`,
+            sub: "Zero Anti-Farm Spam Risk",
+            color: "indigo",
+            pct: postsPerDay <= 2 ? 96 : 35,
+          },
+          {
+            label: "Human Review Buffer",
+            value: "24 Hours",
+            sub: "Pre-Publish Title & Thumbnail QA",
+            color: "amber",
+            pct: 90,
+          },
+        ]}
       />
 
       {/* TAB 2: BATCH TOPIC & SCHEDULE BUILDER */}

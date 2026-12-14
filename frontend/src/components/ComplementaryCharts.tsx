@@ -215,19 +215,19 @@ export const WatchTimeCompareChart: React.FC<{
 // ============================================================================
 
 const TRAJECTORY_POINTS = [
-  { day: "Day 1", auth: 14, copy: 20, note: "Launch week: both publish first 3 videos." },
-  { day: "Day 15", auth: 28, copy: 44, note: "Copycats spike briefly by cloning trending hooks." },
-  { day: "Day 30", auth: 52, copy: 56, note: "Authentic voice builds real returning-viewer loyalty." },
-  { day: "Day 45", auth: 74, copy: 22, note: "Manual YPP Audit: Copycats hit July 2025 Inauthentic flag." },
-  { day: "Day 60", auth: 88, copy: 15, note: "Authentic channel clears Tier 1/Tier 2 + 27-lang dubs." },
-  { day: "Day 90", auth: 97, copy: 12, note: "Uncopyable human IP compounds across 4+ revenue rails." },
+  { day: "Day 1", auth: 14, single: 14, copy: 20, note: "Launch week: all three publish first 3 videos." },
+  { day: "Day 15", auth: 30, single: 25, copy: 44, note: "Copycats spike briefly by cloning trending hooks." },
+  { day: "Day 30", auth: 54, single: 39, copy: 56, note: "Authentic voice builds returning-viewer depth." },
+  { day: "Day 45", auth: 76, single: 52, copy: 22, note: "Manual YPP Audit: Copycats hit July 2025 Inauthentic flag." },
+  { day: "Day 60", auth: 89, single: 60, copy: 15, note: "Authentic multi-rail channel clears Tier 2 + 27-lang dubs." },
+  { day: "Day 90", auth: 97, single: 66, copy: 12, note: "Authentic IP compounds across 4+ rails; AdSense-only stalls." },
 ];
 
 export const OriginalityCompoundingChart: React.FC = () => {
   const [activeIdx, setActiveIdx] = useState<number>(3);
 
   const w = 720;
-  const h = 230;
+  const h = 238;
   const padX = 56;
   const padY = 28;
   const iw = w - padX * 2;
@@ -236,12 +236,16 @@ export const OriginalityCompoundingChart: React.FC = () => {
   const coords = TRAJECTORY_POINTS.map((p, i) => {
     const x = padX + (i / (TRAJECTORY_POINTS.length - 1)) * iw;
     const yAuth = padY + ih - (p.auth / 100) * ih;
+    const ySingle = padY + ih - (p.single / 100) * ih;
     const yCopy = padY + ih - (p.copy / 100) * ih;
-    return { ...p, x, yAuth, yCopy };
+    return { ...p, x, yAuth, ySingle, yCopy };
   });
 
   const authPath = coords
     .map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.yAuth.toFixed(1)}`)
+    .join(" ");
+  const singlePath = coords
+    .map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.ySingle.toFixed(1)}`)
     .join(" ");
   const copyPath = coords
     .map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.yCopy.toFixed(1)}`)
@@ -254,21 +258,24 @@ export const OriginalityCompoundingChart: React.FC = () => {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 ring-1 ring-indigo-200">
-            Chart 3 · Authentic Expression vs. Copycat Cliff
+            Chart 3 · Authentic Expression vs. Single-Rail vs. Copycat Cliff
           </span>
           <h3 className="mt-1.5 text-sm font-extrabold text-slate-900">
-            90-Day Channel Trajectory: Express Yourself vs. Copy Trends
+            90-Day Channel Trajectory: Multi-Rail Originality vs. Copy Trends
           </h3>
           <p className="text-xs text-slate-500">
             Click or hover any milestone below — time spent copying another creator stalls at Day 45 YPP review.
           </p>
         </div>
-        <div className="flex items-center gap-3 text-[11px] font-semibold">
+        <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
           <span className="inline-flex items-center gap-1.5 text-teal-800">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#0d9488]" /> Authentic Self-Expression
+            <span className="h-2.5 w-2.5 rounded-full bg-[#0d9488]" /> Authentic Multi-Rail
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-indigo-800">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#4f46e5]" /> AdSense-Only Original
           </span>
           <span className="inline-flex items-center gap-1.5 text-rose-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#fb7185]" /> Copycat / Template Channel
+            <span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" /> Trend-Copycat Cliff
           </span>
         </div>
       </div>
@@ -303,7 +310,8 @@ export const OriginalityCompoundingChart: React.FC = () => {
           DAY 45 YPP MANUAL REVIEW
         </text>
 
-        <path d={copyPath} fill="none" stroke="#fb7185" strokeWidth="3.5" strokeDasharray="8 5" />
+        <path d={copyPath} fill="none" stroke="#f59e0b" strokeWidth="3.5" strokeDasharray="8 5" />
+        <path d={singlePath} fill="none" stroke="#4f46e5" strokeWidth="3.5" strokeLinecap="round" />
         <path d={authPath} fill="none" stroke="#0d9488" strokeWidth="4.5" strokeLinecap="round" />
 
         {coords.map((c, idx) => (
@@ -313,7 +321,8 @@ export const OriginalityCompoundingChart: React.FC = () => {
             onClick={() => setActiveIdx(idx)}
             className="cursor-pointer"
           >
-            <circle cx={c.x} cy={c.yCopy} r={activeIdx === idx ? 7 : 5} fill="#fb7185" stroke="#ffffff" strokeWidth="2" />
+            <circle cx={c.x} cy={c.yCopy} r={activeIdx === idx ? 7 : 5} fill="#f59e0b" stroke="#ffffff" strokeWidth="2" />
+            <circle cx={c.x} cy={c.ySingle} r={activeIdx === idx ? 7 : 5} fill="#4f46e5" stroke="#ffffff" strokeWidth="2" />
             <circle cx={c.x} cy={c.yAuth} r={activeIdx === idx ? 8 : 5.5} fill="#0d9488" stroke="#ffffff" strokeWidth="2" />
             <text
               x={c.x}
@@ -329,12 +338,12 @@ export const OriginalityCompoundingChart: React.FC = () => {
         ))}
       </svg>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200 bg-teal-50/75 px-3.5 py-2 text-xs">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200/80 bg-white/75 px-3.5 py-2 text-xs backdrop-blur-sm">
         <span className="font-bold text-slate-900">
           {sel.day}: <span className="font-normal text-slate-700">{sel.note}</span>
         </span>
-        <span className="font-mono text-[11px] font-extrabold text-teal-800">
-          Authentic {sel.auth}% vs. Copycat {sel.copy}%
+        <span className="font-mono text-[11px] font-extrabold text-indigo-800">
+          Multi-Rail {sel.auth}% · AdSense-Only {sel.single}% · Copycat {sel.copy}%
         </span>
       </div>
     </div>

@@ -15,9 +15,12 @@ import type { CoachMessage } from "../types";
 import { OriginalityCompoundingChart } from "./ComplementaryCharts";
 import { PageHeroCard } from "./PageHeroCard";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
+import { TriColorKpiStrip } from "./TriColorKpiStrip";
 
 interface AiCoachProps {
-  onNavigateTab?: (tab: "video" | "auditor" | "research" | "autopilot" | "products") => void;
+  onNavigateTab?: (tab: "video" | "auditor" | "research" | "autopilot" | "products", section?: string) => void;
+  activeSection?: string;
+  onSectionChange?: (sec: string) => void;
 }
 
 const STARTER_PROMPTS = [
@@ -33,8 +36,17 @@ const COACH_SECTIONS: FlowSection[] = [
   { id: "trajectory", label: "90-Day Originality Trajectory", badge: "Chart 3" },
 ];
 
-export const AiCoach: React.FC<AiCoachProps> = ({ onNavigateTab }) => {
-  const [section, setSection] = useState<string>("chat");
+export const AiCoach: React.FC<AiCoachProps> = ({
+  onNavigateTab,
+  activeSection,
+  onSectionChange,
+}) => {
+  const [localSection, setLocalSection] = useState<string>("chat");
+  const section = activeSection ?? localSection;
+  const setSection = (next: string) => {
+    setLocalSection(next);
+    onSectionChange?.(next);
+  };
   const [messages, setMessages] = useState<CoachMessage[]>([]);
   const [input, setInput] = useState("");
   const [executeImmediately, setExecuteImmediately] = useState(false);
@@ -154,6 +166,32 @@ export const AiCoach: React.FC<AiCoachProps> = ({ onNavigateTab }) => {
       />
 
       <SectionFlowBar sections={COACH_SECTIONS} activeId={section} onChange={setSection} />
+
+      <TriColorKpiStrip
+        items={[
+          {
+            label: "Active Co-Pilot Directives",
+            value: "1-Click Cards",
+            sub: "Auto-Routes to Studio, Auditor & Queue",
+            color: "teal",
+            pct: 92,
+          },
+          {
+            label: "90-Day Authentic Edge",
+            value: "3.4x Curve",
+            sub: "Multi-Rail Compounding vs. Copycat Cliff",
+            color: "indigo",
+            pct: 88,
+          },
+          {
+            label: "Day-45 Human Review",
+            value: "Originality First",
+            sub: "Zero Generic Slop & Zero Reused Flags",
+            color: "amber",
+            pct: 95,
+          },
+        ]}
+      />
 
       {error && (
         <div className="rounded-xl border border-rose-300 bg-rose-50/80 px-4 py-2 text-xs font-medium text-rose-800">
@@ -329,19 +367,29 @@ export const AiCoach: React.FC<AiCoachProps> = ({ onNavigateTab }) => {
               {
                 title: "1. Express Your Own Perspective",
                 desc: "Time is priceless — spend it building your own distinct lens rather than cloning trending creators.",
+                bar: "from-teal-500 to-emerald-500",
+                titleCls: "text-teal-800",
+                iconCls: "text-teal-600",
               },
               {
                 title: "2. Survive Day-45 Manual YPP Checks",
                 desc: "Transformative scripts and varied scenes clear July 2025 Inauthentic Content reviews cleanly.",
+                bar: "from-indigo-500 to-violet-500",
+                titleCls: "text-indigo-800",
+                iconCls: "text-indigo-600",
               },
               {
                 title: "3. Own Multiple Income Rails",
                 desc: "Pair AdSense watch-hours with Shopping Affiliates, Live Jewels, and portable digital products.",
+                bar: "from-amber-400 to-orange-500",
+                titleCls: "text-amber-800",
+                iconCls: "text-amber-600",
               },
             ].map((card) => (
-              <div key={card.title} className="studio-card p-4">
-                <p className="flex items-center gap-1.5 text-xs font-extrabold text-teal-800">
-                  <ShieldCheck className="h-4 w-4 text-teal-600" />
+              <div key={card.title} className="studio-card overflow-hidden p-4">
+                <div className={`-mx-4 -mt-4 mb-3 h-1 bg-gradient-to-r ${card.bar}`} />
+                <p className={`flex items-center gap-1.5 text-xs font-extrabold ${card.titleCls}`}>
+                  <ShieldCheck className={`h-4 w-4 ${card.iconCls}`} />
                   {card.title}
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{card.desc}</p>

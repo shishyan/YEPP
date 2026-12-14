@@ -13,9 +13,12 @@ import { api } from "../api";
 import type { PromptGenerateResponse, PromptGoal, PromptPlatform } from "../types";
 import { PageHeroCard } from "./PageHeroCard";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
+import { TriColorKpiStrip } from "./TriColorKpiStrip";
 
 interface PromptStudioProps {
   mcpEndpoint?: string;
+  activeSection?: string;
+  onSectionChange?: (sec: string) => void;
 }
 
 const PLATFORMS: Array<{ id: PromptPlatform; label: string; badge: string }> = [
@@ -43,8 +46,17 @@ const PROMPT_SECTIONS: FlowSection[] = [
 
 type McpClientTab = "claude" | "cursor" | "antigravity";
 
-export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
-  const [section, setSection] = useState<string>("compiler");
+export const PromptStudio: React.FC<PromptStudioProps> = ({
+  mcpEndpoint,
+  activeSection,
+  onSectionChange,
+}) => {
+  const [localSection, setLocalSection] = useState<string>("compiler");
+  const section = activeSection ?? localSection;
+  const setSection = (next: string) => {
+    setLocalSection(next);
+    onSectionChange?.(next);
+  };
   const [platform, setPlatform] = useState<PromptPlatform>("claude");
   const [goal, setGoal] = useState<PromptGoal>("faceless_video");
   const [topic, setTopic] = useState("How Creators Express Authentic Perspectives & Survive YPP 2027");
@@ -155,6 +167,32 @@ export const PromptStudio: React.FC<PromptStudioProps> = ({ mcpEndpoint }) => {
       />
 
       <SectionFlowBar sections={PROMPT_SECTIONS} activeId={section} onChange={setSection} />
+
+      <TriColorKpiStrip
+        items={[
+          {
+            label: "Supported Platforms",
+            value: "7 Targets",
+            sub: "Claude, ChatGPT, Gemini, NotebookLM, Flow & Make",
+            color: "teal",
+            pct: 100,
+          },
+          {
+            label: "Native Creator Goals",
+            value: "5 Modes",
+            sub: "Scripts, Thumbnails, Funnels, Autopilot & UGC",
+            color: "indigo",
+            pct: 90,
+          },
+          {
+            label: "MCP Server Protocol",
+            value: "8 Live Tools",
+            sub: "Streamable HTTP Bridge for IDEs & Agents",
+            color: "amber",
+            pct: 95,
+          },
+        ]}
+      />
 
       {error && (
         <div className="rounded-xl border border-rose-300 bg-rose-50/70 px-4 py-2.5 text-xs font-medium text-rose-800">

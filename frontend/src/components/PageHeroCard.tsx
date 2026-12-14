@@ -17,66 +17,72 @@ const ACCENT_MAP: Record<
   { bar: string; badgeBg: string; iconBg: string; glow: string }
 > = {
   teal_amber: {
-    bar: "from-[#0d9488] via-emerald-500 to-amber-400",
-    badgeBg: "bg-teal-50 text-teal-800 ring-teal-200",
-    iconBg: "from-[#0d9488] to-emerald-600",
+    bar: "from-[#0d9488] via-indigo-500 to-amber-400",
+    badgeBg: "bg-teal-50/90 text-teal-800 ring-teal-200",
+    iconBg: "from-[#0d9488] to-indigo-600",
     glow: "bg-amber-200/35",
   },
   emerald_indigo: {
-    bar: "from-emerald-600 via-teal-500 to-indigo-500",
-    badgeBg: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-    iconBg: "from-emerald-600 to-teal-700",
+    bar: "from-emerald-600 via-indigo-500 to-amber-400",
+    badgeBg: "bg-indigo-50/90 text-indigo-800 ring-indigo-200",
+    iconBg: "from-emerald-600 to-indigo-700",
     glow: "bg-indigo-200/35",
   },
   teal_coral: {
-    bar: "from-[#0d9488] via-teal-500 to-rose-400",
-    badgeBg: "bg-teal-50 text-teal-800 ring-teal-200",
-    iconBg: "from-[#0d9488] to-cyan-600",
+    bar: "from-[#0d9488] via-indigo-500 to-rose-400",
+    badgeBg: "bg-teal-50/90 text-teal-800 ring-teal-200",
+    iconBg: "from-[#0d9488] to-indigo-600",
     glow: "bg-rose-200/30",
   },
   sky_amber: {
-    bar: "from-sky-600 via-teal-500 to-amber-400",
-    badgeBg: "bg-sky-50 text-sky-800 ring-sky-200",
-    iconBg: "from-sky-600 to-teal-600",
+    bar: "from-sky-600 via-indigo-500 to-amber-400",
+    badgeBg: "bg-sky-50/90 text-sky-800 ring-sky-200",
+    iconBg: "from-sky-600 to-indigo-600",
     glow: "bg-amber-200/30",
   },
   indigo_teal: {
-    bar: "from-indigo-600 via-cyan-500 to-teal-500",
-    badgeBg: "bg-indigo-50 text-indigo-800 ring-indigo-200",
+    bar: "from-indigo-600 via-teal-500 to-amber-400",
+    badgeBg: "bg-indigo-50/90 text-indigo-800 ring-indigo-200",
     iconBg: "from-indigo-600 to-teal-600",
     glow: "bg-teal-200/35",
   },
   emerald_amber: {
-    bar: "from-emerald-600 via-teal-500 to-amber-500",
-    badgeBg: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-    iconBg: "from-emerald-600 to-teal-700",
+    bar: "from-emerald-600 via-indigo-500 to-amber-500",
+    badgeBg: "bg-emerald-50/90 text-emerald-800 ring-emerald-200",
+    iconBg: "from-emerald-600 to-indigo-600",
     glow: "bg-amber-200/30",
   },
   coral_teal: {
-    bar: "from-rose-500 via-orange-400 to-teal-500",
-    badgeBg: "bg-rose-50 text-rose-800 ring-rose-200",
-    iconBg: "from-rose-500 to-orange-500",
+    bar: "from-rose-500 via-amber-400 to-[#0d9488]",
+    badgeBg: "bg-rose-50/90 text-rose-800 ring-rose-200",
+    iconBg: "from-rose-500 to-indigo-600",
     glow: "bg-teal-200/35",
   },
   sky_orange: {
-    bar: "from-sky-600 via-teal-500 to-orange-400",
-    badgeBg: "bg-sky-50 text-sky-800 ring-sky-200",
-    iconBg: "from-sky-600 to-teal-600",
+    bar: "from-sky-600 via-indigo-500 to-amber-500",
+    badgeBg: "bg-sky-50/90 text-sky-800 ring-sky-200",
+    iconBg: "from-sky-600 to-indigo-600",
     glow: "bg-orange-200/30",
   },
   amber_teal: {
-    bar: "from-amber-500 via-emerald-500 to-teal-600",
-    badgeBg: "bg-amber-50 text-amber-800 ring-amber-200",
-    iconBg: "from-amber-500 to-orange-600",
+    bar: "from-amber-500 via-indigo-500 to-teal-600",
+    badgeBg: "bg-amber-50/90 text-amber-800 ring-amber-200",
+    iconBg: "from-amber-500 to-indigo-600",
     glow: "bg-teal-200/30",
   },
   violet_teal: {
-    bar: "from-indigo-600 via-teal-500 to-emerald-500",
-    badgeBg: "bg-indigo-50 text-indigo-800 ring-indigo-200",
+    bar: "from-indigo-600 via-teal-500 to-amber-400",
+    badgeBg: "bg-indigo-50/90 text-indigo-800 ring-indigo-200",
     iconBg: "from-indigo-600 to-teal-600",
     glow: "bg-emerald-200/30",
   },
 };
+
+const METRIC_CHIP_THEMES = [
+  "border-teal-200/80 bg-teal-50/75 text-teal-800",
+  "border-indigo-200/80 bg-indigo-50/75 text-indigo-800",
+  "border-amber-200/80 bg-amber-50/75 text-amber-800",
+];
 
 export interface PageHeroMetric {
   label: string;
@@ -105,7 +111,7 @@ export const PageHeroCard: React.FC<PageHeroCardProps> = ({
   const pal = ACCENT_MAP[accent];
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-white/90 bg-white/85 shadow-md ring-1 ring-slate-900/[0.06] backdrop-blur-md">
+    <section className="relative overflow-hidden rounded-3xl border border-white/85 bg-white/[0.70] shadow-[0_8px_32px_rgb(15,23,42,0.06)] ring-1 ring-slate-900/[0.08] backdrop-blur-md">
       <div className={`h-1.5 w-full bg-gradient-to-r ${pal.bar}`} />
       <div className={`pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full blur-3xl ${pal.glow}`} />
 
@@ -129,15 +135,17 @@ export const PageHeroCard: React.FC<PageHeroCardProps> = ({
 
         {(metrics?.length || rightSlot) && (
           <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:justify-end">
-            {metrics?.map((m) => (
+            {metrics?.map((m, i) => (
               <div
                 key={m.label}
-                className="rounded-xl border border-slate-200/80 bg-white/90 px-3 py-2 text-left shadow-sm"
+                className={`rounded-xl border px-3 py-2 text-left shadow-sm backdrop-blur-sm ${
+                  METRIC_CHIP_THEMES[i % METRIC_CHIP_THEMES.length]
+                }`}
               >
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-[10px] font-semibold uppercase tracking-wider opacity-75">
                   {m.label}
                 </p>
-                <p className="text-xs font-extrabold text-slate-900">{m.value}</p>
+                <p className="text-xs font-extrabold">{m.value}</p>
               </div>
             ))}
             {rightSlot}

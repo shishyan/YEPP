@@ -22,9 +22,12 @@ import { api } from "../api";
 import type { FacelessChannelEntry, OutlierEntry, TrendResponse } from "../types";
 import { PageHeroCard } from "./PageHeroCard";
 import { FlowSection, SectionFlowBar, SectionNavFooter } from "./SectionFlowBar";
+import { TriColorKpiStrip } from "./TriColorKpiStrip";
 
 interface ResearchHubProps {
   onRemixToVideo: (topic: string) => void;
+  activeSection?: string;
+  onSectionChange?: (sec: string) => void;
 }
 
 type ResearchSubTab = "channels" | "outliers" | "trends";
@@ -210,8 +213,8 @@ function matchesFormatFilter(formatType: string, filter: string): boolean {
 
 const TREND_SERIES_COLORS = [
   { stroke: "#0d9488", pill: "border-teal-300 bg-teal-50 text-teal-800", dot: "bg-teal-600", text: "text-teal-700", gradId: "trendAreaGrad0" },
-  { stroke: "#d97706", pill: "border-amber-300 bg-amber-50 text-amber-800", dot: "bg-amber-600", text: "text-amber-700", gradId: "trendAreaGrad1" },
-  { stroke: "#0284c7", pill: "border-sky-300 bg-sky-50 text-sky-800", dot: "bg-sky-600", text: "text-sky-700", gradId: "trendAreaGrad2" },
+  { stroke: "#4f46e5", pill: "border-indigo-300 bg-indigo-50 text-indigo-800", dot: "bg-indigo-600", text: "text-indigo-700", gradId: "trendAreaGrad1" },
+  { stroke: "#d97706", pill: "border-amber-300 bg-amber-50 text-amber-800", dot: "bg-amber-600", text: "text-amber-700", gradId: "trendAreaGrad2" },
 ] as const;
 
 const TREND_PRESETS: Array<{ label: string; queries: string[] }> = [
@@ -235,8 +238,17 @@ function fmtCompact(n: number): string {
   return String(n);
 }
 
-export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
-  const [subTab, setSubTab] = useState<ResearchSubTab>("channels");
+export const ResearchHub: React.FC<ResearchHubProps> = ({
+  onRemixToVideo,
+  activeSection,
+  onSectionChange,
+}) => {
+  const [localSubTab, setLocalSubTab] = useState<ResearchSubTab>("channels");
+  const subTab = (activeSection as ResearchSubTab | undefined) ?? localSubTab;
+  const setSubTab = (next: ResearchSubTab) => {
+    setLocalSubTab(next);
+    onSectionChange?.(next);
+  };
 
   // Channel & Niche Finder
   const [channelQ, setChannelQ] = useState("");
@@ -476,11 +488,12 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
 
     const maxRev = Math.max(1000, ...rows.map((r) => r.totalRev));
     const maxRpm = Math.max(5, ...rows.map((r) => r.avgRpm));
+    const maxCount = Math.max(1, ...rows.map((r) => r.count));
     const width = 760;
     const labelW = 168;
     const rightPad = 152;
     const barAreaW = width - labelW - rightPad;
-    const rowH = 38;
+    const rowH = 44;
     const padTop = 26;
     const height = padTop + rows.length * rowH + 16;
 
@@ -493,6 +506,7 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
       padTop,
       maxRev,
       maxRpm,
+      maxCount,
       rows,
     };
   }, [channels]);
@@ -624,6 +638,32 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
             </button>
           ) : undefined
         }
+      />
+
+      <TriColorKpiStrip
+        items={[
+          {
+            label: "Matched Channels",
+            value: String(channels.length),
+            sub: "On-Camera, Podcasts, Shopping & Faceless",
+            color: "teal",
+            pct: Math.min(100, Math.max(25, channels.length * 8)),
+          },
+          {
+            label: "Breakout Outliers",
+            value: String(outliers.length),
+            sub: `Up to ${maxOutlierMultiplier.toFixed(1)}x Channel Median`,
+            color: "indigo",
+            pct: Math.min(100, Math.max(25, outliers.length * 10)),
+          },
+          {
+            label: "Trend Lines Tracked",
+            value: `${trendSeries.length} / 3`,
+            sub: `Est. Niche Model: $${Math.round(estTotalMonthly).toLocaleString()}/mo`,
+            color: "amber",
+            pct: Math.round((trendSeries.length / 3) * 100),
+          },
+        ]}
       />
 
       {error && (
@@ -902,7 +942,7 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                     Aggregated across {channels.length} filtered YouTube channels (click a niche bar to filter).
                   </p>
                 </div>
-                <div className="flex items-center gap-4 text-[11px] text-slate-700">
+                <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-700">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-sm bg-teal-600" />
                     Total Monthly Revenue
@@ -911,6 +951,10 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                     <span className="h-2.5 w-2.5 rounded-sm bg-amber-600" />
                     Avg Niche RPM ($/1K)
                   </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-indigo-600" />
+                    Channel Sample Share
+                  </span>
                 </div>
               </div>
 
@@ -918,7 +962,7 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                 <svg
                   viewBox={`0 0 ${nicheAggChart.width} ${nicheAggChart.height}`}
                   className="w-full min-w-[560px]"
-                  style={{ height: `${Math.max(160, nicheAggChart.height)}px` }}
+                  style={{ height: `${Math.max(170, nicheAggChart.height)}px` }}
                 >
                   {nicheAggChart.rows.map((row, idx) => {
                     const yBase = nicheAggChart.padTop + idx * nicheAggChart.rowH;
@@ -929,6 +973,10 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                     const rpmW = Math.max(
                       6,
                       (row.avgRpm / nicheAggChart.maxRpm) * nicheAggChart.barAreaW
+                    );
+                    const countW = Math.max(
+                      6,
+                      (row.count / nicheAggChart.maxCount) * nicheAggChart.barAreaW
                     );
                     const isHovered = hoveredNicheRow === row.niche;
                     return (
@@ -995,6 +1043,24 @@ export const ResearchHub: React.FC<ResearchHubProps> = ({ onRemixToVideo }) => {
                           rx="3"
                           fill="#d97706"
                           fillOpacity={isHovered ? 1 : 0.85}
+                        />
+
+                        <rect
+                          x={nicheAggChart.labelW}
+                          y={yBase + 24}
+                          width={nicheAggChart.barAreaW}
+                          height={6}
+                          rx="3"
+                          fill="#e2e8f0"
+                        />
+                        <rect
+                          x={nicheAggChart.labelW}
+                          y={yBase + 24}
+                          width={countW}
+                          height={6}
+                          rx="3"
+                          fill="#4f46e5"
+                          fillOpacity={isHovered ? 1 : 0.88}
                         />
 
                         <text

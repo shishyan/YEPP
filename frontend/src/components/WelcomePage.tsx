@@ -10,14 +10,11 @@ import {
   Download,
   ExternalLink,
   Film,
-  Globe2,
   Layers,
   Package,
   ShieldCheck,
-  ShoppingBag,
   Sparkles,
   Tv,
-  Users,
   Wand2,
   Zap,
 } from "lucide-react";
@@ -29,13 +26,16 @@ import {
 } from "../types";
 import { ArchetypeRevenueStackChart } from "./ComplementaryCharts";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
+import { TriColorKpiStrip } from "./TriColorKpiStrip";
 
 interface WelcomePageProps {
   archetype: CreatorArchetype;
   onChangeArchetype: (a: CreatorArchetype) => void;
-  onNavigateTab: (tab: StudioTab) => void;
+  onNavigateTab: (tab: StudioTab, section?: string) => void;
   onRemixToVideo: (topic: string) => void;
   onOpenOfflineModal?: () => void;
+  activeSection?: string;
+  onSectionChange?: (sec: string) => void;
 }
 
 const WELCOME_SECTIONS: FlowSection[] = [
@@ -53,8 +53,15 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
   onNavigateTab,
   onRemixToVideo,
   onOpenOfflineModal,
+  activeSection,
+  onSectionChange,
 }) => {
-  const [section, setSection] = useState<string>("overview");
+  const [localSection, setLocalSection] = useState<string>("overview");
+  const section = activeSection ?? localSection;
+  const setSection = (next: string) => {
+    setLocalSection(next);
+    onSectionChange?.(next);
+  };
   const [heroTopic, setHeroTopic] = useState("How to Structure a High-Retention Video Essay in 2026");
   const [showcase, setShowcase] = useState<ShowcaseMode>("shield");
 
@@ -84,7 +91,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
       {/* SECTION 1: OVERVIEW & HERO CARD */}
       {section === "overview" && (
         <div className="space-y-6">
-          <section className="relative overflow-hidden rounded-3xl border border-white/90 bg-white/85 shadow-md ring-1 ring-slate-900/[0.06] backdrop-blur-md">
+          <section className="relative overflow-hidden rounded-3xl border border-white/90 bg-white/[0.68] shadow-md ring-1 ring-slate-900/[0.06] backdrop-blur-md">
             <div className="h-1.5 w-full bg-gradient-to-r from-[#0d9488] via-emerald-500 to-amber-400" />
             <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-teal-100/60 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-amber-100/50 blur-3xl" />
@@ -213,35 +220,63 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
 
                   {showcase === "shield" && (
                     <div className="mt-4 space-y-3">
-                      <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3.5">
+                      <div className="flex items-center justify-between studio-subcard p-3.5">
                         <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                             Channel Survival Index
                           </p>
-                          <div className="mt-0.5 flex items-baseline gap-1.5">
+                          <div className="mt-0.5 flex items-baseline gap-2">
                             <span className="text-3xl font-extrabold text-teal-700">94.2</span>
-                            <span className="text-xs font-semibold text-slate-400">/ 100</span>
+                            <span className="text-xs font-semibold text-indigo-700">· A+ Originality</span>
                           </div>
-                          <span className="mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
-                            INAUTHENTIC &amp; REUSED SAFE
-                          </span>
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            <span className="inline-block rounded-full bg-teal-50/90 px-2 py-0.5 text-[10px] font-bold text-teal-800 ring-1 ring-teal-200">
+                              INAUTHENTIC SAFE
+                            </span>
+                            <span className="inline-block rounded-full bg-indigo-50/90 px-2 py-0.5 text-[10px] font-bold text-indigo-800 ring-1 ring-indigo-200">
+                              2027 8Kh READY
+                            </span>
+                            <span className="inline-block rounded-full bg-amber-50/90 px-2 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200">
+                              MULTI-RAIL
+                            </span>
+                          </div>
                         </div>
                         <svg className="h-16 w-16 -rotate-90" viewBox="0 0 80 80">
-                          <circle cx="40" cy="40" r="32" fill="none" stroke="#e2e8f0" strokeWidth="8" />
+                          <circle cx="40" cy="40" r="32" fill="none" stroke="#e2e8f0" strokeWidth="7" />
                           <circle
                             cx="40"
                             cy="40"
                             r="32"
                             fill="none"
                             stroke="#0d9488"
-                            strokeWidth="8"
+                            strokeWidth="7"
                             strokeLinecap="round"
                             strokeDasharray={`${0.942 * 201} 201`}
                           />
+                          <circle
+                            cx="40"
+                            cy="40"
+                            r="23"
+                            fill="none"
+                            stroke="#4f46e5"
+                            strokeWidth="4.5"
+                            strokeLinecap="round"
+                            strokeDasharray={`${0.86 * 144.5} 144.5`}
+                          />
+                          <circle
+                            cx="40"
+                            cy="40"
+                            r="15"
+                            fill="none"
+                            stroke="#f59e0b"
+                            strokeWidth="4"
+                            strokeLinecap="round"
+                            strokeDasharray={`${0.78 * 94.2} 94.2`}
+                          />
                         </svg>
                       </div>
-                      <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-600">
-                        <p className="font-bold text-slate-800">Active Policy Focus:</p>
+                      <div className="studio-subcard p-3 text-xs text-slate-600">
+                        <p className="font-bold text-indigo-900">Active Policy Focus:</p>
                         <p className="mt-0.5">{activeArchetype.primaryPolicyFocus}</p>
                       </div>
                     </div>
@@ -250,30 +285,41 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
                   {showcase === "pipeline" && (
                     <div className="mt-4 space-y-2">
                       {[
-                        { title: "Watch-Time Test & Compare", note: "3 Title/Poster variants scored for session depth" },
-                        { title: "3-Min Vertical Shorts (<=180s)", note: "Narrative arc without abrupt cut-offs" },
-                        { title: "27-Lang Expressive Auto-Dub", note: "Zero discovery penalty on original channels" },
+                        { title: "Watch-Time Test & Compare", note: "3 Title/Poster variants scored for session depth", dot: "bg-teal-500" },
+                        { title: "3-Min Vertical Shorts (<=180s)", note: "Narrative arc without abrupt cut-offs", dot: "bg-indigo-500" },
+                        { title: "27-Lang Expressive Auto-Dub", note: "Zero discovery penalty on original channels", dot: "bg-amber-500" },
                       ].map((row) => (
-                        <div key={row.title} className="rounded-xl border border-slate-200 bg-white p-3">
-                          <p className="text-xs font-bold text-slate-900">{row.title}</p>
-                          <p className="text-[11px] text-slate-500">{row.note}</p>
+                        <div key={row.title} className="studio-subcard flex items-start gap-2.5 p-3">
+                          <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${row.dot}`} />
+                          <div>
+                            <p className="text-xs font-bold text-slate-900">{row.title}</p>
+                            <p className="text-[11px] text-slate-500">{row.note}</p>
+                          </div>
                         </div>
                       ))}
                     </div>
                   )}
 
                   {showcase === "revenue" && (
-                    <div className="mt-4 space-y-2.5 rounded-xl border border-slate-200 bg-white p-4">
+                    <div className="mt-4 space-y-2.5 studio-subcard p-4">
                       <p className="text-xs font-bold text-slate-800">Active Monetization Rails</p>
                       <div className="flex flex-wrap gap-1.5">
-                        {activeArchetype.monetizationRails.map((rail) => (
-                          <span
-                            key={rail}
-                            className="rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-800 ring-1 ring-teal-200"
-                          >
-                            {rail}
-                          </span>
-                        ))}
+                        {activeArchetype.monetizationRails.map((rail, rIdx) => {
+                          const pillCls =
+                            rIdx % 3 === 0
+                              ? "bg-teal-50/90 text-teal-800 ring-teal-200"
+                              : rIdx % 3 === 1
+                                ? "bg-indigo-50/90 text-indigo-800 ring-indigo-200"
+                                : "bg-amber-50/90 text-amber-800 ring-amber-200";
+                          return (
+                            <span
+                              key={rail}
+                              className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${pillCls}`}
+                            >
+                              {rail}
+                            </span>
+                          );
+                        })}
                       </div>
                       <p className="pt-1 text-[11px] text-slate-500">
                         Tracks Tier 1 (500 subs / 3Kh), Tier 2 (1K / 4Kh), and 2027 Future-Proof (8Kh / 20M Shorts) milestones.
@@ -313,28 +359,39 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
             </div>
           </section>
 
-          {/* Compact 4-Metric Proof Strip */}
-          <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {[
-              { val: "8 Channel Types", label: "On-Camera, Podcasts, Gaming, Music, Shopping, Kids & Faceless", icon: Users },
-              { val: "2025–27 Policies", label: "Inauthentic vs. Reused Content + 8Kh 2027 Threshold Ready", icon: ShieldCheck },
-              { val: "3-Min Shorts + Dubs", label: "180s Shorts pacing & 27-language Auto-Dubbing checks", icon: Globe2 },
-              { val: "5+ Revenue Rails", label: "AdSense, Shopping Affiliate, Live Jewels, Memberships & Funnels", icon: ShoppingBag },
-            ].map((stat) => {
-              const Icon = stat.icon;
-              return (
-                <div key={stat.val} className="studio-card flex items-start gap-3 p-4">
-                  <div className="rounded-xl bg-teal-50 p-2.5 text-teal-700 ring-1 ring-teal-200/70">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-base font-extrabold text-slate-900">{stat.val}</p>
-                    <p className="mt-0.5 text-xs text-slate-500">{stat.label}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </section>
+          {/* Compact 4-Metric Multi-Color Proof Strip */}
+          <TriColorKpiStrip
+            items={[
+              {
+                label: "Creator Coverage",
+                value: "8 Channel Types",
+                sub: "On-Camera, Podcasts, Gaming, Music, Shopping, Kids & Faceless",
+                color: "teal",
+                pct: 95,
+              },
+              {
+                label: "Compliance Horizon",
+                value: "2025–27 Policies",
+                sub: "Inauthentic vs. Reused Content + 8Kh 2027 Threshold Ready",
+                color: "indigo",
+                pct: 92,
+              },
+              {
+                label: "Format Expansion",
+                value: "3-Min Shorts + Dubs",
+                sub: "180s Shorts pacing & 27-language Auto-Dubbing checks",
+                color: "amber",
+                pct: 88,
+              },
+              {
+                label: "Monetization Stack",
+                value: "5+ Revenue Rails",
+                sub: "AdSense, Shopping Affiliate, Live Jewels, Memberships & Funnels",
+                color: "sky",
+                pct: 90,
+              },
+            ]}
+          />
         </div>
       )}
 
@@ -558,7 +615,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
       <SectionNavFooter sections={WELCOME_SECTIONS} activeId={section} onChange={setSection} />
 
       {/* Compact Business Footer */}
-      <footer className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-xs text-slate-500">
+      <footer className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/80 bg-white/[0.68] px-6 py-4 text-xs text-slate-600 shadow-sm backdrop-blur-md">
         <div className="flex items-center gap-2.5">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#0d9488] to-emerald-600 text-white">
             <Sparkles className="h-4 w-4" />

@@ -21,11 +21,14 @@ import {
 import { WatchTimeCompareChart } from "./ComplementaryCharts";
 import { PageHeroCard } from "./PageHeroCard";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
+import { TriColorKpiStrip } from "./TriColorKpiStrip";
 
 interface YouTubeLensProps {
   archetype: CreatorArchetype;
-  onNavigateTab: (tab: StudioTab) => void;
+  onNavigateTab: (tab: StudioTab, section?: string) => void;
   onRemixToVideo: (topic: string) => void;
+  activeSection?: string;
+  onSectionChange?: (sec: string) => void;
 }
 
 const AI_SLOP_PHRASES = [
@@ -75,8 +78,15 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
   archetype,
   onNavigateTab,
   onRemixToVideo,
+  activeSection,
+  onSectionChange,
 }) => {
-  const [section, setSection] = useState<string>("policy");
+  const [localSection, setLocalSection] = useState<string>("policy");
+  const section = activeSection ?? localSection;
+  const setSection = (next: string) => {
+    setLocalSection(next);
+    onSectionChange?.(next);
+  };
   const [titleText, setTitleText] = useState("Why 90% of Creators Fail YPP Review");
   const [thumbWords, setThumbWords] = useState("YPP TRAP EXPOSED");
   const [scriptSample, setScriptSample] = useState(
@@ -221,6 +231,39 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
             {diagnostics.reviewerScore}/100
           </span>
         }
+      />
+
+      <TriColorKpiStrip
+        items={[
+          {
+            label: "Reviewer Score",
+            value: `${diagnostics.reviewerScore}/100`,
+            sub: diagnostics.reviewerScore >= 80 ? "Human Reviewer Safe" : "Needs Tightening",
+            color: "teal",
+            pct: diagnostics.reviewerScore,
+          },
+          {
+            label: "Est. Avg View Duration",
+            value: `${diagnostics.avdEstimatePct}%`,
+            sub: "Browse Feed Benchmark",
+            color: "indigo",
+            pct: diagnostics.avdEstimatePct,
+          },
+          {
+            label: "Title Overlap",
+            value: `${diagnostics.overlapPct}%`,
+            sub: diagnostics.overlapPct <= 40 ? "Curiosity Gap Clean" : "Reduce Repeated Words",
+            color: "amber",
+            pct: Math.min(100, Math.max(15, 100 - diagnostics.overlapPct)),
+          },
+          {
+            label: "Policy Guard",
+            value: diagnostics.reusedRisk || diagnostics.pacingWarning ? "ALERT" : "CLEAR",
+            sub: diagnostics.slopHits.length === 0 ? "0 Slop Clichés" : `${diagnostics.slopHits.length} Clichés Flagged`,
+            color: diagnostics.reusedRisk || diagnostics.pacingWarning ? "rose" : "sky",
+            pct: diagnostics.reusedRisk || diagnostics.pacingWarning ? 42 : 96,
+          },
+        ]}
       />
 
       {/* SECTION 1: 2026 POLICY CHECK */}
@@ -470,14 +513,14 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
               <span className="rounded-lg bg-teal-50 px-2.5 py-1 font-mono text-xs font-bold text-teal-700">Est. AVD: {diagnostics.avdEstimatePct}%</span>
             </div>
 
-            <svg viewBox="0 0 660 190" className="mt-3 w-full">
+              <svg viewBox="0 0 660 205" className="mt-3 w-full">
               <defs>
                 <linearGradient id="ytRetGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#0d9488" stopOpacity="0.35" />
+                  <stop offset="0%" stopColor="#0d9488" stopOpacity="0.34" />
                   <stop offset="100%" stopColor="#0d9488" stopOpacity="0.03" />
                 </linearGradient>
               </defs>
-              <rect x="38" y="14" width="600" height="142" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+              <rect x="38" y="14" width="600" height="142" rx="10" fill="rgba(248,250,252,0.75)" stroke="#e2e8f0" />
               {[25, 50, 75, 100].map((v) => {
                 const y = 156 - (v / 100) * 142;
                 return (
@@ -490,8 +533,21 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
               <rect x="38" y="14" width="225" height="142" fill="#0d9488" fillOpacity="0.05" />
               <text x="46" y="28" fill="#0f766e" fontSize="9" fontWeight="700">FIRST 30s HOOK ZONE</text>
               {(() => {
+                const len = diagnostics.retentionPoints.length - 1;
+                const top10Bench = [100, 91, 86, 81, 76, 72, 69, 65, 60];
+                const copycatBench = [100, 68, 52, 41, 31, 24, 19, 15, 11];
+                const toLine = (vals: number[]) =>
+                  diagnostics.retentionPoints
+                    .map((_, idx) => {
+                      const x = 38 + (idx / len) * 600;
+                      const v = vals[Math.min(idx, vals.length - 1)];
+                      const y = 156 - (v / 100) * 142;
+                      return `${idx === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
+                    })
+                    .join(" ");
+
                 const pts = diagnostics.retentionPoints.map((p, idx) => {
-                  const x = 38 + (idx / (diagnostics.retentionPoints.length - 1)) * 600;
+                  const x = 38 + (idx / len) * 600;
                   const y = 156 - (p.pct / 100) * 142;
                   return { ...p, x, y };
                 });
@@ -500,6 +556,8 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
                 return (
                   <>
                     <path d={area} fill="url(#ytRetGrad)" />
+                    <path d={toLine(top10Bench)} fill="none" stroke="#4f46e5" strokeWidth="2" strokeDasharray="5 4" strokeLinecap="round" />
+                    <path d={toLine(copycatBench)} fill="none" stroke="#f59e0b" strokeWidth="2" strokeDasharray="2 3" strokeLinecap="round" />
                     <path d={line} fill="none" stroke="#0d9488" strokeWidth="3" strokeLinecap="round" />
                     {pts.map((p) => (
                       <g key={p.t}>
@@ -511,6 +569,14 @@ export const YouTubeLens: React.FC<YouTubeLensProps> = ({
                   </>
                 );
               })()}
+              <g transform="translate(38, 192)" fontSize="9.5" fontWeight="600">
+                <line x1="0" y1="0" x2="18" y2="0" stroke="#0d9488" strokeWidth="3" />
+                <text x="24" y="3" fill="#0f766e">Your Channel</text>
+                <line x1="120" y1="0" x2="138" y2="0" stroke="#4f46e5" strokeWidth="2" strokeDasharray="4 3" />
+                <text x="144" y="3" fill="#4338ca">Top-10% YPP Benchmark</text>
+                <line x1="286" y1="0" x2="304" y2="0" stroke="#f59e0b" strokeWidth="2" strokeDasharray="2 3" />
+                <text x="310" y="3" fill="#b45309">Copycat AI Drop-Off</text>
+              </g>
             </svg>
           </div>
         </div>

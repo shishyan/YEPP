@@ -36,12 +36,15 @@ import type { CharacterRecord, VideoFormat, VideoProject, VisualStyle } from "..
 import { CanvasVideoPlayer } from "./CanvasVideoPlayer";
 import { PageHeroCard } from "./PageHeroCard";
 import { SectionFlowBar, SectionNavFooter, type FlowSection } from "./SectionFlowBar";
+import { TriColorKpiStrip } from "./TriColorKpiStrip";
 
 interface VideoStudioProps {
   remixTopic?: string | null;
   onRemixConsumed?: () => void;
   focusVideoId?: string | null;
   onFocusVideoConsumed?: () => void;
+  activeSection?: string;
+  onSectionChange?: (sec: string) => void;
 }
 
 const THUMB_STOP_WORDS = new Set([
@@ -487,8 +490,15 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
   onRemixConsumed,
   focusVideoId,
   onFocusVideoConsumed,
+  activeSection,
+  onSectionChange,
 }) => {
-  const [activeStep, setActiveStep] = useState<VideoStepId>("brief");
+  const [localStep, setLocalStep] = useState<VideoStepId>("brief");
+  const activeStep = (activeSection as VideoStepId | undefined) ?? localStep;
+  const setActiveStep = (next: VideoStepId) => {
+    setLocalStep(next);
+    onSectionChange?.(next);
+  };
   const [videos, setVideos] = useState<VideoProject[]>([]);
   const [characters, setCharacters] = useState<CharacterRecord[]>([]);
   const [activeVideo, setActiveVideo] = useState<VideoProject | null>(null);
@@ -828,6 +838,32 @@ export const VideoStudio: React.FC<VideoStudioProps> = ({
             </div>
           ) : undefined
         }
+      />
+
+      <TriColorKpiStrip
+        items={[
+          {
+            label: "Saved Studio Projects",
+            value: String(videos.length),
+            sub: effectiveActiveVideo ? `${effectiveActiveVideo.scenes.length} Scenes Active` : "Ready to Render",
+            color: "teal",
+            pct: Math.min(100, Math.max(25, videos.length * 16)),
+          },
+          {
+            label: "Character DNA Vault",
+            value: `${characters.length} Cast`,
+            sub: "Consistent Presenter Identity",
+            color: "indigo",
+            pct: Math.min(100, Math.max(30, characters.length * 25)),
+          },
+          {
+            label: "27-Lang Auto-Dubbing",
+            value: `${dubReadinessCount}/4 Guards`,
+            sub: enforceZeroCta ? "Zero-CTA Guard Enabled" : "Review Disclosure",
+            color: "amber",
+            pct: Math.round((dubReadinessCount / 4) * 100),
+          },
+        ]}
       />
 
       {/* STEP 1: BRIEF, FORMAT & SCRIPT */}
