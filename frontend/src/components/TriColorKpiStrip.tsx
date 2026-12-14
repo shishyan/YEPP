@@ -15,27 +15,27 @@ const KPI_COLORS: Record<
   { border: string; track: string; fill: string }
 > = {
   teal: {
-    border: "border-slate-300/60",
+    border: "border-white",
     track: "bg-slate-300/45",
     fill: "bg-[#0d9488]",
   },
   indigo: {
-    border: "border-slate-300/60",
+    border: "border-white",
     track: "bg-slate-300/45",
     fill: "bg-[#4f46e5]",
   },
   amber: {
-    border: "border-slate-300/60",
+    border: "border-white",
     track: "bg-slate-300/45",
     fill: "bg-[#d97706]",
   },
   sky: {
-    border: "border-slate-300/60",
+    border: "border-white",
     track: "bg-slate-300/45",
     fill: "bg-slate-500",
   },
   rose: {
-    border: "border-rose-400/70",
+    border: "border-rose-200",
     track: "bg-rose-200/50",
     fill: "bg-rose-500",
   },
@@ -56,7 +56,7 @@ export const TriColorKpiStrip: React.FC<{
         return (
           <div
             key={item.label}
-            className={`relative overflow-hidden rounded-xl border ${pal.border} bg-white/[0.74] p-3.5 shadow-[0_2px_14px_rgb(15,23,42,0.03),inset_0_1px_0_rgb(255,255,255,0.96)] backdrop-blur-md transition-colors hover:bg-white/[0.86]`}
+            className={`relative overflow-hidden rounded-xl border-2 ${pal.border} bg-gradient-to-b from-white/[0.92] to-slate-50/[0.78] p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.07),0_8px_20px_-4px_rgba(15,23,42,0.11),0_16px_32px_-10px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.055)] backdrop-blur-md transition-all hover:from-white/[0.97] hover:to-white/[0.88] hover:shadow-[0_2px_4px_rgba(15,23,42,0.08),0_12px_26px_-4px_rgba(15,23,42,0.14),0_0_0_1px_rgba(13,148,136,0.20)]`}
           >
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
               {item.label}

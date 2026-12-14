@@ -91,7 +91,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
       {/* SECTION 1: OVERVIEW & HERO CARD */}
       {section === "overview" && (
         <div className="space-y-6">
-          <section className="relative overflow-hidden rounded-3xl border border-slate-200/85 bg-white/[0.74] shadow-[0_4px_22px_rgb(15,23,42,0.04),inset_0_1px_0_rgb(255,255,255,0.96)] backdrop-blur-md">
+          <section className="relative overflow-hidden rounded-3xl border-2 border-white bg-gradient-to-b from-white/[0.92] to-slate-50/[0.78] shadow-[0_2px_4px_rgba(15,23,42,0.06),0_14px_34px_-6px_rgba(15,23,42,0.12),0_26px_50px_-14px_rgba(15,23,42,0.09),0_0_0_1px_rgba(15,23,42,0.055)] backdrop-blur-md">
             <div className="relative grid grid-cols-1 items-center gap-8 p-6 sm:p-10 lg:grid-cols-12">
               <div className="space-y-5 lg:col-span-7">
                 <div className="flex flex-wrap items-center gap-2">
@@ -118,7 +118,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
 
                 <form
                   onSubmit={handleQuickCreate}
-                  className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/85 bg-white/[0.68] p-2 sm:flex-row sm:items-center"
+                  className="flex flex-col gap-2.5 rounded-2xl border-2 border-white bg-slate-50/[0.80] p-2 shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.05)] sm:flex-row sm:items-center"
                 >
                   <input
                     type="text"
@@ -182,7 +182,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
 
               {/* Interactive Live Telemetry Card */}
               <div className="lg:col-span-5">
-                <div className="rounded-2xl border border-slate-200/85 bg-white/[0.68] p-4 shadow-[inset_0_1px_0_rgb(255,255,255,0.95)]">
+                <div className="rounded-2xl border-2 border-white bg-slate-50/[0.78] p-4 shadow-[0_6px_18px_-3px_rgba(15,23,42,0.09),0_1px_3px_rgba(15,23,42,0.05),0_0_0_1px_rgba(15,23,42,0.05)]">
                   <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
                     <div className="flex items-center gap-2">
                       <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
@@ -328,7 +328,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
           </section>
 
           {/* Originality & Finite Time Manifesto Banner */}
-          <section className="rounded-2xl border border-dashed border-teal-600/45 bg-white/[0.72] p-5 shadow-[0_2px_14px_rgb(15,23,42,0.03)] backdrop-blur-md">
+          <section className="rounded-2xl border-2 border-white bg-gradient-to-b from-white/[0.90] to-teal-50/[0.45] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_10px_24px_-4px_rgba(15,23,42,0.10),0_0_0_1px_rgba(13,148,136,0.18)] backdrop-blur-md">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div className="space-y-1">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-teal-800">
@@ -611,7 +611,7 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({
       <SectionNavFooter sections={WELCOME_SECTIONS} activeId={section} onChange={setSection} />
 
       {/* Compact Business Footer */}
-      <footer className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/85 bg-white/[0.72] px-6 py-4 text-xs text-slate-600 shadow-[0_2px_14px_rgb(15,23,42,0.03),inset_0_1px_0_rgb(255,255,255,0.95)] backdrop-blur-md">
+      <footer className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-white bg-gradient-to-b from-white/[0.90] to-slate-50/[0.76] px-6 py-4 text-xs text-slate-600 shadow-[0_8px_22px_-4px_rgba(15,23,42,0.10),0_2px_6px_rgba(15,23,42,0.05),0_0_0_1px_rgba(15,23,42,0.055)] backdrop-blur-md">
         <div className="flex items-center gap-2.5">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-teal-600/40 bg-teal-500/[0.10] text-teal-700">
             <Sparkles className="h-4 w-4" />

@@ -29,7 +29,7 @@ export const SectionFlowBar: React.FC<SectionFlowBarProps> = ({
   const currentLabel = idx >= 0 ? sections[idx]?.label : sections[0]?.label ?? "";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-slate-300/80 bg-white/[0.66] px-3.5 py-2 text-xs text-slate-700 backdrop-blur-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-white bg-gradient-to-b from-white/[0.88] to-slate-50/[0.74] px-3.5 py-2 text-xs text-slate-700 shadow-[0_4px_14px_-2px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.05),0_0_0_1px_rgba(15,23,42,0.05)] backdrop-blur-sm">
       <span className="font-medium text-slate-700">
         {idx >= 0 ? `Step ${idx + 1} of ${sections.length} · ` : ""}
         <span className="font-semibold text-slate-900">{currentLabel}</span>
@@ -56,7 +56,7 @@ export const SectionNavFooter: React.FC<SectionNavFooterProps> = ({
   const next = idx < sections.length - 1 ? sections[idx + 1] : null;
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/85 bg-white/[0.72] px-4 py-3 shadow-[0_2px_14px_rgb(15,23,42,0.03),inset_0_1px_0_rgb(255,255,255,0.95)] backdrop-blur-md">
+    <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-white bg-gradient-to-b from-white/[0.90] to-slate-50/[0.76] px-4 py-3 shadow-[0_8px_22px_-4px_rgba(15,23,42,0.10),0_2px_6px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.055)] backdrop-blur-md">
       {prev ? (
         <button
           type="button"
