@@ -251,7 +251,7 @@ export function App() {
         : "LOCAL";
 
   return (
-    <div className="relative flex min-h-screen bg-[#f3f6fb] text-slate-900">
+    <div className="relative flex min-h-screen bg-[#fafafa] text-slate-900">
       <PageBusinessBackdrop activeTab={activeTab} />
 
       {/* Executive Teal-Green Gradient Desktop Left Strip Sidebar with Colorful Icons */}
@@ -505,12 +505,12 @@ export function App() {
         </div>
       )}
 
-      {/* Main Translucent Layer Over Architectural Backdrop */}
+      {/* Main Milky Translucent Layer Over #fafafa Canvas */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col bg-transparent">
-        {/* Optical Liquid Glass Top Bar with Brand + 4 Executive Mega-Menus */}
+        {/* Milky Translucent Top Bar with Brand + 4 Executive Mega-Menus */}
         <header
           ref={headerRef}
-          className="sticky top-0 z-40 border-b border-white/70 bg-white/[0.42] shadow-[0_4px_20px_rgb(15,23,42,0.05)] backdrop-blur-md backdrop-saturate-150"
+          className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/[0.76] shadow-[0_1px_10px_rgb(15,23,42,0.03)] backdrop-blur-xl"
         >
           <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
             <div className="flex items-center gap-2.5">
@@ -684,15 +684,15 @@ export function App() {
           </div>
         </header>
 
-        {/* Optical Liquid Glass Context Sub-Bar: Direct 1-Click Sub-Section Pills + Back / Next */}
-        <div className="border-b border-white/60 bg-white/[0.28] backdrop-blur-[4px] backdrop-saturate-125">
+        {/* Milky Translucent Context Sub-Bar: Direct 1-Click Sub-Section Pills + Back / Next */}
+        <div className="border-b border-slate-200/75 bg-white/[0.64] backdrop-blur-md">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={!backAvailable}
                 onClick={handleGoBack}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-300/70 bg-white/[0.14] px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:border-slate-400 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200/85 bg-white/[0.72] px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40"
                 title="Go back (Alt+Left)"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -829,8 +829,8 @@ export function App() {
             />
           )}
 
-          {/* Quiet Bottom Page-to-Page Navigation Footer */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-300/70 bg-white/[0.12] px-4 py-3">
+          {/* Milky Translucent Bottom Page-to-Page Navigation Footer */}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-300/80 bg-white/[0.66] px-4 py-3 backdrop-blur-md">
             <button
               type="button"
               disabled={!prevSeqNav}

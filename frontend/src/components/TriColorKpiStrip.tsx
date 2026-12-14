@@ -56,7 +56,7 @@ export const TriColorKpiStrip: React.FC<{
         return (
           <div
             key={item.label}
-            className={`relative overflow-hidden rounded-xl border ${pal.border} bg-white/[0.34] p-3.5 shadow-[0_6px_22px_rgb(15,23,42,0.06),inset_0_1px_0_rgb(255,255,255,0.80)] ring-1 ring-slate-900/[0.07] backdrop-blur-[5px] backdrop-saturate-150 transition-colors hover:bg-white/[0.42]`}
+            className={`relative overflow-hidden rounded-xl border ${pal.border} bg-white/[0.74] p-3.5 shadow-[0_2px_14px_rgb(15,23,42,0.03),inset_0_1px_0_rgb(255,255,255,0.96)] backdrop-blur-md transition-colors hover:bg-white/[0.86]`}
           >
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
               {item.label}

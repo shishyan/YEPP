@@ -36,14 +36,14 @@ export const PageHeroCard: React.FC<PageHeroCardProps> = ({
   rightSlot,
 }) => {
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-white/75 border-l-[3px] border-l-teal-600/80 bg-white/[0.34] p-5 shadow-[0_8px_30px_rgb(15,23,42,0.07),inset_0_1px_0_rgb(255,255,255,0.82)] ring-1 ring-slate-900/[0.08] backdrop-blur-[5px] backdrop-saturate-150 transition-colors">
+    <section className="relative overflow-hidden rounded-2xl border border-slate-200/85 border-l-[3px] border-l-teal-600/80 bg-white/[0.74] p-5 shadow-[0_2px_16px_rgb(15,23,42,0.035),inset_0_1px_0_rgb(255,255,255,0.96)] backdrop-blur-md transition-colors">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-start gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/[0.38] text-teal-700 ring-1 ring-slate-900/[0.07]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200/85 bg-white/[0.82] text-teal-700 shadow-sm">
             <Icon className="h-5 w-5" />
           </div>
           <div className="space-y-1">
-            <span className="inline-flex items-center rounded-full border border-dashed border-slate-500/60 bg-white/[0.30] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-700">
+            <span className="inline-flex items-center rounded-full border border-dashed border-slate-300/85 bg-white/[0.72] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
               {badge}
             </span>
             <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
@@ -60,7 +60,7 @@ export const PageHeroCard: React.FC<PageHeroCardProps> = ({
             {metrics?.map((m) => (
               <div
                 key={m.label}
-                className="rounded-xl border border-white/75 bg-white/[0.30] px-3 py-1.5 text-left text-slate-800 ring-1 ring-slate-900/[0.06]"
+                className="rounded-xl border border-slate-200/85 bg-white/[0.72] px-3 py-1.5 text-left text-slate-800 shadow-[inset_0_1px_0_rgb(255,255,255,0.95)]"
               >
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-600">
                   {m.label}
