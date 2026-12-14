@@ -38,17 +38,20 @@ import {
   type StudioTab,
 } from "./types";
 
+const SIDEBAR_ICON_SHADE =
+  "[filter:drop-shadow(0_2px_3px_rgba(2,6,23,0.55))_drop-shadow(0_1px_1px_rgba(2,6,23,0.35))]";
+
 const SIDEBAR_ICON_COLORS: Record<StudioTab, string> = {
   welcome: "text-amber-300",
-  dashboard: "text-cyan-200",
-  video: "text-rose-200",
+  dashboard: "text-sky-200",
+  video: "text-rose-300",
   autopilot: "text-violet-200",
-  coach: "text-yellow-200",
-  auditor: "text-lime-200",
-  ytlens: "text-orange-200",
-  research: "text-sky-200",
-  products: "text-amber-200",
-  prompts: "text-pink-200",
+  coach: "text-yellow-300",
+  auditor: "text-cyan-200",
+  ytlens: "text-orange-300",
+  research: "text-sky-300",
+  products: "text-lime-300",
+  prompts: "text-amber-200",
 };
 
 export function App() {
@@ -254,13 +257,13 @@ export function App() {
     <div className="relative flex min-h-screen bg-[#fafafa] text-slate-900">
       <PageBusinessBackdrop activeTab={activeTab} />
 
-      {/* Executive Teal-Green Gradient Desktop Left Strip Sidebar with Colorful Icons */}
+      {/* Executive Teal -> Green -> Violet Gradient Desktop Left Strip Sidebar with Bare Shaded Colored Icons */}
       <aside
-        className={`relative z-30 hidden shrink-0 flex-col border-r border-teal-950/30 bg-gradient-to-b from-[#0f766e] via-[#0d9488] to-[#065f46] text-white shadow-xl backdrop-blur-xl transition-all duration-200 md:flex ${
+        className={`relative z-30 hidden shrink-0 flex-col border-r border-indigo-950/25 bg-[#6d28d9] text-white shadow-xl transition-all duration-200 md:flex ${
           stripExpanded ? "w-64" : "w-[84px]"
         }`}
       >
-        <div className="sticky top-0 flex h-screen flex-col justify-between py-3">
+        <div className="sticky top-0 flex h-screen flex-col justify-between bg-[linear-gradient(180deg,#0d9488_0%,#15803d_46%,#6d28d9_100%)] py-3">
           <div className="space-y-3 px-2.5">
             {/* Strip Brand & Expand Toggle */}
             <div
@@ -274,8 +277,8 @@ export function App() {
                 className="flex items-center gap-2.5 text-left"
                 title="YEPP! Creator OS Home"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-slate-950/25 text-amber-300 shadow-inner">
-                  <Sparkles className="h-5 w-5" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center text-amber-300">
+                  <Sparkles className={`h-6 w-6 ${SIDEBAR_ICON_SHADE}`} />
                 </div>
                 {stripExpanded && (
                   <div>
@@ -293,14 +296,14 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setStripExpanded((v) => !v)}
-                className="rounded-lg border border-white/20 bg-white/10 p-1.5 text-teal-50 transition hover:bg-white/20 hover:text-white"
+                className="rounded-lg p-1.5 text-white/85 transition hover:scale-105 hover:text-white"
                 title={stripExpanded ? "Collapse left strip" : "Expand left sidebar"}
                 aria-label={stripExpanded ? "Collapse left strip" : "Expand left sidebar"}
               >
                 {stripExpanded ? (
-                  <PanelLeftClose className="h-4 w-4" />
+                  <PanelLeftClose className={`h-4 w-4 ${SIDEBAR_ICON_SHADE}`} />
                 ) : (
-                  <PanelLeftOpen className="h-4 w-4" />
+                  <PanelLeftOpen className={`h-4 w-4 ${SIDEBAR_ICON_SHADE}`} />
                 )}
               </button>
             </div>
@@ -321,28 +324,22 @@ export function App() {
                           : "flex-col justify-center gap-1 px-1 py-2 text-center"
                       } ${
                         active
-                          ? "border-l-2 border-amber-300 bg-white/[0.18] text-white shadow-sm"
-                          : "text-teal-50/90 hover:bg-white/[0.12] hover:text-white"
+                          ? "border-l-[3px] border-amber-300 bg-white/[0.12] text-white"
+                          : "text-white/90 hover:bg-white/[0.08] hover:text-white"
                       }`}
                     >
-                      <span
-                        className={`flex shrink-0 items-center justify-center rounded-lg transition ${
-                          stripExpanded ? "h-7 w-7" : "h-8 w-8"
-                        } ${
-                          active
-                            ? "bg-slate-950/30 ring-1 ring-white/30 shadow-sm"
-                            : "bg-slate-950/20 group-hover/nav:bg-slate-950/30"
-                        }`}
-                      >
-                        <Icon className={`h-4 w-4 ${SIDEBAR_ICON_COLORS[item.id]}`} />
-                      </span>
+                      <Icon
+                        className={`h-5 w-5 shrink-0 transition-transform duration-150 group-hover/nav:scale-110 ${
+                          active ? "scale-110" : ""
+                        } ${SIDEBAR_ICON_COLORS[item.id]} ${SIDEBAR_ICON_SHADE}`}
+                      />
                       {stripExpanded ? (
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-bold">{item.label}</p>
-                          <p className="truncate text-[10px] text-teal-100/80">{item.subtitle}</p>
+                          <p className="truncate text-xs font-bold [text-shadow:0_1px_2px_rgba(2,6,23,0.45)]">{item.label}</p>
+                          <p className="truncate text-[10px] text-white/80">{item.subtitle}</p>
                         </div>
                       ) : (
-                        <span className="truncate text-[10px] font-semibold tracking-tight">
+                        <span className="truncate text-[10px] font-semibold tracking-tight [text-shadow:0_1px_2px_rgba(2,6,23,0.45)]">
                           {item.shortStripLabel}
                         </span>
                       )}
@@ -351,18 +348,16 @@ export function App() {
                     {/* Compact Strip Hover Flyout for 1-Click Direct Jump to Any Sub-Section */}
                     {!stripExpanded && (
                       <div className="pointer-events-none invisible absolute left-full top-0 z-50 pl-2 opacity-0 transition-all duration-150 group-hover/nav:pointer-events-auto group-hover/nav:visible group-hover/nav:opacity-100">
-                        <div className="w-60 rounded-2xl border border-white/25 bg-gradient-to-b from-[#0f766e] via-[#0d9488] to-[#065f46] p-3 text-left text-white shadow-2xl backdrop-blur-xl">
+                        <div className="w-60 rounded-2xl border border-white/25 bg-[linear-gradient(180deg,#0d9488_0%,#15803d_48%,#6d28d9_100%)] p-3 text-left text-white shadow-2xl backdrop-blur-xl">
                           <button
                             type="button"
                             onClick={() => handleNavigate(item.id)}
-                            className="flex w-full items-center gap-2 text-left"
+                            className="flex w-full items-center gap-2.5 text-left"
                           >
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-950/25">
-                              <Icon className={`h-4 w-4 ${SIDEBAR_ICON_COLORS[item.id]}`} />
-                            </span>
+                            <Icon className={`h-5 w-5 shrink-0 ${SIDEBAR_ICON_COLORS[item.id]} ${SIDEBAR_ICON_SHADE}`} />
                             <div>
                               <p className="text-xs font-extrabold text-white">{item.label}</p>
-                              <p className="text-[10px] text-teal-100/85">{item.subtitle}</p>
+                              <p className="text-[10px] text-white/85">{item.subtitle}</p>
                             </div>
                           </button>
                           <div className="mt-2.5 space-y-1 border-t border-white/15 pt-2">
@@ -376,14 +371,14 @@ export function App() {
                                   className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
                                     secActive
                                       ? "bg-white/20 text-white"
-                                      : "text-teal-50/90 hover:bg-white/[0.12] hover:text-white"
+                                      : "text-white/90 hover:bg-white/[0.12] hover:text-white"
                                   }`}
                                 >
                                   <span className="truncate">
                                     {sIdx + 1}. {sec.label}
                                   </span>
                                   {sec.badge && (
-                                    <span className="ml-1.5 rounded border border-white/25 bg-white/10 px-1.5 py-0.5 text-[9px] font-semibold text-teal-50">
+                                    <span className="ml-1.5 rounded border border-white/25 bg-white/10 px-1.5 py-0.5 text-[9px] font-semibold text-white">
                                       {sec.badge}
                                     </span>
                                   )}
@@ -402,7 +397,7 @@ export function App() {
 
           {/* Bottom Strip Status & Dashed Offline Action */}
           <div className="space-y-2 px-2.5">
-            <div className="rounded-xl border border-white/20 bg-slate-950/20 p-2 text-center">
+            <div className="border-t border-white/20 pt-2.5 text-center">
               <div className="flex items-center justify-center gap-1.5">
                 <span
                   className={`h-2 w-2 rounded-full ${
@@ -410,20 +405,20 @@ export function App() {
                   }`}
                 />
                 {stripExpanded ? (
-                  <span className="text-[10px] font-semibold text-teal-50">
+                  <span className="text-[10px] font-semibold text-white/95">
                     {statusPillLabel} ENGINE READY
                   </span>
                 ) : (
-                  <span className="text-[9px] font-semibold text-teal-100/90">{statusPillLabel}</span>
+                  <span className="text-[9px] font-semibold text-white/90">{statusPillLabel}</span>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => setOfflineModalOpen(true)}
-                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-white/35 bg-white/[0.08] px-2 py-1.5 text-[10px] font-semibold text-teal-50 transition hover:border-amber-300/80 hover:bg-white/15 hover:text-white"
+                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-white/35 bg-transparent px-2 py-1.5 text-[10px] font-semibold text-white/95 transition hover:border-amber-300/80 hover:bg-white/10 hover:text-white"
                 title="Download Portable Offline App"
               >
-                <Download className="h-3.5 w-3.5 shrink-0 text-cyan-200" />
+                <Download className={`h-4 w-4 shrink-0 text-cyan-200 ${SIDEBAR_ICON_SHADE}`} />
                 {stripExpanded && <span>Offline App</span>}
               </button>
             </div>
@@ -438,17 +433,17 @@ export function App() {
             className="fixed inset-0 bg-slate-900/55 backdrop-blur-sm"
             onClick={() => setMobileDrawerOpen(false)}
           />
-          <aside className="relative z-10 flex h-full w-72 flex-col justify-between overflow-y-auto bg-gradient-to-b from-[#0f766e] via-[#0d9488] to-[#065f46] p-4 text-white backdrop-blur-xl">
+          <aside className="relative z-10 flex h-full w-72 flex-col justify-between overflow-y-auto bg-[linear-gradient(180deg,#0d9488_0%,#15803d_48%,#6d28d9_100%)] p-4 text-white backdrop-blur-xl">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-base font-extrabold text-white">YEPP! v4.3 Menu</span>
                 <button
                   type="button"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="rounded-lg p-1 text-teal-100 hover:bg-white/15 hover:text-white"
+                  className="rounded-lg p-1 text-white/85 hover:bg-white/15 hover:text-white"
                   aria-label="Close mobile menu"
                 >
-                  <X className="h-5 w-5" />
+                  <X className={`h-5 w-5 ${SIDEBAR_ICON_SHADE}`} />
                 </button>
               </div>
               <nav className="space-y-2">
@@ -456,18 +451,16 @@ export function App() {
                   const Icon = item.icon;
                   const active = activeTab === item.id;
                   return (
-                    <div key={item.id} className="rounded-xl border border-white/15 bg-slate-950/20 p-2">
+                    <div key={item.id} className="rounded-xl border border-white/15 bg-white/[0.08] p-2">
                       <button
                         type="button"
                         onClick={() => handleNavigate(item.id)}
                         className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs font-bold ${
-                          active ? "border-l-2 border-amber-300 bg-white/15 text-white" : "text-teal-50"
+                          active ? "border-l-[3px] border-amber-300 bg-white/[0.14] text-white" : "text-white/95"
                         }`}
                       >
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-950/25">
-                          <Icon className={`h-4 w-4 ${SIDEBAR_ICON_COLORS[item.id]}`} />
-                        </span>
-                        <span>{item.label}</span>
+                        <Icon className={`h-5 w-5 shrink-0 ${SIDEBAR_ICON_COLORS[item.id]} ${SIDEBAR_ICON_SHADE}`} />
+                        <span className="[text-shadow:0_1px_2px_rgba(2,6,23,0.45)]">{item.label}</span>
                       </button>
                       <div className="mt-1.5 flex flex-wrap gap-1 pl-1">
                         {item.sections.map((sec) => (
@@ -478,7 +471,7 @@ export function App() {
                             className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
                               active && currentSectionId === sec.id
                                 ? "bg-white/20 text-white"
-                                : "bg-white/10 text-teal-50/90"
+                                : "bg-white/10 text-white/85"
                             }`}
                           >
                             {sec.label}
@@ -496,9 +489,9 @@ export function App() {
                 setMobileDrawerOpen(false);
                 setOfflineModalOpen(true);
               }}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/35 bg-white/10 px-3 py-2 text-xs font-bold text-teal-50 hover:border-amber-300/80 hover:text-white"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/35 bg-transparent px-3 py-2 text-xs font-bold text-white/95 hover:border-amber-300/80 hover:bg-white/10 hover:text-white"
             >
-              <Download className="h-4 w-4 text-cyan-200" />
+              <Download className={`h-4 w-4 text-cyan-200 ${SIDEBAR_ICON_SHADE}`} />
               Download Offline Studio
             </button>
           </aside>
