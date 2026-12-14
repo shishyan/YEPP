@@ -1,10 +1,12 @@
-# YEPP! — YouTube Existential Partner Program
+# YEPP! — YouTube & YPP Toolkit (`v4.4.0`)
 
-> **Live Interactive Web App:** **https://shishyan.github.io/YEPP/** *(runs standalone in the browser on GitHub Pages, or connects automatically to the local Python backend + MCP server when running `python3 -m yepp`)*
+> **Live Web App:** **https://shishyan.github.io/YEPP/**
+> **Offline Standalone HTML:** **https://shishyan.github.io/YEPP/downloads/YEPP-Offline-Standalone.html** | [GitHub Release v4.4.0](https://github.com/shishyan/YEPP/releases/tag/v4.4.0)
+> **Offline Studio ZIP:** **https://shishyan.github.io/YEPP/downloads/YEPP-Offline-Studio.zip**
 
-**Open-source, local-first Faceless AI Video Studio, Niche & Outlier Intelligence Suite, Digital Product Builder, 7-Dimension YPP Survival Auditor, Browser Extension, and MCP Server.**
+**Open-source, local-first YouTube & YPP Toolkit covering Channel Risk Audits, Pre-Upload Policy Checks, Video Script & Scene Builder, Niche Research, Digital Products, Browser Extension, and MCP Server.**
 
-Inspired by **Digital Maker AI**, **YEPP!** delivers full studio feature parity while enforcing strict **YouTube Partner Program (YPP) Survival Guardrails** so faceless channels never trigger *"Inauthentic / Repetitious Content"* demonetization flags.
+Built for **2025–2027 YouTube Partner Program (YPP) rules** across all creator formats (On-Camera, Podcasts, Gaming, Music, Shopping, Kids, and Faceless) with a choice-driven drill-down workflow and offline-capable browser execution (or auto-connects to the local Python backend + MCP server via `python3 -m yepp`).
 
 ---
 
