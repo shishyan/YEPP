@@ -1,0 +1,243 @@
+{
+  "episodes": {
+    "YEPP_EP00_Offline_Studio_Launch": {
+      "youtubeVideoId": "L1MvpO0zHEo",
+      "youtubeUrl": "https://youtu.be/L1MvpO0zHEo",
+      "status": "public",
+      "istDate": "2026-12-14",
+      "publishAtUtc": "",
+      "archetypeId": "universal",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "We Built a Free Offline YouTube & YPP 2027 Studio Anyone Can Download (YEPP! Creator OS)"
+    },
+    "YEPP_EP01_OnCamera_Educator": {
+      "youtubeVideoId": "f91Gp9xI2Oc",
+      "youtubeUrl": "https://youtu.be/f91Gp9xI2Oc",
+      "status": "scheduled",
+      "istDate": "2026-12-14",
+      "publishAtUtc": "2026-12-14T12:00:00Z",
+      "archetypeId": "on_camera_educator",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "On-Camera Educators: 5 Mistakes That Kill Retention & Why Copying Big Gurus Wastes Your Life"
+    },
+    "YEPP_EP02_Video_Podcast": {
+      "youtubeVideoId": "M86oycQTHRs",
+      "youtubeUrl": "https://youtu.be/M86oycQTHRs",
+      "status": "scheduled",
+      "istDate": "2026-12-15",
+      "publishAtUtc": "2026-12-15T12:00:00Z",
+      "archetypeId": "video_podcast",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Video Podcasts vs YPP Demonetization: Surviving Reused-Content Audits & The 2027 8,000-Hour Gate"
+    },
+    "YEPP_EP03_Vlog_Personal_Brand": {
+      "youtubeVideoId": "GBEzXHJ-Fb4",
+      "youtubeUrl": "https://youtu.be/GBEzXHJ-Fb4",
+      "status": "scheduled",
+      "istDate": "2026-12-16",
+      "publishAtUtc": "2026-12-16T12:00:00Z",
+      "archetypeId": "vlog_lifestyle",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Never Live Another Creator's Dream: Why MrBeast-Clone Vlogs Burn Out & Authentic Stories Win"
+    },
+    "YEPP_EP04_Gaming_Live_Stream": {
+      "youtubeVideoId": "BJral5DMMII",
+      "youtubeUrl": "https://youtu.be/BJral5DMMII",
+      "status": "scheduled",
+      "istDate": "2026-12-17",
+      "publishAtUtc": "2026-12-17T12:00:00Z",
+      "archetypeId": "gaming_live",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Gaming Channels & YPP Inauthentic Rules: Why Silent Gameplay Fails Review & How Originals Win"
+    },
+    "YEPP_EP05_Music_Visual_Artist": {
+      "youtubeVideoId": "0h1WDXYZZZw",
+      "youtubeUrl": "https://youtu.be/0h1WDXYZZZw",
+      "status": "scheduled",
+      "istDate": "2026-12-18",
+      "publishAtUtc": "2026-12-18T12:00:00Z",
+      "archetypeId": "music_artist",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Music & Artist Channels in 2027: Avoiding AI-Farm Demonetization Through Real Human Craft"
+    },
+    "YEPP_EP06_Tech_Shopping_Affiliate": {
+      "youtubeVideoId": "Ctr9EjL7-0c",
+      "youtubeUrl": "https://youtu.be/Ctr9EjL7-0c",
+      "status": "scheduled",
+      "istDate": "2026-12-19",
+      "publishAtUtc": "2026-12-19T12:00:00Z",
+      "archetypeId": "tech_shopping",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Tech & Shopping Channels: Mistakes That Destroy Trust & How Real Testing Unlocks Multi-Rail RPM"
+    },
+    "YEPP_EP07_Kids_Family_COPPA": {
+      "youtubeVideoId": "hm7CLzbjS7o",
+      "youtubeUrl": "https://youtu.be/hm7CLzbjS7o",
+      "status": "scheduled",
+      "istDate": "2026-12-20",
+      "publishAtUtc": "2026-12-20T12:00:00Z",
+      "archetypeId": "kids_family",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Family & Animation Creators: Navigating COPPA, Made-for-Kids Rules & Anti-Template YPP Audits"
+    },
+    "YEPP_EP08_Faceless_Documentary": {
+      "youtubeVideoId": "W6gDWTa8X1E",
+      "youtubeUrl": "https://youtu.be/W6gDWTa8X1E",
+      "status": "scheduled",
+      "istDate": "2026-12-21",
+      "publishAtUtc": "2026-12-21T12:00:00Z",
+      "archetypeId": "faceless_studio",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Why 94% of Faceless Copycats Get Demonetized — And How Original Visual Essays Thrive in 2027"
+    },
+    "YEPP_EP09_Monetization_Mistakes_Masterclass": {
+      "youtubeVideoId": "S2X_ebMq29M",
+      "youtubeUrl": "https://youtu.be/S2X_ebMq29M",
+      "status": "public",
+      "istDate": "2026-12-14",
+      "publishAtUtc": "",
+      "archetypeId": "universal",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Top 7 YouTube Monetization Mistakes to Avoid Before 2027 (Inauthentic, Mid-Roll & AdSense Traps)"
+    },
+    "YEPP_EP10_Educator_Monetization_Mistakes": {
+      "status": "queued_for_rolling_24h_window"
+    }
+  },
+  "lastDailyLimitHitAt": "2026-12-14T15:55:42.792341+00:00",
+  "supersededKokoroVideos": {
+    "YEPP_EP00_Offline_Studio_Launch": {
+      "youtubeVideoId": "cCzjAdfTp5I",
+      "youtubeUrl": "https://youtu.be/cCzjAdfTp5I",
+      "status": "public",
+      "istDate": "2026-12-13",
+      "publishAtUtc": "",
+      "archetypeId": "universal",
+      "title": "We Built a Free Offline YouTube & YPP 2027 Studio Anyone Can Download (YEPP! Creator OS)",
+      "deleted": true,
+      "cleanupStatus": "deleted_forever"
+    },
+    "YEPP_EP01_OnCamera_Educator": {
+      "youtubeVideoId": "HY02tZNWLIY",
+      "youtubeUrl": "https://youtu.be/HY02tZNWLIY",
+      "status": "scheduled",
+      "istDate": "2026-12-14",
+      "publishAtUtc": "2026-12-14T12:00:00Z",
+      "archetypeId": "on_camera_educator",
+      "title": "On-Camera Educators: 5 Mistakes That Kill Retention & Why Copying Big Gurus Wastes Your Life",
+      "deleted": true,
+      "cleanupStatus": "deleted_forever"
+    },
+    "YEPP_EP02_Video_Podcast": {
+      "youtubeVideoId": "ZhW12MLhwl0",
+      "youtubeUrl": "https://youtu.be/ZhW12MLhwl0",
+      "status": "scheduled",
+      "istDate": "2026-12-15",
+      "publishAtUtc": "2026-12-15T12:00:00Z",
+      "archetypeId": "video_podcast",
+      "title": "Video Podcasts vs YPP Demonetization: Surviving Reused-Content Audits & The 2027 8,000-Hour Gate",
+      "deleted": true,
+      "cleanupStatus": "deleted_forever"
+    },
+    "YEPP_EP03_Vlog_Personal_Brand": {
+      "youtubeVideoId": "uPy85njt1nk",
+      "youtubeUrl": "https://youtu.be/uPy85njt1nk",
+      "status": "scheduled",
+      "istDate": "2026-12-16",
+      "publishAtUtc": "2026-12-16T12:00:00Z",
+      "archetypeId": "vlog_lifestyle",
+      "title": "Never Live Another Creator's Dream: Why MrBeast-Clone Vlogs Burn Out & Authentic Stories Win",
+      "deleted": true,
+      "cleanupStatus": "deleted_forever"
+    },
+    "YEPP_EP04_Gaming_Live_Stream": {
+      "youtubeVideoId": "xxAfpeYLuxc",
+      "youtubeUrl": "https://youtu.be/xxAfpeYLuxc",
+      "status": "scheduled",
+      "istDate": "2026-12-17",
+      "publishAtUtc": "2026-12-17T12:00:00Z",
+      "archetypeId": "gaming_live",
+      "title": "Gaming Channels & YPP Inauthentic Rules: Why Silent Gameplay Fails Review & How Originals Win",
+      "deleted": true,
+      "cleanupStatus": "deleted_forever"
+    },
+    "YEPP_EP05_Music_Visual_Artist": {
+      "youtubeVideoId": "IPEfR3ms3cs",
+      "youtubeUrl": "https://youtu.be/IPEfR3ms3cs",
+      "status": "scheduled",
+      "istDate": "2026-12-18",
+      "publishAtUtc": "2026-12-18T12:00:00Z",
+      "archetypeId": "music_artist",
+      "title": "Music & Artist Channels in 2027: Avoiding AI-Farm Demonetization Through Real Human Craft",
+      "deleted": true,
+      "cleanupStatus": "deleted_forever"
+    },
+    "YEPP_EP06_Tech_Shopping_Affiliate": {
+      "youtubeVideoId": "_qtSNfLZAIg",
+      "youtubeUrl": "https://youtu.be/_qtSNfLZAIg",
+      "status": "scheduled",
+      "istDate": "2026-12-19",
+      "publishAtUtc": "2026-12-19T12:00:00Z",
+      "archetypeId": "tech_shopping",
+      "title": "Tech & Shopping Channels: Mistakes That Destroy Trust & How Real Testing Unlocks Multi-Rail RPM",
+      "deleted": true,
+      "cleanupStatus": "deleted_forever"
+    },
+    "YEPP_EP07_Kids_Family_COPPA": {
+      "youtubeVideoId": "wEWfwfM63Ig",
+      "youtubeUrl": "https://youtu.be/wEWfwfM63Ig",
+      "status": "scheduled",
+      "istDate": "2026-12-20",
+      "publishAtUtc": "2026-12-20T12:00:00Z",
+      "archetypeId": "kids_family",
+      "title": "Family & Animation Creators: Navigating COPPA, Made-for-Kids Rules & Anti-Template YPP Audits",
+      "deleted": true,
+      "cleanupStatus": "deleted_forever"
+    },
+    "YEPP_EP08_Faceless_Documentary": {
+      "youtubeVideoId": "T6XQvtAxTWM",
+      "youtubeUrl": "https://youtu.be/T6XQvtAxTWM",
+      "status": "scheduled",
+      "istDate": "2026-12-21",
+      "publishAtUtc": "2026-12-21T12:00:00Z",
+      "archetypeId": "faceless_studio",
+      "title": "Why 94% of Faceless Copycats Get Demonetized — And How Original Visual Essays Thrive in 2027",
+      "deleted": true,
+      "cleanupStatus": "deleted_forever"
+    },
+    "YEPP_EP10_Educator_Monetization_Mistakes": {
+      "status": "queued_for_rolling_24h_window",
+      "deleted": false
+    }
+  }
+}

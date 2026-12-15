@@ -1,0 +1,169 @@
+name: YEPP! Future Video Queue Renderer & Scheduler
+
+on:
+  schedule:
+    # Runs every 4 hours cleanly staggered from GuruKulaDesam (01:15, 05:15, 09:15, 13:15, 17:15, 21:15 UTC):
+    # Phase 0: Refill upcoming alternating episodes when queue drops below 5
+    # Phase 1: Pre-render pending slide/placeholder episodes to Nano3 3DGS 1080p on Colab GPU
+    # Phase 2: Schedule ready 3DGS masters onto daily 5:30 PM IST YouTube slots (@influenzian)
+    - cron: '15 1-21/4 * * *'
+  workflow_dispatch:
+    inputs:
+      max_per_day:
+        description: 'Max ready episodes to schedule into daily 5:30 PM IST slots in this run'
+        required: false
+        default: '2'
+        type: string
+      max_renders_per_run:
+        description: 'Max queued episodes to upgrade to Nano3 3DGS 1080p on Colab GPU per run'
+        required: false
+        default: '1'
+        type: string
+      auto_render_3dgs:
+        description: 'Pre-render pending slide/placeholder MP4s via Colab GPU (true/false)'
+        required: false
+        default: 'true'
+        type: string
+      auto_refill_queue:
+        description: 'Auto-author & synthesize next alternating episode when buffer drops low (true/false)'
+        required: false
+        default: 'true'
+        type: string
+      min_queue_buffer:
+        description: 'Minimum pending unscheduled episode count to keep staged in Google Drive'
+        required: false
+        default: '5'
+        type: string
+      require_3dgs:
+        description: 'Only schedule episodes upgraded to >=50MB Nano3 3DGS masters (true/false)'
+        required: false
+        default: 'true'
+        type: string
+      dry_run:
+        description: 'Audit queue & schedule slots without rendering or uploading (true/false)'
+        required: false
+        default: 'false'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yepp-future-video-queue
+  cancel-in-progress: false
+
+jobs:
+  process_future_video_queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout YEPP Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12 (required by google-colab-cli >= 0.8.0)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install rclone, FFmpeg, Fonts, Colab CLI, GenAI & Playwright Chromium
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rclone ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          pip install -q \
+            google-colab-cli \
+            google-genai \
+            google-api-python-client \
+            google-auth-oauthlib \
+            google-auth-httplib2 \
+            Pillow \
+            numpy \
+            requests \
+            playwright
+          playwright install --with-deps chromium
+
+      - name: Restore Credentials (rclone, Colab ADC, @influenzian OAuth Pool & Studio Cookie)
+        env:
+          INFLUENZIAN_OAUTH_TOKEN: ${{ secrets.INFLUENZIAN_OAUTH_TOKEN }}
+          INFLUENZIAN_OAUTH_TOKEN_2: ${{ secrets.INFLUENZIAN_OAUTH_TOKEN_2 }}
+          INFLUENZIAN_OAUTH_TOKEN_3: ${{ secrets.INFLUENZIAN_OAUTH_TOKEN_3 }}
+          INFLUENZIAN_OAUTH_TOKEN_4: ${{ secrets.INFLUENZIAN_OAUTH_TOKEN_4 }}
+          INFLUENZIAN_YT_STORAGE_STATE_B64: ${{ secrets.INFLUENZIAN_YT_STORAGE_STATE_B64 }}
+          GURUKULADESAM_RCLONE_CONF: ${{ secrets.GURUKULADESAM_RCLONE_CONF }}
+          COLAB_ADC_JSON: ${{ secrets.COLAB_ADC_JSON }}
+        run: |
+          mkdir -p data/credentials/tokens_influenzian ~/.config/rclone ~/.config/colab-cli
+          if [ -n "$INFLUENZIAN_OAUTH_TOKEN" ]; then
+            printf "%s" "$INFLUENZIAN_OAUTH_TOKEN" > data/credentials/token_influenzian.json
+          fi
+          if [ -n "$INFLUENZIAN_OAUTH_TOKEN_2" ]; then
+            printf "%s" "$INFLUENZIAN_OAUTH_TOKEN_2" > data/credentials/tokens_influenzian/token_839236964216.json
+          fi
+          if [ -n "$INFLUENZIAN_OAUTH_TOKEN_3" ]; then
+            printf "%s" "$INFLUENZIAN_OAUTH_TOKEN_3" > data/credentials/tokens_influenzian/token_623794382117.json
+          fi
+          if [ -n "$INFLUENZIAN_OAUTH_TOKEN_4" ]; then
+            printf "%s" "$INFLUENZIAN_OAUTH_TOKEN_4" > data/credentials/tokens_influenzian/token_801831475660.json
+          fi
+          if [ -n "$GURUKULADESAM_RCLONE_CONF" ]; then
+            printf "%s\n" "$GURUKULADESAM_RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          fi
+          if [ -n "$INFLUENZIAN_YT_STORAGE_STATE_B64" ]; then
+            python -c 'import base64,gzip,os; raw=base64.b64decode(os.environ["INFLUENZIAN_YT_STORAGE_STATE_B64"].strip()); raw=gzip.decompress(raw) if raw[:2]==b"\x1f\x8b" else raw; open("/tmp/inf_storage_state.json","wb").write(raw); print("Restored /tmp/inf_storage_state.json:", len(raw), "bytes")'
+          fi
+          if [ -n "$COLAB_ADC_JSON" ]; then
+            printf "%s" "$COLAB_ADC_JSON" > ~/.config/colab-cli/adc.json
+            chmod 600 ~/.config/colab-cli/adc.json
+          fi
+
+      - name: Run 3-Phase Future Video Queue Pipeline (Refill -> 3DGS Pre-Render -> Daily Schedule)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_FALLBACK_API_KEY: ${{ secrets.ELEVENLABS_FALLBACK_API_KEY }}
+          GOOGLE_APPLICATION_CREDENTIALS: /home/runner/.config/colab-cli/adc.json
+          YPP_AUDIT_EMAIL_TO: ${{ secrets.YPP_AUDIT_EMAIL_TO }}
+          YPP_AUDIT_EMAIL_FROM: ${{ secrets.YPP_AUDIT_EMAIL_FROM }}
+          YPP_AUDIT_SMTP_HOST: ${{ secrets.YPP_AUDIT_SMTP_HOST }}
+          YPP_AUDIT_SMTP_PORT: ${{ secrets.YPP_AUDIT_SMTP_PORT }}
+          YPP_AUDIT_SMTP_USER: ${{ secrets.YPP_AUDIT_SMTP_USER }}
+          YPP_AUDIT_SMTP_PASSWORD: ${{ secrets.YPP_AUDIT_SMTP_PASSWORD }}
+        run: |
+          MAX_PER="${{ github.event.inputs.max_per_day || '2' }}"
+          MAX_RENDERS="${{ github.event.inputs.max_renders_per_run || '1' }}"
+          MIN_BUF="${{ github.event.inputs.min_queue_buffer || '5' }}"
+          EXTRA_FLAGS=""
+          if [ "${{ github.event.inputs.auto_render_3dgs || 'true' }}" = "true" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --auto-render-3dgs"
+          fi
+          if [ "${{ github.event.inputs.auto_refill_queue || 'true' }}" = "true" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --auto-refill-queue"
+          fi
+          if [ "${{ github.event.inputs.require_3dgs || 'true' }}" = "true" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --require-3dgs"
+          fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --dry-run"
+          fi
+          python tools/yepp_cloud_video_queue.py \
+            --max-per-day "$MAX_PER" \
+            --max-renders-per-run "$MAX_RENDERS" \
+            --min-queue-buffer "$MIN_BUF" \
+            --storage-state /tmp/inf_storage_state.json \
+            $EXTRA_FLAGS
+
+      - name: Commit & Push Updated Queue Registry
+        run: |
+          git config --global user.name "YEPP Queue Bot"
+          git config --global user.email "bot@gurukuladesam.org"
+          if [ -f "production/yepp_video_queue_registry.json" ]; then
+            git add production/yepp_video_queue_registry.json
+            if [ -n "$(git status --porcelain production/yepp_video_queue_registry.json)" ]; then
+              git commit -m "chore(queue): sync @influenzian future video queue registry"
+              git pull --rebase --autostash origin main || true
+              git push origin HEAD:main || true
+            fi
+          fi
