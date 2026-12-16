@@ -131,7 +131,108 @@
       "title": "Top 7 YouTube Monetization Mistakes to Avoid Before 2027 (Inauthentic, Mid-Roll & AdSense Traps)"
     },
     "YEPP_EP10_Educator_Monetization_Mistakes": {
-      "status": "queued_for_rolling_24h_window"
+      "status": "scheduled",
+      "youtubeVideoId": "u1T7RkasFpM",
+      "youtubeUrl": "https://youtu.be/u1T7RkasFpM",
+      "istDate": "2026-12-22",
+      "publishAtUtc": "2026-12-22T12:00:00Z",
+      "archetypeId": "on_camera_educator",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "On-Camera Educators: Top 5 Monetization Mistakes That Wreck RPM & Sponsor Trust"
+    },
+    "YEPP_EP11_Podcast_Monetization_Mistakes": {
+      "youtubeVideoId": "0g6eZQrsuaY",
+      "youtubeUrl": "https://youtu.be/0g6eZQrsuaY",
+      "status": "scheduled",
+      "istDate": "2026-12-23",
+      "publishAtUtc": "2026-12-23T12:00:00Z",
+      "archetypeId": "video_podcast",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Video Podcasts: Top Monetization Mistakes (Reused Clips, Audio-Only Bans & Dead Intros)"
+    },
+    "YEPP_EP12_Vlog_Monetization_Mistakes": {
+      "youtubeVideoId": "WnOFISsFmVM",
+      "youtubeUrl": "https://youtu.be/WnOFISsFmVM",
+      "status": "scheduled",
+      "istDate": "2026-12-24",
+      "publishAtUtc": "2026-12-24T12:00:00Z",
+      "archetypeId": "vlog_lifestyle",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Vloggers & Personal Brands: Monetization Mistakes That Cost You 100% Of Revenue"
+    },
+    "YEPP_EP13_Gaming_Monetization_Mistakes": {
+      "youtubeVideoId": "hhGJZ9XC_gg",
+      "youtubeUrl": "https://youtu.be/hhGJZ9XC_gg",
+      "status": "scheduled",
+      "istDate": "2026-12-25",
+      "publishAtUtc": "2026-12-25T12:00:00Z",
+      "archetypeId": "gaming_live",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Gaming & Live Streamers: Top Monetization Mistakes (Silent Gameplay, Game Radio & Missed Jewels)"
+    },
+    "YEPP_EP14_Music_Artist_Monetization_Mistakes": {
+      "youtubeVideoId": "02YxeCja5I0",
+      "youtubeUrl": "https://youtu.be/02YxeCja5I0",
+      "status": "scheduled",
+      "istDate": "2026-12-26",
+      "publishAtUtc": "2026-12-26T12:00:00Z",
+      "archetypeId": "music_artist",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Music & Artist Channels: Monetization Mistakes (Static Loops, Content ID Self-Claims & Bad Splits)"
+    },
+    "YEPP_EP15_Tech_Shopping_Monetization_Mistakes": {
+      "youtubeVideoId": "Aao03NN4dkI",
+      "youtubeUrl": "https://youtu.be/Aao03NN4dkI",
+      "status": "scheduled",
+      "istDate": "2026-12-27",
+      "publishAtUtc": "2026-12-27T12:00:00Z",
+      "archetypeId": "tech_shopping",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Tech & Shopping Creators: Monetization Mistakes (Press Trailers, Missing Tags & Paid Shills)"
+    },
+    "YEPP_EP16_Kids_Family_COPPA": {
+      "youtubeVideoId": "Ys5F8WoICsw",
+      "youtubeUrl": "https://youtu.be/Ys5F8WoICsw",
+      "status": "scheduled",
+      "istDate": "2026-12-28",
+      "publishAtUtc": "2026-12-28T12:00:00Z",
+      "archetypeId": "kids_family",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Kids, Family & Animation Channels: Fatal COPPA & Template Monetization Mistakes"
+    },
+    "YEPP_EP17_Faceless_Monetization_Mistakes": {
+      "youtubeVideoId": "aSRm6Tg3-a0",
+      "youtubeUrl": "https://youtu.be/aSRm6Tg3-a0",
+      "status": "scheduled",
+      "istDate": "2026-12-29",
+      "publishAtUtc": "2026-12-29T12:00:00Z",
+      "archetypeId": "faceless_studio",
+      "voiceName": "ShishyanEN",
+      "voiceId": "or59qp1AdLQQiyGE2f0K",
+      "voiceAccount": "GuruKulaDesam",
+      "modelId": "eleven_v4",
+      "title": "Faceless Channels: Top 5 Monetization Mistakes That Get 94% Flagged Under YPP 2027"
     }
   },
   "lastDailyLimitHitAt": "2026-12-15T04:09:51.949253+00:00",
@@ -236,6 +337,10 @@
       "cleanupStatus": "deleted_forever"
     },
     "YEPP_EP10_Educator_Monetization_Mistakes": {
+      "status": "queued_for_rolling_24h_window",
+      "deleted": false
+    },
+    "YEPP_EP16_Kids_Family_COPPA": {
       "status": "queued_for_rolling_24h_window",
       "deleted": false
     }
